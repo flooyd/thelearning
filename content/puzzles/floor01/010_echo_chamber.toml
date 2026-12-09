@@ -1,0 +1,60 @@
+id = "f01-010-echo-chamber"
+title = "The Echo Chamber"
+floor = 1
+book = "3.5"
+concepts = ["loop"]
+difficulty = 2
+xp = 20
+prompt = """
+A shout starts at loudness 1, and every echo doubles it: 1, 2, 4, 8...
+
+Implement `first_echo_over(limit)`: the first loudness **greater than**
+`limit`. Use `loop`, and `break` with a value.
+"""
+starter = """
+fn first_echo_over(limit: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", first_echo_over(5));
+}
+"""
+solution = """
+fn first_echo_over(limit: u32) -> u32 {
+    let mut loudness = 1;
+    loop {
+        if loudness > limit {
+            break loudness;
+        }
+        loudness *= 2;
+    }
+}
+
+fn main() {
+    println!("{}", first_echo_over(5));
+}
+"""
+hints = [
+    "Keep the current loudness in a `let mut` variable and double it each time around.",
+    "`break value;` leaves the loop, and the whole `loop { ... }` evaluates to `value`.",
+    "Check `if loudness > limit { break loudness; }` before doubling.",
+]
+lesson = """
+`loop` repeats until you `break`, and `break` can carry a value out, which
+makes `loop` an expression too. It's the tool for "keep trying until it
+works" when you don't know the number of steps in advance.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn small_limit() { assert_eq!(first_echo_over(5), 8); }
+    #[test]
+    fn limit_zero_is_the_first_shout() { assert_eq!(first_echo_over(0), 1); }
+    #[test]
+    fn exact_power_must_be_exceeded() { assert_eq!(first_echo_over(8), 16); }
+    #[test]
+    fn big_limit() { assert_eq!(first_echo_over(1000), 1024); }
+"""

@@ -1,0 +1,20 @@
+id = "q01-010-block-value"
+floor = 1
+book = "3.3"
+concepts = ["expressions"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let y = {
+        let x = 3;
+        x + 1
+    };
+    println!("{y}");
+}
+'''
+choices = ["3", "4", "()"]
+answer = 1
+explanation = """
+A block's value is its last expression: `x + 1` has no semicolon, so `y` is 4.
+"""

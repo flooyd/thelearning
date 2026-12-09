@@ -1,0 +1,20 @@
+id = "mut"
+title = "mut: changeable variables"
+book = "3.1"
+summary = "Opt in to changing a variable."
+body = """
+Add `mut` after `let` to make a variable **mutable**: `let mut steps = 0;`. Then you can assign it new values, like `steps = steps + 1;`.
+
+`mut` is also a signal to readers: "this one changes, keep an eye on it".
+
+**mut vs shadowing:** `mut` changes the same variable, so the type must stay the same. Shadowing with `let` makes a new variable, which can have a new type.
+"""
+example = """
+fn main() {
+    let mut lever = 0;
+    lever = lever + 1;
+    lever = lever + 1;
+    println!("Lever pulled {lever} times");
+}
+"""
+doc_says = "Use `mut` only where things really change. The compiler warns about the rest."

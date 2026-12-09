@@ -1,0 +1,21 @@
+id = "parameters"
+title = "Parameters"
+book = "3.3"
+summary = "Values a function receives, with their types."
+body = """
+**Parameters** are the inputs listed in a function's parentheses. Each needs a name **and a type**: `fn door_code(a: u32, b: u32)`. Unlike `let`, Rust never guesses parameter types.
+
+The values you pass when calling are **arguments**: in `door_code(3, 4)`, `a` is 3 and `b` is 4.
+
+Inside the function, parameters work like ordinary variables, so they're immutable too.
+"""
+example = """
+fn print_room(floor: u32, room: u32) {
+    println!("Floor {floor}, room {room}");
+}
+
+fn main() {
+    print_room(1, 3);
+}
+"""
+doc_says = "Types on every parameter: it's how Rust checks every call."

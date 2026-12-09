@@ -1,0 +1,26 @@
+id = "linear-scan"
+title = "Algorithm: one pass"
+book = "3.5"
+summary = "Visit each element once, carrying a running result."
+body = """
+Many questions about a list are answered in **one pass**: keep a running result in a `mut` variable and update it for each element. Sum, count, maximum, minimum...
+
+This takes time proportional to the number of elements, written **O(n)**. You can't do better when every element might matter.
+
+Pick the starting value carefully: 0 works for a sum, but for a maximum start with the first element.
+"""
+example = """
+fn main() {
+    let piles = [12, 40, 7, 3];
+    let mut sum = 0;
+    let mut best = piles[0];
+    for pile in piles {
+        sum += pile;
+        if pile > best {
+            best = pile;
+        }
+    }
+    println!("sum {sum}, max {best}");
+}
+"""
+doc_says = "One loop, one variable, one answer. Most algorithms start here."

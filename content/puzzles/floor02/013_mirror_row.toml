@@ -1,0 +1,90 @@
+id = "f02-013-mirror-row"
+title = "The Mirror Row"
+floor = 2
+book = "4.3"
+concepts = ["two-pointers", "mutable-references"]
+difficulty = 3
+xp = 30
+prompt = """
+The mirror shows the row of statues **backwards**. Make the row match it.
+
+Implement `reverse(a)`, reversing the slice **in place** (no new array):
+swap the two ends, step both inward, repeat until they meet.
+"""
+starter = """
+fn reverse(a: &mut [i32]) {
+    todo!()
+}
+
+fn main() {
+    let mut row = [1, 2, 3, 4, 5];
+    reverse(&mut row);
+    println!("{} {} {} {} {}", row[0], row[1], row[2], row[3], row[4]);
+}
+"""
+solution = """
+fn reverse(a: &mut [i32]) {
+    if a.len() < 2 {
+        return;
+    }
+    let mut i = 0;
+    let mut j = a.len() - 1;
+    while i < j {
+        let tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+        i += 1;
+        j -= 1;
+    }
+}
+
+fn main() {
+    let mut row = [1, 2, 3, 4, 5];
+    reverse(&mut row);
+    println!("{} {} {} {} {}", row[0], row[1], row[2], row[3], row[4]);
+}
+"""
+hints = [
+    "Two indexes: `i` from the front, `j` from the back. Keep going `while i < j`.",
+    "To swap, park one value in a temporary: `let tmp = a[i]; a[i] = a[j]; a[j] = tmp;`",
+    "An empty slice has no last index (`0 - 1` overflows!). Return early if `a.len() < 2`.",
+]
+lesson = """
+**Two pointers** walking toward each other reverse anything in place in
+n/2 swaps: O(n) time, no extra memory. The `&mut [i32]` borrow is what
+lets a function rearrange an array that it doesn't own.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn reverses_odd_length() {
+        let mut a = [1, 2, 3, 4, 5];
+        reverse(&mut a);
+        assert_eq!(a, [5, 4, 3, 2, 1]);
+    }
+
+    #[test]
+    fn reverses_even_length() {
+        let mut a = [10, 20, 30, 40];
+        reverse(&mut a);
+        assert_eq!(a, [40, 30, 20, 10]);
+    }
+
+    #[test]
+    fn tiny_slices_survive() {
+        let mut one = [7];
+        reverse(&mut one);
+        assert_eq!(one, [7]);
+        let mut none: [i32; 0] = [];
+        reverse(&mut none);
+    }
+
+    #[test]
+    fn reverses_a_part_of_an_array() {
+        let mut a = [1, 2, 3, 4, 5, 6];
+        reverse(&mut a[1..4]);
+        assert_eq!(a, [1, 4, 3, 2, 5, 6]);
+    }
+"""

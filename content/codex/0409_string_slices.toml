@@ -1,0 +1,28 @@
+id = "string-slices"
+title = "String slices: &str"
+book = "4.3"
+summary = "A reference to part of a string, written &s[start..end]."
+body = """
+`&s[0..5]` is a **slice**: a reference to bytes 0 to 4 of `s`, without copying. `&s[..i]` starts at 0, `&s[i..]` runs to the end. Its type is `&str`.
+
+String literals like `"hello"` are `&str` too. That's why functions take `&str` rather than `&String`: they then accept both literals and slices of `String`s.
+
+A slice borrows its string, so the borrowing rules keep it valid: you can't clear the string while a slice of it is still in use.
+"""
+example = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let order = String::from("release the crab");
+    println!("{}", first_word(&order));
+}
+"""
+doc_says = "Take &str in your functions. Literals and Strings both fit."

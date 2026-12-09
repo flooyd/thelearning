@@ -1,0 +1,48 @@
+id = "f02-007-two-scribes"
+title = "Two Scribes, One Ledger"
+floor = 2
+book = "4.2"
+concepts = ["borrow-rules"]
+difficulty = 3
+xp = 20
+prompt = """
+Two scribes both grab the ledger to write in it **at the same time**.
+Rust allows only one `&mut` borrow at once.
+
+Keep both scribes, but fix it so it prints
+`gold: 10, silver: 4, gems: 2`.
+"""
+starter = """
+fn main() {
+    let mut ledger = String::from("gold: 10");
+    let scribe_a = &mut ledger;
+    let scribe_b = &mut ledger;
+    scribe_a.push_str(", silver: 4");
+    scribe_b.push_str(", gems: 2");
+    println!("{ledger}");
+}
+"""
+solution = """
+fn main() {
+    let mut ledger = String::from("gold: 10");
+    let scribe_a = &mut ledger;
+    scribe_a.push_str(", silver: 4");
+    let scribe_b = &mut ledger;
+    scribe_b.push_str(", gems: 2");
+    println!("{ledger}");
+}
+"""
+hints = [
+    "E0499: \"cannot borrow `ledger` as mutable more than once at a time\".",
+    "A borrow lasts until its **last use**. Can scribe A finish before scribe B starts?",
+    "Move `scribe_a.push_str(...)` up, right after `let scribe_a`.",
+]
+lesson = """
+One `&mut` **or** any number of `&`, never both at once. That rule is how
+Rust rules out data races at compile time. A borrow ends at its last use,
+so taking turns is enough.
+"""
+
+[check]
+kind = "stdout"
+expected = "gold: 10, silver: 4, gems: 2"

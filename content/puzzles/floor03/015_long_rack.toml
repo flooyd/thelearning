@@ -1,0 +1,104 @@
+id = "f03-015-long-rack"
+title = "The Long Rack"
+floor = 3
+book = "6.1"
+concepts = ["binary-search"]
+difficulty = 3
+xp = 35
+prompt = """
+The weapon rack is sorted by weight, and it's **long**: checking every
+slot is too slow (the test searches 200,000 slots 100,000 times).
+
+`find(rack, weight)` returns `Some(index)` of that weight, or `None`.
+Halve the search each step: O(log n).
+"""
+starter = '''
+fn find(rack: &[i32], weight: i32) -> Option<usize> {
+    todo!()
+}
+
+fn main() {
+    let rack = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+    println!("{:?} {:?}", find(&rack, 23), find(&rack, 7));
+}
+'''
+solution = '''
+fn find(rack: &[i32], weight: i32) -> Option<usize> {
+    let mut low = 0;
+    let mut high = rack.len();
+    while low < high {
+        let mid = low + (high - low) / 2;
+        if rack[mid] == weight {
+            return Some(mid);
+        } else if rack[mid] < weight {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    None
+}
+
+fn main() {
+    let rack = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+    println!("{:?} {:?}", find(&rack, 23), find(&rack, 7));
+}
+'''
+hints = [
+    "Keep a window `low..high` where the weight could be. Start with the whole rack.",
+    "Look at the middle slot: equal, found; too light, search the right half; too heavy, the left half.",
+    "`while low < high { let mid = low + (high - low) / 2; ... }` with `high` exclusive; `None` after the loop.",
+]
+lesson = """
+Binary search halves the window each step: 200,000 slots take about 18
+looks, not 200,000. It only works because the rack is **sorted**. Using
+`high` as exclusive (`low..high`) avoids the classic off-by-one bugs.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn finds_each_weight() {
+        let rack = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+        for i in 0..rack.len() {
+            assert_eq!(find(&rack, rack[i]), Some(i));
+        }
+    }
+
+    #[test]
+    fn missing_weights_are_none() {
+        let rack = [2, 5, 8, 12, 16, 23, 38, 56, 72, 91];
+        assert_eq!(find(&rack, 7), None);
+        assert_eq!(find(&rack, 1), None);
+        assert_eq!(find(&rack, 100), None);
+    }
+
+    #[test]
+    fn empty_and_single_racks() {
+        assert_eq!(find(&[], 3), None);
+        assert_eq!(find(&[3], 3), Some(0));
+        assert_eq!(find(&[3], 4), None);
+    }
+
+    #[test]
+    fn long_rack_is_fast() {
+        let mut rack = [0i32; 200_000];
+        let mut w = 0;
+        for i in 0..rack.len() {
+            rack[i] = w;
+            w += 3;
+        }
+        let mut found = 0;
+        let mut q = 0;
+        while q < 300_000 {
+            if find(&rack, q) != None {
+                found += 1;
+            }
+            q += 3;
+        }
+        assert_eq!(found, 100_000);
+        assert_eq!(find(&rack, 599_997), Some(199_999));
+        assert_eq!(find(&rack, 1), None);
+    }
+'''

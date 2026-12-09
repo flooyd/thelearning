@@ -1,0 +1,31 @@
+id = "bounding-box"
+title = "Algorithm: bounding box"
+book = "5.2"
+summary = "The smallest rectangle around a set of points."
+body = """
+The **bounding box** of some points is the smallest axis-aligned rectangle holding them all: the lowest and highest x, and the lowest and highest y.
+
+Start both corners at the first point, then walk the rest, widening a corner whenever a point falls outside it. That's one pass: **O(n)**.
+
+Games use it constantly: a cheap first test for collisions, the area a camera must show, the size of a map.
+"""
+example = """
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn main() {
+    let pts = [Point { x: 2, y: 7 }, Point { x: -2, y: 3 }, Point { x: 5, y: 0 }];
+    let (mut lo_x, mut hi_x) = (pts[0].x, pts[0].x);
+    let (mut lo_y, mut hi_y) = (pts[0].y, pts[0].y);
+    for p in &pts {
+        if p.x < lo_x { lo_x = p.x; }
+        if p.x > hi_x { hi_x = p.x; }
+        if p.y < lo_y { lo_y = p.y; }
+        if p.y > hi_y { hi_y = p.y; }
+    }
+    println!("x {lo_x}..{hi_x}, y {lo_y}..{hi_y}");
+}
+"""
+doc_says = "Four running records in one loop. Like four linear scans holding hands!"

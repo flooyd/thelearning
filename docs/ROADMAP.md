@@ -1,0 +1,201 @@
+# Roadmap
+
+Milestones are vertical slices: each one ends with a playable build. Check
+items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
+`next-milestone` skill reads this file to decide what to work on.
+
+## M0: Foundations ✅ (2026-12-08)
+- [x] Cargo project: macroquad 0.4, Rust 2024
+- [x] Procedural Ferris with walk / blink / snap / joy / squash animation
+- [x] Procedural dungeon tiles: floor, wall, torch, terminal, door, plus a lights pass
+- [x] Virtual 1280x720 resolution with HiDPI-safe sharp text
+- [x] Room loading from ASCII TOML, collision, camera
+- [x] Compiler runner: rustc in temp dir, JSON diagnostics, timeouts, hidden tests
+- [x] Puzzle schema (TOML) + grading + `tests/puzzles.rs` content validator
+- [x] Floor 1 room with 3 puzzles; terminal overlay runs code (read-only, F9 dev solution)
+- [x] Dev hooks: `TLOR_SCENE`, `TLOR_SCREENSHOT`
+- [x] Docs + Claude skills
+
+## M1: The Editor ✅ (2026-12-08)
+- [x] Bundle a monospace font: Hack (MIT + Bitstream Vera license, `assets/fonts/`) via `include_bytes!`; `view::mono`
+- [x] `editor::Buffer`: lines, cursor, selection, insert/delete, undo/redo with per-word coalescing (unit-tested, no macroquad)
+- [x] Input: `get_char_pressed` for text; arrows, Home/End (smart home), PgUp/PgDn, Ctrl+arrows by word, own key repeat (`editor::repeat`)
+- [x] Clipboard (Ctrl+C/X/V via `miniquad::window::clipboard_*`), Ctrl+A, Ctrl+Z/Y/Shift+Z
+- [x] Auto-indent on Enter (splits `{|}`), Tab/Shift+Tab (multi-line indent), bracket/quote pairing + step-over, `}` auto-dedent
+- [x] Syntax highlighter (`editor::highlight`): keywords/types/fns/macros/strings/chars/lifetimes/comments (nested, multi-line)/numbers/attributes
+- [x] Scrolling (wheel + follow cursor) + line-number gutter + mouse click/drag selection
+- [x] Inline diagnostics: squiggles under exact spans, gutter dots, output panel with rendered error (F8 cycles + jumps)
+- [x] Terminal screen (`scenes/terminal.rs`) replaces the M0 overlay; drafts kept per puzzle in `GameState`
+- [x] Hints panel (F1, progressive), "why it works" lesson on success, F2 reset to starter (undoable)
+- [x] Success celebration: mascot Ferris joy + speech bubbles, particle burst, green border flash
+- [x] **Audio (pulled forward from M4 at the user's request):** synthesized looping track (2:24) + SFX for terminal, typing, compile, success, error, hint
+
+## M2: A Real Floor 1
+- [x] Multi-room floors, first cut: rooms chain through their doors (`next`), with a fade; the current room is saved
+- [ ] Multi-room floors, full: walk back to earlier rooms, branching room graph, a floor map
+- [x] Save/load (solved ids, code drafts, XP): data dir on desktop, localStorage on the web
+- [x] Web build (wasm) + `tlor-server` compile server (docs/WEB.md)
+- [x] Tutor companion **Doc** (a little hovering computer) that follows
+      Ferris and talks in typewriter bubbles, and opens as the **Codex**, an
+      encyclopedia of Rust concepts (Tab in the dungeon, F3 in a terminal)
+- [x] Floor 1 content: 15 puzzles in 4 rooms covering Ch 1–3 + first DSA (FizzBuzz, sum/max, Fibonacci, primes, GCD), 25 Codex pages
+- [x] Floor 1 boss: The Jailer, built on a data-driven boss framework (`content/bosses/`, stages in one terminal, boss reactions, health bar)
+- [x] Pause menu, settings (music/SFX volume, typing sounds on/off, code size)
+- [x] Output panel scrolling (long test failures are cut off)
+- [ ] Compiler features: `stdin`/`args` in checks, `support` code (`forbid` list: done in M4)
+
+## M3: Bugs, Codex, Abilities
+- [x] Quiz format + roaming bug enemies (predict output / spot the error)
+- [x] Codex screen: pages per concept with Book sections (done in M2 as Doc)
+- [x] Codex: "mastered" state (solved without hints), links out to the Book on the web
+- [x] Ability system + first abilities (Borrow, Clone) gating optional areas
+- [x] Floor 2 (Ch 4) content + The Borrow Checker boss (abilities it unlocks: see the ability item)
+
+## M4: Content Engine at Scale
+- [ ] Floors 3–5 content (Floor 3, the Armory: done; Floors 4–5 to go)
+- [x] `forbid` lists (e.g. no `clone()` for the Borrow Checker)
+- [x] `mutants` check kind (player-written tests; first used on floor 7)
+- [x] Synthesized SFX + music (done in M1)
+- [x] More music: a second track for later floors / boss fights
+- [x] Polish pass: particles, screen shake, transitions
+
+## M5+: Floors 6–13
+- [ ] One floor per milestone following CURRICULUM.md
+- [ ] Async support code (mini executor) for Ch 17
+- [ ] Finale + credits
+
+## Log
+- 2026-12-08: M0 done. Found that macroquad reports a 640x360 logical screen
+  at DPI scale 2 even with `high_dpi: false`. Fixed with a virtual-resolution
+  camera (`view.rs`).
+- 2026-12-08: M1 done. Gotchas: (1) macroquad `Font`/`Sound` values dropped at
+  process exit segfault (GL/audio context already gone), so they're leaked into
+  `&'static`; (2) `is_key_pressed` skips OS key repeat, hence `editor::repeat`;
+  (3) the E that opens a terminal is also queued as a typed char, so call
+  `clear_input_queue()` when opening text input; (4) TOML `"""` strips the first
+  newline; prompts are reflowed (`ui::reflow`) so authors can hard-wrap.
+- 2026-12-08: Audio is synthesized at startup: SFX synchronously (fast), music
+  on a background thread (~1.5 s with dev opt-level 1). `[profile.dev]
+  opt-level = 1` was added for this. Screenshot runs play at volume 0.
+- 2026-12-08: UI redesign ("Illuminated terminal", from the design handoff).
+  Three faces: Grenze for titles, Atkinson Hyperlegible Next for reading and
+  JetBrains Mono (replacing Hack) for code. There is now a `ui::` component
+  kit, and the title, explore HUD and terminal have been restyled.
+  The terminal output panel has PROBLEMS / TESTS / OUTPUT tabs, picked
+  automatically. Spec and mockups: `docs/design/`; skill: `design-system`.
+  Gotchas:
+  (1) Stacking many faint circles for glows rounds away below about
+  1/255 alpha per layer, so `tiles::draw_glow` is now a vertex-coloured mesh.
+  (2) Specs give text y as the top of the caps; use `view::text_top`.
+- 2026-12-08: Save/load, output scrolling, web build. The compiler moved into
+  `crates/tlor_compiler` (shared with the new `crates/tlor_server`), and
+  content is embedded by `build.rs`. Target differences live in `platform/`.
+  Gotchas (details in docs/WEB.md):
+  (1) The wasm link needs `--allow-undefined` (`.cargo/config.toml`).
+  (2) WebGL composites with framebuffer alpha, so `view::end_frame` forces
+  alpha to 1. Use blend factors, not a colour mask: `glClear` honours the
+  mask, and frames then pile up.
+  (3) Firefox `--screenshot` can't see WebGL; use `scripts/webshot/shot.sh`
+  (the canvas POSTs itself).
+  (4) `pkill -f` patterns can match your own shell.
+- 2026-12-08: Doc + Codex. Pages live in `content/codex/CCSS_slug.toml`, one
+  per puzzle concept tag (the tag is the page id, so permanent). A page
+  unlocks when its terminal is *opened*, so Doc can help with the puzzle in
+  front of you. `tests/puzzles.rs` requires a page for every concept, no page
+  later in the Book than its first puzzle, and examples that compile with no
+  warnings. Doc is drawn as an original small CRT computer, deliberately not
+  a paperclip.
+- 2026-12-08: Floor 1 content. 12 new puzzles (004–015) and 16 Codex pages;
+  003 moved to the Guard Room (prompt reworded, id unchanged). Each fix-it
+  starter was compiled by hand to check that its error teaches the point
+  (007 reveals its 2nd bug, the array index, only after the 1st is fixed:
+  rustc's const lints run after type checking). Speed-gated tests (013–015)
+  were timed with naive solutions under `rustc --test`. Single huge inputs
+  weren't enough (naive prime 2.6 s, naive GCD 1.2 s), so they use several.
+  Fonts are Latin subsets: "√" rendered as a box, so a test now rejects
+  content characters outside Latin-1 + General Punctuation. Rooms are
+  19×10 so they fit the 20×11 screen.
+- 2026-12-08: The Jailer. A boss is `content/bosses/<id>.toml`: stage puzzle
+  ids, a taunt per stage, and reaction lines (compile error, wrong, hit,
+  defeat). A room places it with map char `B` and `boss = "<id>"`; the door
+  also needs the boss beaten. In a boss terminal the boss replaces Ferris as
+  the mascot. The next stage loads 2.6 s after a stage falls. Progress is
+  only the stage puzzles in `solved`: no new save fields. Stage puzzles are
+  ordinary puzzles (ids `fNN-1NN-...`), so validation, the Codex and drafts
+  all just work. `TLOR_SCENE=boss|boss-hit|boss-room` + `TLOR_STAGE=n`.
+- 2026-12-08: Pause menu. ESC in the dungeon opens it (it used to quit):
+  Resume, Music, Sound effects, Typing sounds, Code size, Codex, Title,
+  Quit (desktop only). Settings (`src/settings.rs`) live under their own
+  storage key `tlor-settings`, apart from the save, so "start over" keeps
+  them; stored on every change, applied live via `audio::apply` and
+  `EditorView::set_font_size` (15/17/20 px; line height = round(1.53 x)).
+  Medium is the old fixed size. Dev hooks: `TLOR_SCENE=pause`,
+  `TLOR_CODE_SIZE=small|medium|large`.
+- 2026-12-08: Floor 2, the Ownership Vaults: 16 puzzles in 4 rooms (Vault
+  Gate 4.1, Lending Library 4.2, Slice Gallery 4.3, Mirror Hall DSA) plus
+  the Borrow Checker (3 stages) in the Checker's Archive; 12 new Codex
+  pages (0401-0412). The Jailer's Hall now leads on to it; a room on a new
+  floor gets a "Floor N" banner and a Doc line (`world::floor_intro`).
+  Bosses are drawn by id through `art::draw_boss` (shared `BossPose` and
+  outlined shapes in `art/boss.rs`); a boss file has `doc_victory`. Puzzle
+  code can't forbid `clone()` yet (needs forbid lists, M4): the boss
+  prompts just ask. Floors share one tileset for now.
+- 2026-12-08: Floor looks and abilities. `tiles::Theme` per floor
+  (`tiles::theme(floor)`): colours, light colour and a detail style. Floor 2
+  is `VAULT`: slate stone, brass inlays and coins, round vault doors in the
+  walls, brass lanterns with steady pale light. Abilities
+  (`src/abilities.rs`) are learned by solving the puzzle that teaches them
+  (Clone: f02-002, Borrow: f02-005), so no save field. Clone (C) leaves a
+  teal ghost of Ferris that holds pressure plates `_`, which drop bars `=`;
+  Borrow (E at the pedestal `&`) carries the relic, which opens gold seals
+  `%`; it is returned at the pedestal or on leaving the room. Gates never
+  close on Ferris. Optional alcoves hold chests `$` (+25 XP, saved as
+  `chests` "room:gx:gy"): Lending Library (Clone), Slice Gallery (Borrow),
+  Mirror Hall (both). Hook: `TLOR_SCENE=abilities` (+ `TLOR_ROOM`).
+- 2026-12-08: Bugs and quizzes. A quiz (`content/quizzes/floorNN/`,
+  `src/quiz.rs`) is `predict` (the code's stdout is the answer) or `spot`
+  (the code fails at `error_line`; choices explain why); `tests/puzzles.rs`
+  checks every one against rustc. Bugs (map `!`) wander, flee and can't be
+  caught for a few seconds after a miss. Touching one opens the quiz
+  overlay (`scenes/quiz.rs`, choices shuffled each time). A bug only asks
+  quizzes from its floor or earlier, up to the furthest Book section
+  solved, preferring unanswered ones. Right: squashed, +10 XP, saved
+  (`bugs`, `quizzes_done`). Wrong: the explanation, and it runs. 25
+  quizzes (13 floor 1, 12 floor 2), 8 bugs in 7 rooms. Hooks:
+  `TLOR_SCENE=quiz|quiz-right|quiz-wrong`, `TLOR_QUIZ=<id>`.
+- 2026-12-08: Codex mastery and Book links. A page is mastered once a
+  puzzle tagged with it is solved with no hint revealed (`gs.clean`, saved
+  as `clean`; older saves count solved puzzles with 0 hints). Mastered
+  pages get a gold diamond, a "Mastered" chip and the puzzle that earned it;
+  the header counts them; Doc announces new ones when the terminal closes.
+  B in the Codex opens the page's Book section (`codex::book_url`, checked
+  by a test for every page) via `platform::open_url`: desktop spawns
+  xdg-open/open/start, the web calls `tlor_open_url` (window.open, Book
+  URLs only). M3 is done.
+- 2026-12-09: Checks, polish, Floor 3. **`forbid`** (puzzle field): code
+  patterns rejected after a successful compile, comments/strings/spaces
+  ignored; the Borrow Checker stages and 005 now really forbid `clone(`,
+  and f03-012 forbids `match`. **`mutants`** (check kind): the player's
+  source is compiled as `mod __real` plus one `mod __mN` per mutant (the
+  `subject` function with `find` replaced); their tests must pass on the
+  real one and fail on every mutant; `Puzzle::present` hides the copies
+  from the player (diagnostics past their last line, other modules' test
+  results and panics). Grading now takes the source (`grade(src, o)`).
+  **Music:** `music::Song` (Explore, Boss); "Borrowed Time" is 138 BPM in
+  D minor, 32 bars; `audio::set_song` each frame, `poll` crossfades (new
+  track from its start). Boss rooms play it until the boss falls.
+  **Polish:** `fx.rs` trauma shake (setting "Screen shake"), applied to the
+  whole camera in `view::begin_frame`; clips follow the camera (`CAM`).
+  Overlays open with a 0.2 s settle (`view::zoom`). World-space dust (Ferris's
+  steps, gates/doors opening) and torch embers; bursts for chests, boss
+  falls, new abilities. **Floor 3** (Armory, Ch 5–6): 16 puzzles in 4 rooms,
+  the Shape Golem (3 stages, a vending machine), 13 Codex pages, 12 quizzes,
+  Forge theme (riveted plate, ember seams). The Match ability is deferred.
+- 2026-12-09: "Read first" card (player request: read the Book before
+  the puzzles). Entering a room whose puzzles use Book sections not shown
+  before opens a parchment page (deliberately unlike Doc's dark bubbles)
+  linking each section, its chapter overview and the whole Book; seen
+  sections are saved (`book_seen`). R reopens it in the dungeon, F4 opens
+  the puzzle's section from a terminal, and a setting turns the automatic
+  card off. Section titles and URLs live in one table (`codex::SECTIONS`);
+  a test requires every puzzle's section to be in it.

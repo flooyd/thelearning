@@ -1,0 +1,23 @@
+id = "if-else"
+title = "if / else"
+book = "3.5"
+summary = "Run code, or pick a value, depending on a condition."
+body = """
+`if condition { ... } else { ... }` runs one branch. The condition must be a `bool`: Rust won't treat numbers as true or false.
+
+Chain choices with `else if`. They're checked top to bottom, and only the first true one runs.
+
+`if` is an **expression**, so it can produce a value: `let torches = if dark { 2 } else { 0 };`. Both branches must then have the same type.
+"""
+example = """
+fn main() {
+    let length = 9;
+    let torches = if length % 4 == 0 {
+        length / 4
+    } else {
+        length / 4 + 1
+    };
+    println!("{torches} torches");
+}
+"""
+doc_says = "Put the most specific condition first. FizzBuzz learned this the hard way."

@@ -1,0 +1,18 @@
+id = "println"
+title = "println! and macros"
+book = "1.2"
+summary = "Print a line of text, with values filled in."
+body = """
+`println!` prints text and then a new line. The `!` means it's a **macro**, not a function: it writes extra code for you when your program is compiled.
+
+Curly braces `{}` in the text are **placeholders**. Each one is filled with the next value after the comma, in order.
+
+The text must be in "double quotes". A missing value for a `{}` is a compile error, not a crash.
+"""
+example = """
+fn main() {
+    println!("Hello, dungeon!");
+    println!("{} plus {} is {}", 2, 3, 2 + 3);
+}
+"""
+doc_says = "Spot the `!` and you've spotted a macro."

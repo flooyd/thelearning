@@ -1,0 +1,66 @@
+id = "f01-102-jailer-mirror"
+title = "The Mirror Wheel"
+floor = 1
+book = "3.5"
+concepts = ["digits", "while"]
+difficulty = 4
+xp = 30
+prompt = """
+The second wheel turns backwards: it shows a number with its digits
+**reversed**: 123 becomes 321, and 1200 becomes 21 (leading
+zeros vanish).
+
+Implement `reverse_digits(n)`. Inputs stay small enough to fit a `u32`
+when reversed.
+"""
+starter = """
+fn reverse_digits(n: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", reverse_digits(123));
+}
+"""
+solution = """
+fn reverse_digits(n: u32) -> u32 {
+    let mut n = n;
+    let mut reversed = 0;
+    while n > 0 {
+        reversed = reversed * 10 + n % 10;
+        n /= 10;
+    }
+    reversed
+}
+
+fn main() {
+    println!("{}", reverse_digits(123));
+}
+"""
+hints = [
+    "Peel digits off the end of `n` as on the first wheel, and build the answer as you go.",
+    "Appending digit d to a number r is `r * 10 + d`.",
+    "In the loop: `reversed = reversed * 10 + n % 10; n /= 10;`",
+]
+lesson = """
+Taking digits off one number (`% 10`, `/ 10`) and pushing them onto
+another (`* 10 +`) reverses them in one pass. It's the same trick as
+reversing a stack of plates by moving them one at a time to a new pile.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn three_digits() { assert_eq!(reverse_digits(123), 321); }
+    #[test]
+    fn trailing_zeros_vanish() { assert_eq!(reverse_digits(1200), 21); }
+    #[test]
+    fn single_digit() { assert_eq!(reverse_digits(7), 7); }
+    #[test]
+    fn zero() { assert_eq!(reverse_digits(0), 0); }
+    #[test]
+    fn palindrome() { assert_eq!(reverse_digits(12321), 12321); }
+    #[test]
+    fn seven_digits() { assert_eq!(reverse_digits(1_234_567), 7_654_321); }
+"""

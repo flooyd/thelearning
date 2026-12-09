@@ -1,0 +1,20 @@
+id = "let"
+title = "let bindings"
+book = "3.1"
+summary = "Give a value a name."
+body = """
+`let` creates a **variable**: it binds a name to a value. You can use the name anywhere after that line, until the end of the block.
+
+Rust usually works out the type for you (**type inference**), but you can write it: `let lives: u32 = 3;`.
+
+Writing `let` again with the same name makes a brand-new variable that **shadows** the old one. It can even have a different type.
+"""
+example = """
+fn main() {
+    let torches = 2;
+    let torches = torches + 1; // shadowing: a new variable
+    let lives: u32 = 3; // with a type written out
+    println!("{torches} torches, {lives} lives");
+}
+"""
+doc_says = "Names are cheap. Good names are priceless."

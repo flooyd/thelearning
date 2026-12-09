@@ -1,0 +1,22 @@
+id = "while"
+title = "while loops"
+book = "3.5"
+summary = "Repeat as long as a condition holds."
+body = """
+`while condition { ... }` checks the condition **before** each round and stops as soon as it's false. If it's false at the start, the body never runs.
+
+It fits when the end isn't a simple count: "until the number is 0", "while d * d <= n".
+
+Something inside must eventually make the condition false, usually a `mut` variable that changes each round.
+"""
+example = """
+fn main() {
+    let mut fuel = 3;
+    while fuel > 0 {
+        println!("{fuel}...");
+        fuel -= 1;
+    }
+    println!("Lift off!");
+}
+"""
+doc_says = "Every `while` needs something inside that moves it toward the exit."

@@ -1,0 +1,22 @@
+id = "q01-003-shadow-box"
+floor = 1
+book = "3.1"
+concepts = ["shadowing"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let x = 5;
+    let x = x + 1;
+    {
+        let x = x * 2;
+        print!("{x} ");
+    }
+    println!("{x}");
+}
+'''
+choices = ["12 12", "12 6", "6 6", "10 6"]
+answer = 1
+explanation = """
+Each `let x` makes a **new** variable. The one inside the braces (12) only lives until `}`; outside, `x` is still 6.
+"""

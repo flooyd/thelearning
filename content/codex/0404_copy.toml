@@ -1,0 +1,23 @@
+id = "copy"
+title = "Copy types"
+book = "4.1"
+summary = "Small fixed-size values are copied instead of moved."
+body = """
+Integers, floats, `bool`, `char`, and tuples or arrays made only of those are **Copy** types. Assigning or passing them copies the bits, and the original stays usable.
+
+They can be copied for free because they live entirely on the stack, with a size known at compile time. Nothing on the heap needs a single owner.
+
+So `let b = a;` moves a `String` but copies a `u32`. If something unexpectedly "moved", check whether it owns heap data.
+"""
+example = """
+fn double(n: u32) -> u32 {
+    n * 2
+}
+
+fn main() {
+    let coins = 21;
+    let more = double(coins);
+    println!("{coins} became {more}"); // `coins` was copied, still fine
+}
+"""
+doc_says = "Numbers get copied, Strings get moved. That's the whole trick."

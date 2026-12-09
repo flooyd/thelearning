@@ -1,0 +1,79 @@
+id = "f02-014-palindrome-door"
+title = "The Palindrome Door"
+floor = 2
+book = "4.3"
+concepts = ["two-pointers", "bytes"]
+difficulty = 3
+xp = 30
+prompt = """
+The door opens only for words that read the same both ways, like `level`
+or `racecar`.
+
+Implement `is_palindrome(s)` by comparing bytes from both ends, moving
+inward. The empty word counts as a palindrome.
+"""
+starter = """
+fn is_palindrome(s: &str) -> bool {
+    todo!()
+}
+
+fn main() {
+    println!("{}", is_palindrome("racecar"));
+}
+"""
+solution = """
+fn is_palindrome(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    if bytes.len() < 2 {
+        return true;
+    }
+    let mut i = 0;
+    let mut j = bytes.len() - 1;
+    while i < j {
+        if bytes[i] != bytes[j] {
+            return false;
+        }
+        i += 1;
+        j -= 1;
+    }
+    true
+}
+
+fn main() {
+    println!("{}", is_palindrome("racecar"));
+}
+"""
+hints = [
+    "Same shape as the mirror row: `i` from the front, `j` from the back.",
+    "If `bytes[i] != bytes[j]`, it can't be a palindrome: return `false` right away.",
+    "If the pointers meet without a mismatch, return `true`. Guard short words first.",
+]
+lesson = """
+Two pointers again, but reading instead of swapping: stop at the first
+mismatch. Each byte is looked at once at most, so this is O(n), and it
+needs no reversed copy of the word.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn palindromes_open_the_door() {
+        assert!(is_palindrome("level"));
+        assert!(is_palindrome("racecar"));
+        assert!(is_palindrome("abba"));
+    }
+
+    #[test]
+    fn other_words_do_not() {
+        assert!(!is_palindrome("rust"));
+        assert!(!is_palindrome("ab"));
+        assert!(!is_palindrome("abca"));
+    }
+
+    #[test]
+    fn short_words_are_palindromes() {
+        assert!(is_palindrome(""));
+        assert!(is_palindrome("a"));
+    }
+"""

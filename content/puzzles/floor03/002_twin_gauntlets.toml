@@ -1,0 +1,67 @@
+id = "f03-002-twin-gauntlets"
+title = "The Twin Gauntlets"
+floor = 3
+book = "5.1"
+concepts = ["struct-update"]
+difficulty = 2
+xp = 20
+prompt = """
+The smith forged a left gauntlet and wants its twin: same metal, same
+studs, only the `side` differs.
+
+Finish `right` with **struct update syntax** (`..left`) so it prints
+`right iron 6`.
+"""
+starter = '''
+struct Gauntlet {
+    side: String,
+    metal: String,
+    studs: u32,
+}
+
+fn main() {
+    let left = Gauntlet {
+        side: String::from("left"),
+        metal: String::from("iron"),
+        studs: 6,
+    };
+    let right = Gauntlet {
+        side: String::from("right"),
+    };
+    println!("{} {} {}", right.side, right.metal, right.studs);
+}
+'''
+solution = '''
+struct Gauntlet {
+    side: String,
+    metal: String,
+    studs: u32,
+}
+
+fn main() {
+    let left = Gauntlet {
+        side: String::from("left"),
+        metal: String::from("iron"),
+        studs: 6,
+    };
+    let right = Gauntlet {
+        side: String::from("right"),
+        ..left
+    };
+    println!("{} {} {}", right.side, right.metal, right.studs);
+}
+'''
+hints = [
+    "Struct update syntax fills the fields you didn't write from another value.",
+    "It goes last inside the braces, with two dots and no comma after it.",
+    "Add `..left` after the `side` line.",
+]
+lesson = """
+`..left` takes every field you didn't set from `left`. It **moves** them:
+`metal` is a `String`, so `left.metal` is gone afterwards (`studs` is
+`Copy`, so it's copied). Book 5.1.
+"""
+
+[check]
+kind = "stdout"
+expected = "right iron 6"

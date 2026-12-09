@@ -1,0 +1,25 @@
+id = "match"
+title = "match"
+book = "2"
+summary = "Pick a branch by comparing a value against patterns."
+body = """
+`match` compares a value against a list of **arms**, `pattern => code`, and runs the first arm that fits.
+
+`a.cmp(&b)` compares two numbers and gives an `Ordering`: `Less`, `Greater` or `Equal`. Bring it in scope with `use std::cmp::Ordering;`.
+
+A `match` must cover **every** possibility. Forget an arm and it won't compile, so a new case can never slip through unhandled. Chapter 6 shows much more of it.
+"""
+example = """
+use std::cmp::Ordering;
+
+fn main() {
+    let guess = 50;
+    let secret = 42;
+    match guess.cmp(&secret) {
+        Ordering::Less => println!("Too small!"),
+        Ordering::Greater => println!("Too big!"),
+        Ordering::Equal => println!("You win!"),
+    }
+}
+"""
+doc_says = "If you missed a case, `match` will tell you before the player does."

@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>The Learning of Rust</title>
+    <style>
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #0B0A10; }
+        canvas { position: absolute; inset: 0; width: 100%; height: 100%; outline: none; z-index: 1; }
+        #loading {
+            position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+            color: #8C85A0; font: 15px system-ui, sans-serif; letter-spacing: 0.04em;
+        }
+    </style>
+</head>
+<body>
+    <div id="loading">Waking Ferris up…</div>
+    <canvas id="glcanvas" tabindex="1"></canvas>
+    <script>
+        // Settings the game reads with platform::config(). Any of them can be
+        // overridden per visit with a URL query, e.g. ?server=https://api.example.com
+        //   server: compile server base URL ("" = this site, i.e. tlor-server --web)
+        window.TLOR_CONFIG = { server: "" };
+
+        // Dev (verify-game skill): ?capture=URL&capture_after=SECONDS keeps the
+        // WebGL drawing buffer, then POSTs the canvas as a PNG data URL to URL.
+        const devCapture = new URLSearchParams(location.search).get("capture");
+        if (devCapture) {
+            const getContext = HTMLCanvasElement.prototype.getContext;
+            HTMLCanvasElement.prototype.getContext = function (kind, attrs) {
+                return getContext.call(this, kind, Object.assign({}, attrs, { preserveDrawingBuffer: true }));
+            };
+            const after = Number(new URLSearchParams(location.search).get("capture_after") || "5");
+            setTimeout(function () {
+                const png = document.getElementById("glcanvas").toDataURL("image/png");
+                fetch(devCapture, { method: "POST", mode: "no-cors", body: png });
+            }, after * 1000);
+        }
+    </script>
+    <script src="mq_js_bundle.js"></script>
+    <script src="tlor.js"></script>
+    <script>
+        load("the_learning_of_rust.wasm");
+        document.getElementById("glcanvas").focus();
+    </script>
+</body>
+</html>

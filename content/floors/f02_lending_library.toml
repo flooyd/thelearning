@@ -1,0 +1,21 @@
+id = "f02-lending-library"
+name = "The Lending Library"
+next = "f02-slice-gallery"
+map = """
+###^#####^#####^###
+#.............#.$.#
+#..a.......b..#...#
+#..###.......##=###
+#........@..._....#
+#..###.......###..#
+#........!........#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f02-005-borrowed-lantern"
+b = "f02-006-inkwell"
+c = "f02-007-two-scribes"
+d = "f02-008-dangling-torch"

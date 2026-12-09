@@ -1,0 +1,71 @@
+id = "f01-015-gear-lock"
+title = "The Gear Lock"
+floor = 1
+book = "3.5"
+concepts = ["while", "gcd"]
+difficulty = 3
+xp = 30
+prompt = """
+Two gears with `a` and `b` teeth line up again after a pattern set by
+their greatest common divisor (GCD): the biggest number dividing both.
+
+Implement `gcd(a, b)` with Euclid's algorithm: replace (a, b) with
+(b, a % b) until b is 0. Then a is the answer.
+"""
+starter = """
+fn gcd(a: u32, b: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", gcd(12, 18));
+}
+"""
+solution = """
+fn gcd(a: u32, b: u32) -> u32 {
+    let mut a = a;
+    let mut b = b;
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    a
+}
+
+fn main() {
+    println!("{}", gcd(12, 18));
+}
+"""
+hints = [
+    "Parameters are immutable: shadow them with `let mut a = a;` to change them.",
+    "Loop `while b != 0`. Inside, compute `a % b` **before** overwriting anything.",
+    "Use a temporary: `let r = a % b; a = b; b = r;`. After the loop, return `a`.",
+]
+lesson = """
+Euclid's algorithm is over 2,000 years old and still the fastest simple
+way: each step shrinks the numbers at least as fast as halving, so it's
+O(log n). Subtracting the smaller number repeatedly gives the same answer
+but can take billions of steps.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn common_case() { assert_eq!(gcd(12, 18), 6); }
+    #[test]
+    fn coprime_gears() { assert_eq!(gcd(7, 5), 1); }
+    #[test]
+    fn zero_teeth_on_one_side() { assert_eq!(gcd(0, 9), 9); assert_eq!(gcd(9, 0), 9); }
+    #[test]
+    fn same_gear() { assert_eq!(gcd(42, 42), 42); }
+    #[test]
+    fn huge_and_tiny_is_fast() {
+        assert_eq!(gcd(4_000_000_000, 1), 1);
+        assert_eq!(gcd(1, 4_000_000_000), 1);
+        assert_eq!(gcd(3_999_999_999, 2), 1);
+        assert_eq!(gcd(4_294_967_295, 1), 1);
+        assert_eq!(gcd(1, 4_294_967_295), 1);
+    }
+"""

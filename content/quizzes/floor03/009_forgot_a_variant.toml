@@ -1,0 +1,30 @@
+id = "q03-009-forgot-a-variant"
+floor = 3
+book = "6.2"
+concepts = ["exhaustive-match"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+enum Light {
+    Red,
+    Green,
+    Yellow,
+}
+
+fn seconds(l: &Light) -> u32 {
+    match l {
+        Light::Red => 40,
+        Light::Green => 30,
+    }
+}
+
+fn main() {
+    println!("{}", seconds(&Light::Yellow));
+}
+'''
+choices = ["`match` must return `String`", "`Light::Yellow` isn't covered", "Enums can't be matched by reference"]
+answer = 1
+error_line = 8
+explanation = """
+A `match` must handle every variant (E0004). `Yellow` has no arm.
+"""

@@ -1,0 +1,23 @@
+id = "q03-002-field-access"
+floor = 3
+book = "5.1"
+concepts = ["structs"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+fn main() {
+    let mut p = Plate { height: 2, width: 3 };
+    p.width += 1;
+    println!("{} {}", p.width, p.height);
+}
+'''
+choices = ["3 2", "4 2", "2 4"]
+answer = 1
+explanation = """
+Fields are matched by name, not order, and `p.width += 1` makes it 4.
+"""

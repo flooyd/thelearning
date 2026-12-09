@@ -1,0 +1,19 @@
+id = "q01-002-frozen-variable"
+floor = 1
+book = "3.1"
+concepts = ["immutability", "mut"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let x = 5;
+    x = 6;
+    println!("{x}");
+}
+'''
+choices = ["`x` is immutable: it needs `let mut`", "`6` is the wrong type for `x`", "a semicolon is missing on line 2"]
+answer = 0
+error_line = 3
+explanation = """
+Variables are immutable by default. Assigning to `x` again is error E0384; `let mut x = 5;` allows it.
+"""

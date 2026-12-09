@@ -1,0 +1,45 @@
+id = "f01-008-plank-bridge"
+title = "The Plank Bridge"
+floor = 1
+book = "3.3"
+concepts = ["expressions"]
+difficulty = 1
+xp = 15
+prompt = """
+A block `{ ... }` can compute a value, like a tiny function without a name.
+This one should work out how many planks the bridge needs.
+
+Fix it so it prints `The bridge needs 12 planks`.
+"""
+starter = """
+fn main() {
+    let bridge = {
+        let gap = 4;
+        gap * 3;
+    };
+    println!("The bridge needs {bridge} planks");
+}
+"""
+solution = """
+fn main() {
+    let bridge = {
+        let gap = 4;
+        gap * 3
+    };
+    println!("The bridge needs {bridge} planks");
+}
+"""
+hints = [
+    "The error says `()` can't be printed. Where does a `()` come from?",
+    "A block's value is its last **expression**. A semicolon turns it into a statement.",
+    "Remove the `;` after `gap * 3`.",
+]
+lesson = """
+Statements do something and produce `()`; expressions produce a value. A
+block evaluates to its final expression, which is why function bodies can
+return values without `return`. The `;` is the switch between the two.
+"""
+
+[check]
+kind = "stdout"
+expected = "The bridge needs 12 planks"

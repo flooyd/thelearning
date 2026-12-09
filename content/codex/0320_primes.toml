@@ -1,0 +1,26 @@
+id = "primes"
+title = "Algorithm: prime test"
+book = "3.5"
+summary = "Check divisors only up to the square root."
+body = """
+A **prime** is a whole number above 1 with no divisors except 1 and itself. To test `n`, look for a divisor `d` with `n % d == 0`.
+
+Divisors come in pairs: if `n = a × b`, one of them is at most the **square root** of `n`. So stop when `d * d > n`: that's about 46,000 checks for 2 billion, instead of 2 billion.
+
+`d * d` can overflow for big `n`: do the maths in a bigger type (`u64`).
+"""
+example = """
+fn main() {
+    let n: u64 = 97;
+    let mut d = 2;
+    let mut prime = n >= 2;
+    while d * d <= n {
+        if n % d == 0 {
+            prime = false;
+        }
+        d += 1;
+    }
+    println!("{n} prime? {prime}");
+}
+"""
+doc_says = "Stop at the square root. Everything past it is a mirror image."

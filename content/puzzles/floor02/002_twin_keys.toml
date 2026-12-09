@@ -1,0 +1,47 @@
+id = "f02-002-twin-keys"
+title = "The Twin Keys"
+floor = 2
+book = "4.1"
+concepts = ["clone"]
+difficulty = 1
+xp = 15
+prompt = """
+This time Ferris **and** Doc each need a key. Moving it won't do: you need
+a real second copy of the string.
+
+Make it print both lines:
+`Ferris has the brass key`, then `Doc has the brass key`.
+"""
+starter = """
+fn main() {
+    let key = String::from("brass key");
+    let spare = key;
+    println!("Ferris has the {key}");
+    println!("Doc has the {spare}");
+}
+"""
+solution = """
+fn main() {
+    let key = String::from("brass key");
+    let spare = key.clone();
+    println!("Ferris has the {key}");
+    println!("Doc has the {spare}");
+}
+"""
+hints = [
+    "Both `key` and `spare` must still own a string at the end. A move leaves only one.",
+    "Strings have a method that makes a deep copy of their text (Book 4.1).",
+    "`let spare = key.clone();`",
+]
+lesson = """
+`clone()` copies the heap data, so you get two independent owners. It
+costs time and memory, which is why Rust makes you write it: an expensive
+copy is never hidden behind a plain `=`.
+"""
+
+[check]
+kind = "stdout"
+expected = """
+Ferris has the brass key
+Doc has the brass key
+"""

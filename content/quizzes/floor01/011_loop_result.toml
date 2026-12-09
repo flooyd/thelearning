@@ -1,0 +1,23 @@
+id = "q01-011-loop-result"
+floor = 1
+book = "3.5"
+concepts = ["loop"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let mut n = 0;
+    let doubled = loop {
+        n += 1;
+        if n == 5 {
+            break n * 2;
+        }
+    };
+    println!("{doubled}");
+}
+'''
+choices = ["5", "10", "12"]
+answer = 1
+explanation = """
+`break value` ends the loop **and** makes `value` the loop's result.
+"""

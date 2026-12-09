@@ -1,0 +1,21 @@
+id = "q02-004-borrowed-length"
+floor = 2
+book = "4.2"
+concepts = ["references"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn len(s: &String) -> usize {
+    s.len()
+}
+
+fn main() {
+    let s = String::from("vault");
+    println!("{} {}", len(&s), s);
+}
+'''
+choices = ["5 vault", "It doesn't compile: `s` moved", "vault 5"]
+answer = 0
+explanation = """
+`len` only **borrows** `s`, so `main` still owns it and can print it.
+"""

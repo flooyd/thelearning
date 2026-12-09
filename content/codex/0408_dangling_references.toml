@@ -1,0 +1,23 @@
+id = "dangling-references"
+title = "Dangling references"
+book = "4.2"
+summary = "A reference can never outlive the value it points to."
+body = """
+A function can't return a reference to its own local variable: the variable is dropped when the function ends, and the reference would point at freed memory. Rust rejects it, usually with **E0106**, "missing lifetime specifier".
+
+Lifetimes come in Book 10.3. For now, the fix is almost always to return the **owned** value (a `String`, not a `&String`), moving it to the caller.
+
+In other languages this compiles and crashes at runtime. In Rust it never gets that far.
+"""
+example = """
+fn light_torch() -> String {
+    let torch = String::from("a burning torch");
+    torch // moved out: nothing dangles
+}
+
+fn main() {
+    let torch = light_torch();
+    println!("{torch}");
+}
+"""
+doc_says = "If it was made inside the function, hand over the thing itself, not a pointer."

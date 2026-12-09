@@ -1,0 +1,16 @@
+[package]
+name = "tlor_compiler"
+version = "0.1.0"
+edition = "2024"
+description = "Compile and run untrusted player Rust code with the local rustc (shared by the game and tlor-server)."
+
+[features]
+default = ["runner"]
+# The actual rustc runner (processes, temp dirs). Off for the web build, which
+# only needs the request/outcome types.
+runner = ["dep:tempfile"]
+
+[dependencies]
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+tempfile = { version = "3.27.0", optional = true }

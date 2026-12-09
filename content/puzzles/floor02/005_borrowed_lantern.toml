@@ -1,0 +1,52 @@
+id = "f02-005-borrowed-lantern"
+title = "The Borrowed Lantern"
+floor = 2
+book = "4.2"
+concepts = ["references"]
+difficulty = 2
+xp = 20
+prompt = """
+`brightness` only needs to **look** at the lantern, yet it takes the whole
+thing and never gives it back.
+
+Make `brightness` borrow it, with a reference, so it prints
+`The oil lantern shines 11 paces`. No `clone()` this time.
+"""
+starter = """
+fn brightness(lantern: String) -> usize {
+    lantern.len()
+}
+
+fn main() {
+    let lantern = String::from("oil lantern");
+    let b = brightness(lantern);
+    println!("The {lantern} shines {b} paces");
+}
+"""
+solution = """
+fn brightness(lantern: &String) -> usize {
+    lantern.len()
+}
+
+fn main() {
+    let lantern = String::from("oil lantern");
+    let b = brightness(&lantern);
+    println!("The {lantern} shines {b} paces");
+}
+"""
+hints = [
+    "The error is a move again: `brightness(lantern)` gives the lantern away.",
+    "A reference `&` lets a function use a value without owning it (Book 4.2).",
+    "Change the parameter to `lantern: &String` and call `brightness(&lantern)`.",
+]
+lesson = """
+`&lantern` creates a **reference**: a pointer that borrows the value. The
+owner keeps it, and when the function ends nothing is dropped. Borrowing
+is how most Rust functions take their inputs.
+"""
+
+forbid = ["clone("]
+
+[check]
+kind = "stdout"
+expected = "The oil lantern shines 11 paces"

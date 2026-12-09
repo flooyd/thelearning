@@ -1,0 +1,26 @@
+id = "array-slices"
+title = "Array slices: &[T]"
+book = "4.3"
+summary = "A view into a run of array elements, of any length."
+body = """
+Slices work for arrays too: `&a[1..3]` is a `&[i32]` holding elements 1 and 2. A function taking `&[i32]` works on arrays of **any** length, and on parts of arrays.
+
+A slice knows its own length: `a.len()`. Indexing past it panics, so loops usually run over `0..a.len()`.
+
+`&mut [i32]` is a mutable slice: the function can change the elements in place.
+"""
+example = """
+fn sum(a: &[i32]) -> i32 {
+    let mut total = 0;
+    for i in 0..a.len() {
+        total += a[i];
+    }
+    total
+}
+
+fn main() {
+    let row = [4, 8, 15, 16, 23];
+    println!("all {} / middle {}", sum(&row), sum(&row[1..4]));
+}
+"""
+doc_says = "Write functions for &[T] and they work on every array you'll ever have."

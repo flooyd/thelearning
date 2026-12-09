@@ -1,0 +1,31 @@
+id = "q03-007-square-area"
+floor = 3
+book = "5.3"
+concepts = ["associated-functions", "methods"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+struct Plate {
+    w: u32,
+    h: u32,
+}
+
+impl Plate {
+    fn square(size: u32) -> Self {
+        Self { w: size, h: size }
+    }
+
+    fn area(&self) -> u32 {
+        self.w * self.h
+    }
+}
+
+fn main() {
+    println!("{}", Plate::square(3).area());
+}
+'''
+choices = ["6", "9", "It doesn't compile: `square` has no `self`"]
+answer = 1
+explanation = """
+`Plate::square(3)` builds a 3 by 3 plate; `.area()` is 9.
+"""

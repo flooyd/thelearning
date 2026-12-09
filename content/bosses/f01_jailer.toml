@@ -1,0 +1,29 @@
+# A boss: a chain of stage puzzles played in one terminal, with lines for
+# the boss to say. Schema: src/boss.rs. Placed in a room with map char `B`
+# and `boss = "<id>"`; the room's door opens when every stage is solved.
+id = "f01-jailer"
+name = "The Jailer"
+floor = 1
+# Shown on the interact pill in the dungeon.
+challenge = "Face the Jailer"
+# Doc's line when Ferris walks into the boss room.
+doc_warning = "That's **the Jailer**. Three wheels on his lock... we've got this, Ferris!"
+doc_victory = "We did it! Those were his **own** keys. Let's get out of here."
+
+[[stages]]
+puzzle = "f01-101-jailer-tally"
+taunt = "Nobody leaves my keep. Start with the first wheel... if you can count."
+
+[[stages]]
+puzzle = "f01-102-jailer-mirror"
+taunt = "Lucky. The second wheel turns backwards. Like your escape plan."
+
+[[stages]]
+puzzle = "f01-103-jailer-combination"
+taunt = "Enough! The last wheel needs **everything** you've learned. You don't."
+
+[lines]
+compile_error = ["Ha! Your compiler agrees with me.", "Red runes! My favourite colour.", "Even rustc wants you locked up."]
+wrong = ["Close. Close isn't open.", "The lock holds. Try again, crab.", "Wrong! I've got all night."]
+hit = ["Urgh! The wheel... turned.", "Impossible! A crab, reading compiler errors?"]
+defeat = "My keys... take them. The door's yours, little crab."

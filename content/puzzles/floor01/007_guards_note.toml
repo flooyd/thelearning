@@ -1,0 +1,43 @@
+id = "f01-007-guards-note"
+title = "The Guard's Note"
+floor = 1
+book = "3.2"
+concepts = ["tuples", "arrays"]
+difficulty = 2
+xp = 20
+prompt = """
+A note says: the key is the **last** item of `note`, and the gold is
+in the **last** of the 4 `slots`. The guard counted from 1. Rust doesn't.
+
+Fix the indexes so it prints `Key K opens a slot with 40 gold`.
+"""
+starter = """
+fn main() {
+    let note = ("vault", 4, 'K');
+    let slots = [10, 20, 30, 40];
+    let gold = slots[4];
+    println!("Key {} opens a slot with {} gold", note.3, gold);
+}
+"""
+solution = """
+fn main() {
+    let note = ("vault", 4, 'K');
+    let slots = [10, 20, 30, 40];
+    let gold = slots[3];
+    println!("Key {} opens a slot with {} gold", note.2, gold);
+}
+"""
+hints = [
+    "Tuple fields and array slots are both numbered from 0.",
+    "A tuple of 3 items has fields `.0`, `.1` and `.2`. An array of 4 has indexes 0 to 3.",
+]
+lesson = """
+Indexes start at 0, for tuple fields (`note.2`) and array slots
+(`slots[3]`) alike. Rust checks array indexes: out of bounds is a panic at
+run time, never a read of random memory, and rustc rejects it outright when
+it can tell at compile time.
+"""
+
+[check]
+kind = "stdout"
+expected = "Key K opens a slot with 40 gold"

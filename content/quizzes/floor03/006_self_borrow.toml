@@ -1,0 +1,28 @@
+id = "q03-006-self-borrow"
+floor = 3
+book = "5.3"
+concepts = ["methods"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Blade {
+    edge: u32,
+}
+
+impl Blade {
+    fn sharpen(&self) {
+        self.edge += 5;
+    }
+}
+
+fn main() {
+    let mut b = Blade { edge: 10 };
+    b.sharpen();
+}
+'''
+choices = ["`sharpen` needs `&mut self` to change `edge`", "Methods can't change fields", "`b` doesn't need `mut`"]
+answer = 0
+error_line = 7
+explanation = """
+`&self` is read-only (E0594). Changing a field needs `&mut self`.
+"""

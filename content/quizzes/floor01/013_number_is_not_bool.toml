@@ -1,0 +1,20 @@
+id = "q01-013-number-is-not-bool"
+floor = 1
+book = "3.5"
+concepts = ["if-else"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let torches = 3;
+    if torches {
+        println!("lit");
+    }
+}
+'''
+choices = ["`if` needs a `bool`, and `torches` is a number", "`println!` can't be inside `if`", "`torches` must be `mut`"]
+answer = 0
+error_line = 3
+explanation = """
+Rust never treats numbers as true or false. Say what you mean: `if torches > 0`.
+"""

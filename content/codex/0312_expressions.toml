@@ -1,0 +1,21 @@
+id = "expressions"
+title = "Statements and expressions"
+book = "3.3"
+summary = "Expressions make values; a semicolon turns them into statements."
+body = """
+An **expression** produces a value: `5`, `a + b`, a function call. A **statement** does something and produces nothing: `let x = 5;`.
+
+A block `{ ... }` is an expression: its value is its **last expression**, written without a semicolon.
+
+Add a `;` and it becomes a statement, so the block's value is `()` (nothing). That's behind many "expected u32, found ()" errors.
+"""
+example = """
+fn main() {
+    let bridge = {
+        let gap = 4;
+        gap * 3 // no semicolon: the block's value
+    };
+    println!("{bridge} planks");
+}
+"""
+doc_says = "In Rust almost everything is an expression. Even `if`. Even `loop`!"

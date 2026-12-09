@@ -1,0 +1,37 @@
+id = "f01-001-wake-up"
+title = "Wake Up, Ferris"
+floor = 1
+book = "1.2"
+concepts = ["fn-main", "println"]
+difficulty = 1
+xp = 10
+prompt = """
+You wake up in a cold stone cell. A rune terminal glows on the wall.
+
+Every Rust program starts at `fn main()`.
+Make the terminal print exactly:
+
+    Hello, dungeon!
+"""
+starter = """
+fn main() {
+    // Use println! to print a line of text.
+}
+"""
+solution = """
+fn main() {
+    println!("Hello, dungeon!");
+}
+"""
+hints = [
+    "`println!` is a macro: note the `!`.",
+    "Text goes in double quotes: println!(\"...\");",
+]
+lesson = """
+`println!` is a macro, not a function: that's what the `!` means.
+Macros can take a variable number of arguments and are checked at compile time.
+"""
+
+[check]
+kind = "stdout"
+expected = "Hello, dungeon!"

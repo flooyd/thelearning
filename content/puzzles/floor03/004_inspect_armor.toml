@@ -1,0 +1,56 @@
+id = "f03-004-inspect-armor"
+title = "The Inspector's Glass"
+floor = 3
+book = "5.2"
+concepts = ["derive-debug"]
+difficulty = 1
+xp = 15
+prompt = """
+The inspector wants to see the whole shield at once with `{:?}`, but the
+`Shield` type doesn't know how to show itself.
+
+Make it print `Shield { name: "Aegis", weight: 9 }`. Don't change `main`.
+"""
+starter = '''
+struct Shield {
+    name: String,
+    weight: u32,
+}
+
+fn main() {
+    let s = Shield {
+        name: String::from("Aegis"),
+        weight: 9,
+    };
+    println!("{s:?}");
+}
+'''
+solution = '''
+#[derive(Debug)]
+struct Shield {
+    name: String,
+    weight: u32,
+}
+
+fn main() {
+    let s = Shield {
+        name: String::from("Aegis"),
+        weight: 9,
+    };
+    println!("{s:?}");
+}
+'''
+hints = [
+    "The error says `Shield` doesn't implement `Debug`. The compiler can write it for you.",
+    "An attribute goes on the line just above the struct.",
+    "Put `#[derive(Debug)]` above `struct Shield`.",
+]
+lesson = """
+`{:?}` uses the `Debug` trait, and `#[derive(Debug)]` asks the compiler
+to write it from the fields. Try `{:#?}` for a multi-line version, or
+`dbg!(&s)` while you're hunting a bug. Book 5.2.
+"""
+
+[check]
+kind = "stdout"
+expected = 'Shield { name: "Aegis", weight: 9 }'

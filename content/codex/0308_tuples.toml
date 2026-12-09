@@ -1,0 +1,20 @@
+id = "tuples"
+title = "Tuples"
+book = "3.2"
+summary = "A fixed group of values, possibly of different types."
+body = """
+A **tuple** groups a fixed number of values in parentheses: `let note = ("vault", 4, 'K');`. Each position can have its own type.
+
+Read a field with a dot and its position, **starting at 0**: `note.0`, `note.1`, `note.2`.
+
+Or unpack it all at once (**destructuring**): `let (name, size, key) = note;`. The empty tuple `()` is the "nothing" value of statements.
+"""
+example = """
+fn main() {
+    let note = ("vault", 4, 'K');
+    let (place, slots, key) = note;
+    println!("{} has {} slots; key {}", place, slots, key);
+    println!("again: {}", note.2);
+}
+"""
+doc_says = "Count from zero. Then count again, from zero."

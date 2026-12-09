@@ -1,0 +1,86 @@
+id = "f02-102-checker-decree"
+title = "The Forged Decree"
+floor = 2
+book = "4.3"
+concepts = ["string-slices", "dangling-references", "borrow-rules"]
+difficulty = 5
+xp = 40
+prompt = """
+A decree, its first word and a seal. The Borrow Checker spots a slice used
+after its string changed, and a reference to a seal that no longer exists.
+
+Fix both (no `clone()`) so it prints three lines:
+`verb: release`, `decree: release the prisoner at dawn`, `seal: royal seal`.
+"""
+starter = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn make_seal() -> &String {
+    let seal = String::from("royal seal");
+    &seal
+}
+
+fn main() {
+    let mut decree = String::from("release the prisoner");
+    let verb = first_word(&decree);
+    decree.push_str(" at dawn");
+    let seal = make_seal();
+    println!("verb: {verb}");
+    println!("decree: {decree}");
+    println!("seal: {seal}");
+}
+"""
+solution = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn make_seal() -> String {
+    let seal = String::from("royal seal");
+    seal
+}
+
+fn main() {
+    let mut decree = String::from("release the prisoner");
+    let verb = first_word(&decree);
+    println!("verb: {verb}");
+    decree.push_str(" at dawn");
+    let seal = make_seal();
+    println!("decree: {decree}");
+    println!("seal: {seal}");
+}
+"""
+hints = [
+    "The seal first: `make_seal` returns a reference to a local that's dropped. Return the `String`.",
+    "Then E0502: `verb` borrows `decree` while `push_str` changes it.",
+    "Print the verb line before `decree.push_str(...)`: the borrow ends at its last use.",
+]
+lesson = """
+Two faces of one rule: a reference may never outlive, or watch a change
+to, what it points at. Fixes are either to give ownership away (the seal)
+or to finish with the borrow sooner (the verb).
+"""
+
+forbid = ["clone("]
+
+[check]
+kind = "stdout"
+expected = """
+verb: release
+decree: release the prisoner at dawn
+seal: royal seal
+"""

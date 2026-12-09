@@ -1,0 +1,19 @@
+id = "f01-wardens-stair"
+name = "The Warden's Stair"
+next = "f01-jailers-hall"
+map = """
+####^#####^####
+#.............#
+#.............#
+#.a....@....b.#
+#......#......#
+#.............#
+#......c..!...#
+#.............#
+#######D#######
+"""
+
+[terminals]
+a = "f01-013-fibonacci-stairs"
+b = "f01-014-prime-lock"
+c = "f01-015-gear-lock"

@@ -1,0 +1,26 @@
+id = "q03-010-match-binding"
+floor = 3
+book = "6.2"
+concepts = ["enums", "match"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+enum Shape {
+    Square(u32),
+    Rect { w: u32, h: u32 },
+}
+
+fn main() {
+    let s = Shape::Rect { w: 2, h: 7 };
+    let n = match s {
+        Shape::Square(side) => side,
+        Shape::Rect { w, h } => w + h,
+    };
+    println!("{n}");
+}
+'''
+choices = ["14", "9", "2"]
+answer = 1
+explanation = """
+The `Rect` arm binds `w` = 2 and `h` = 7 and returns `w + h`.
+"""

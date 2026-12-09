@@ -1,0 +1,49 @@
+id = "f02-008-dangling-torch"
+title = "The Dangling Torch"
+floor = 2
+book = "4.2"
+concepts = ["dangling-references"]
+difficulty = 3
+xp = 25
+prompt = """
+`light_torch` lights a torch and hands back a **reference** to it... but
+the torch is dropped when the function ends. A reference to nothing!
+
+Fix it so it prints `Ferris holds a burning torch`.
+"""
+starter = """
+fn light_torch() -> &String {
+    let torch = String::from("a burning torch");
+    &torch
+}
+
+fn main() {
+    let torch = light_torch();
+    println!("Ferris holds {torch}");
+}
+"""
+solution = """
+fn light_torch() -> String {
+    let torch = String::from("a burning torch");
+    torch
+}
+
+fn main() {
+    let torch = light_torch();
+    println!("Ferris holds {torch}");
+}
+"""
+hints = [
+    "Ignore the talk of lifetimes for now (that's Book 10.3). Look at the last `help:` line.",
+    "`torch` is dropped at the end of `light_torch`. A reference to it would dangle.",
+    "Return the `String` itself: `-> String` and end with `torch`.",
+]
+lesson = """
+A reference must never outlive the value it points to. Other languages
+let this compile and crash later; Rust refuses. The fix is to **give
+away** ownership: returning the `String` moves it to the caller.
+"""
+
+[check]
+kind = "stdout"
+expected = "Ferris holds a burning torch"

@@ -1,0 +1,41 @@
+id = "f01-005-shadow-play"
+title = "Shadow Play"
+floor = 1
+book = "3.1"
+concepts = ["shadowing"]
+difficulty = 1
+xp = 15
+prompt = """
+Torch marks are scratched on the wall: `|||||`. The terminal wants
+the number of marks, not the marks themselves.
+
+Fix the code so it prints `5 torches`. Keep the name `torches`.
+"""
+starter = """
+fn main() {
+    let mut torches = "|||||";
+    torches = torches.len();
+    println!("{torches} torches");
+}
+"""
+solution = """
+fn main() {
+    let torches = "|||||";
+    let torches = torches.len();
+    println!("{torches} torches");
+}
+"""
+hints = [
+    "Read the error: a `mut` variable can change its value, but not its type.",
+    "Instead of assigning, make a **new** variable with the same name.",
+    "Write `let torches = torches.len();` (and drop the `mut`).",
+]
+lesson = """
+`mut` lets a value change, but its type is fixed. Shadowing with a second
+`let` creates a brand-new variable that may have a different type, so one
+good name can follow a value through its transformations.
+"""
+
+[check]
+kind = "stdout"
+expected = "5 torches"

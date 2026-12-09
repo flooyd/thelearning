@@ -1,0 +1,23 @@
+id = "references"
+title = "References"
+book = "4.2"
+summary = "Borrow a value with & instead of taking it."
+body = """
+`&value` creates a **reference**: it lets you use a value without owning it. That's called **borrowing**. When the borrow ends, nothing is dropped, because the owner still has it.
+
+A function that only needs to read takes a reference: `fn len_of(s: &String) -> usize`. The caller writes `len_of(&name)` and keeps `name`.
+
+References are read-only by default: you can look, but not change.
+"""
+example = """
+fn len_of(s: &String) -> usize {
+    s.len()
+}
+
+fn main() {
+    let name = String::from("Ferris");
+    let n = len_of(&name);
+    println!("{name} has {n} letters");
+}
+"""
+doc_says = "Borrow when you only need to look. It's free, and nobody loses anything."

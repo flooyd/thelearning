@@ -1,0 +1,67 @@
+id = "f03-009-split-loot"
+title = "Splitting the Spoils"
+floor = 3
+book = "6.1"
+concepts = ["option"]
+difficulty = 2
+xp = 20
+prompt = """
+Gold is split evenly among the crew (leftovers stay in the chest). With
+no crew there's no share at all, and dividing by zero would panic.
+
+`split_loot(gold, crew)` returns `Some(share)`, or `None` when `crew` is 0.
+"""
+starter = '''
+fn split_loot(gold: u32, crew: u32) -> Option<u32> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?} {:?}", split_loot(100, 3), split_loot(100, 0));
+}
+'''
+solution = '''
+fn split_loot(gold: u32, crew: u32) -> Option<u32> {
+    if crew == 0 {
+        None
+    } else {
+        Some(gold / crew)
+    }
+}
+
+fn main() {
+    println!("{:?} {:?}", split_loot(100, 3), split_loot(100, 0));
+}
+'''
+hints = [
+    "`Option<u32>` is either `Some(a number)` or `None`.",
+    "Check `crew == 0` first with an `if`.",
+    "`if crew == 0 { None } else { Some(gold / crew) }`",
+]
+lesson = """
+Rust has no null. A value that might be missing is an `Option`, and the
+type forces every caller to deal with the `None` case before they get at
+the number. Book 6.1.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn shares_evenly() {
+        assert_eq!(split_loot(100, 4), Some(25));
+        assert_eq!(split_loot(9, 9), Some(1));
+    }
+
+    #[test]
+    fn leftovers_stay_in_the_chest() {
+        assert_eq!(split_loot(100, 3), Some(33));
+        assert_eq!(split_loot(2, 5), Some(0));
+    }
+
+    #[test]
+    fn no_crew_no_share() {
+        assert_eq!(split_loot(100, 0), None);
+        assert_eq!(split_loot(0, 0), None);
+    }
+'''

@@ -1,0 +1,71 @@
+id = "f02-010-clerks-mistake"
+title = "The Clerk's Mistake"
+floor = 2
+book = "4.3"
+concepts = ["string-slices", "borrow-rules"]
+difficulty = 3
+xp = 25
+prompt = """
+The clerk keeps the **first word** of an order, then wipes the order to
+write a new one. But `verb` is a slice still pointing into the old text!
+
+Fix it (keep both `println!` lines) so it prints
+`First order: release`, then `New order: lock the gate`.
+"""
+starter = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let mut order = String::from("release the crab");
+    let verb = first_word(&order);
+    order.clear();
+    order.push_str("lock the gate");
+    println!("First order: {verb}");
+    println!("New order: {order}");
+}
+"""
+solution = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    let mut order = String::from("release the crab");
+    let verb = first_word(&order);
+    println!("First order: {verb}");
+    order.clear();
+    order.push_str("lock the gate");
+    println!("New order: {order}");
+}
+"""
+hints = [
+    "E0502: `order` is borrowed (by `verb`) while `clear` wants to change it.",
+    "The borrow lasts until `verb`'s last use. Use it earlier and it ends earlier.",
+    "Move `println!(\"First order: {verb}\");` up, before `order.clear();`.",
+]
+lesson = """
+This is the Book's own example: without the borrow checker, `verb` would
+point at text that was wiped. A slice ties the borrow to its string, so
+"use after clear" becomes a compile error instead of a bug.
+"""
+
+[check]
+kind = "stdout"
+expected = """
+First order: release
+New order: lock the gate
+"""

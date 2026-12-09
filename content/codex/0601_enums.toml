@@ -1,0 +1,28 @@
+id = "enums"
+title = "Enums"
+book = "6.1"
+summary = "A type that is exactly one of several variants."
+body = """
+An **enum** lists every form a value can take: `enum Light { Red, Green, Yellow }`. A `Light` is always exactly one of them.
+
+Variants can carry data, and each its own kind: `Square(u32)`, `Rect { w: u32, h: u32 }`, or nothing at all.
+
+Name a variant with the enum's name and `::`, like `Light::Red`. Enums can have `impl` blocks and methods, just like structs.
+"""
+example = """
+enum Shape {
+    Square(u32),
+    Rect { w: u32, h: u32 },
+}
+
+fn main() {
+    let shapes = [Shape::Square(3), Shape::Rect { w: 2, h: 5 }];
+    for s in &shapes {
+        match s {
+            Shape::Square(side) => println!("square {side}"),
+            Shape::Rect { w, h } => println!("rect {w}x{h}"),
+        }
+    }
+}
+"""
+doc_says = "Structs say 'this AND that'. Enums say 'this OR that'. You need both!"

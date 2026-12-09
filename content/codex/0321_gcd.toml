@@ -1,0 +1,24 @@
+id = "gcd"
+title = "Algorithm: Euclid's GCD"
+book = "3.5"
+summary = "The greatest common divisor, in a handful of steps."
+body = """
+The **greatest common divisor** of two numbers is the biggest number that divides both: gcd(12, 18) = 6.
+
+**Euclid's algorithm**: replace `(a, b)` with `(b, a % b)` until `b` is 0; then `a` is the answer. Each step shrinks the numbers fast, so it's O(log n).
+
+It's over 2,000 years old and still what real libraries use.
+"""
+example = """
+fn main() {
+    let mut a = 12;
+    let mut b = 18;
+    while b != 0 {
+        let r = a % b;
+        a = b;
+        b = r;
+    }
+    println!("gcd is {a}");
+}
+"""
+doc_says = "Older than the dungeon, faster than the guards. Euclid's still got it."

@@ -1,0 +1,28 @@
+id = "if-let"
+title = "if let and let...else"
+book = "6.3"
+summary = "Handle one pattern without a full match."
+body = """
+When only one pattern matters, `if let Some(x) = value { ... }` runs the block if it matches, and you can add an `else`.
+
+`let Some(x) = value else { return 0; };` unpacks `x` for the rest of the function, or runs the `else`, which must leave (`return`, `break`...).
+
+`let ... else` keeps the happy path flat: check, bail out early, carry on.
+"""
+example = """
+fn bonus(gem: Option<u32>) -> u32 {
+    let Some(power) = gem else {
+        return 0;
+    };
+    power * 2
+}
+
+fn main() {
+    let found = Some(7);
+    if let Some(p) = found {
+        println!("a gem of power {p}");
+    }
+    println!("{} {}", bonus(found), bonus(None));
+}
+"""
+doc_says = "match is a whole menu. if let is just: 'is it this? Great!'"

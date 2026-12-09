@@ -1,0 +1,20 @@
+id = "f01-cell"
+name = "The Holding Cell"
+next = "f01-guard-room"
+map = """
+###^#####^###
+#...........#
+#.a.......b.#
+#...........#
+#.....@.....#
+#...........#
+#.c.......d.#
+#...........#
+######D######
+"""
+
+[terminals]
+a = "f01-001-wake-up"
+b = "f01-004-guessing-lock"
+c = "f01-002-rusted-lever"
+d = "f01-005-shadow-play"

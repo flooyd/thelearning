@@ -1,0 +1,22 @@
+id = "q03-005-no-debug"
+floor = 3
+book = "5.2"
+concepts = ["derive-debug"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Shield {
+    weight: u32,
+}
+
+fn main() {
+    let s = Shield { weight: 9 };
+    println!("{s:?}");
+}
+'''
+choices = ["`{:?}` needs `Debug`: add `#[derive(Debug)]`", "`weight` is private", "`s` must be borrowed with `&`"]
+answer = 0
+error_line = 7
+explanation = """
+`{:?}` uses the `Debug` trait, which `Shield` doesn't have yet (E0277).
+"""

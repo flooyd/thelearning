@@ -1,0 +1,19 @@
+id = "q01-012-range-end"
+floor = 1
+book = "3.5"
+concepts = ["for"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    for i in 1..4 {
+        print!("{i} ");
+    }
+    println!();
+}
+'''
+choices = ["1 2 3 4", "1 2 3", "0 1 2 3"]
+answer = 1
+explanation = """
+A range `a..b` includes `a` but stops **before** `b`. Write `1..=4` to include 4.
+"""

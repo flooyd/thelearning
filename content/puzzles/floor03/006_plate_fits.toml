@@ -1,0 +1,89 @@
+id = "f03-006-plate-fits"
+title = "Plate Within Plate"
+floor = 3
+book = "5.3"
+concepts = ["methods"]
+difficulty = 2
+xp = 20
+prompt = """
+Armor is layered: a plate can hold another only if it's **strictly**
+wider and **strictly** taller.
+
+Implement the method `can_hold(&self, other: &Plate) -> bool`.
+"""
+starter = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn can_hold(&self, other: &Plate) -> bool {
+        todo!()
+    }
+}
+
+fn main() {
+    let back = Plate { width: 40, height: 60 };
+    let buckle = Plate { width: 10, height: 12 };
+    println!("{}", back.can_hold(&buckle));
+}
+'''
+solution = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn can_hold(&self, other: &Plate) -> bool {
+        self.width > other.width && self.height > other.height
+    }
+}
+
+fn main() {
+    let back = Plate { width: 40, height: 60 };
+    let buckle = Plate { width: 10, height: 12 };
+    println!("{}", back.can_hold(&buckle));
+}
+'''
+hints = [
+    "Compare `self`'s fields to `other`'s fields.",
+    "Both must be bigger: join two comparisons with `&&`.",
+    "`self.width > other.width && self.height > other.height`",
+]
+lesson = """
+Methods can take more parameters after `self`. Here `other` is borrowed
+too (`&Plate`): checking a fit shouldn't take the plate away from its
+owner. Book 5.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn bigger_holds_smaller() {
+        let back = Plate { width: 40, height: 60 };
+        assert!(back.can_hold(&Plate { width: 10, height: 12 }));
+    }
+
+    #[test]
+    fn smaller_cannot_hold_bigger() {
+        let buckle = Plate { width: 10, height: 12 };
+        assert!(!buckle.can_hold(&Plate { width: 40, height: 60 }));
+    }
+
+    #[test]
+    fn equal_sides_do_not_fit() {
+        let a = Plate { width: 20, height: 20 };
+        assert!(!a.can_hold(&Plate { width: 20, height: 5 }));
+        assert!(!a.can_hold(&Plate { width: 5, height: 20 }));
+        assert!(!a.can_hold(&Plate { width: 20, height: 20 }));
+    }
+
+    #[test]
+    fn needs_both_dimensions() {
+        let wide = Plate { width: 50, height: 5 };
+        assert!(!wide.can_hold(&Plate { width: 10, height: 10 }));
+    }
+'''

@@ -1,0 +1,19 @@
+id = "q02-001-moved-away"
+floor = 2
+book = "4.1"
+concepts = ["move"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let a = String::from("key");
+    let b = a;
+    println!("{a} {b}");
+}
+'''
+choices = ["`a` was moved into `b`", "`b` needs `mut`", "a `String` can't be printed"]
+answer = 0
+error_line = 4
+explanation = """
+`let b = a;` moves the `String`: `a` can't be used afterwards (E0382).
+"""

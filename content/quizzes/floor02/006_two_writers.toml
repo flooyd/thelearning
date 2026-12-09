@@ -1,0 +1,21 @@
+id = "q02-006-two-writers"
+floor = 2
+book = "4.2"
+concepts = ["borrow-rules"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let mut s = String::from("a");
+    let r1 = &mut s;
+    let r2 = &mut s;
+    r1.push_str("b");
+    r2.push_str("c");
+}
+'''
+choices = ["two `&mut` borrows of `s` are alive at once", "`r1` and `r2` need `mut`", "`s` can't be changed at all"]
+answer = 0
+error_line = 4
+explanation = """
+Only one mutable borrow at a time (E0499). `r1` is still used on line 5, so it's alive when `r2` is made.
+"""

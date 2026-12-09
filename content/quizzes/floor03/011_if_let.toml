@@ -1,0 +1,21 @@
+id = "q03-011-if-let"
+floor = 3
+book = "6.3"
+concepts = ["if-let"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let gem: Option<u32> = None;
+    if let Some(p) = gem {
+        println!("power {p}");
+    } else {
+        println!("empty");
+    }
+}
+'''
+choices = ["power 0", "empty", "It panics"]
+answer = 1
+explanation = """
+`None` doesn't match `Some(p)`, so the `else` block runs.
+"""

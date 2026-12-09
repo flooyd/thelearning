@@ -1,0 +1,20 @@
+id = "f02-slice-gallery"
+name = "The Slice Gallery"
+next = "f02-mirror-hall"
+map = """
+##^######^######^##
+#...........!.....#
+#.a.....b.c.....d.#
+#.................#
+#...#####.#####...#
+#....!........&...#
+##%#.....@........#
+#$.#..............#
+#########D#########
+"""
+
+[terminals]
+a = "f02-009-first-word"
+b = "f02-010-clerks-mistake"
+c = "f02-011-gallery-frame"
+d = "f02-012-vowel-count"

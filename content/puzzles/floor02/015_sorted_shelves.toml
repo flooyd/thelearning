@@ -1,0 +1,67 @@
+id = "f02-015-sorted-shelves"
+title = "The Sorted Shelves"
+floor = 2
+book = "4.3"
+concepts = ["array-slices", "linear-scan"]
+difficulty = 2
+xp = 25
+prompt = """
+The archivist insists the shelves are in order. Check!
+
+Implement `is_sorted(a)`: `true` if every value is **less than or equal
+to** the next one. Empty and one-value shelves are sorted.
+"""
+starter = """
+fn is_sorted(a: &[i32]) -> bool {
+    todo!()
+}
+
+fn main() {
+    println!("{}", is_sorted(&[1, 3, 3, 8]));
+}
+"""
+solution = """
+fn is_sorted(a: &[i32]) -> bool {
+    for i in 1..a.len() {
+        if a[i - 1] > a[i] {
+            return false;
+        }
+    }
+    true
+}
+
+fn main() {
+    println!("{}", is_sorted(&[1, 3, 3, 8]));
+}
+"""
+hints = [
+    "Compare each pair of neighbours: `a[i - 1]` and `a[i]`.",
+    "Start at `i = 1` so `i - 1` is never below zero: `for i in 1..a.len()`.",
+    "One pair out of order is enough to return `false`. Otherwise `true`.",
+]
+lesson = """
+Checking neighbours in one pass is O(n). Note how `1..a.len()` is simply
+empty for slices shorter than 2, so the edge cases need no special code.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn sorted_shelves_pass() {
+        assert!(is_sorted(&[1, 3, 3, 8]));
+        assert!(is_sorted(&[-5, 0, 5]));
+    }
+
+    #[test]
+    fn one_misplaced_book_fails() {
+        assert!(!is_sorted(&[3, 1]));
+        assert!(!is_sorted(&[1, 2, 3, 0]));
+    }
+
+    #[test]
+    fn empty_and_single_are_sorted() {
+        assert!(is_sorted(&[]));
+        assert!(is_sorted(&[42]));
+    }
+"""

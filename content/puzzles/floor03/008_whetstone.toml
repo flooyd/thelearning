@@ -1,0 +1,82 @@
+id = "f03-008-whetstone"
+title = "The Whetstone"
+floor = 3
+book = "5.3"
+concepts = ["methods"]
+difficulty = 2
+xp = 25
+prompt = """
+`sharpen` should raise the blade's edge, but it only borrows the blade to
+**look** at it. Make it able to change the blade.
+
+Also: an edge never goes above 100. `sharpen(30)` at 90 gives 100.
+"""
+starter = '''
+struct Blade {
+    edge: u32,
+}
+
+impl Blade {
+    fn sharpen(&self, amount: u32) {
+        self.edge += amount;
+    }
+}
+
+fn main() {
+    let mut blade = Blade { edge: 60 };
+    blade.sharpen(25);
+    println!("edge {}", blade.edge);
+}
+'''
+solution = '''
+struct Blade {
+    edge: u32,
+}
+
+impl Blade {
+    fn sharpen(&mut self, amount: u32) {
+        self.edge += amount;
+        if self.edge > 100 {
+            self.edge = 100;
+        }
+    }
+}
+
+fn main() {
+    let mut blade = Blade { edge: 60 };
+    blade.sharpen(25);
+    println!("edge {}", blade.edge);
+}
+'''
+hints = [
+    "`&self` is a shared borrow: read-only. What kind of borrow can change things?",
+    "Change the first parameter to `&mut self`.",
+    "After adding, `if self.edge > 100 { self.edge = 100; }`.",
+]
+lesson = """
+`&self` reads, `&mut self` changes, and plain `self` takes ownership. The
+caller's variable must be `mut` to call a `&mut self` method: the same
+borrowing rules as Book 4.2, now on methods. Book 5.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn sharpening_adds_edge() {
+        let mut b = Blade { edge: 60 };
+        b.sharpen(25);
+        assert_eq!(b.edge, 85);
+        b.sharpen(0);
+        assert_eq!(b.edge, 85);
+    }
+
+    #[test]
+    fn edge_caps_at_100() {
+        let mut b = Blade { edge: 90 };
+        b.sharpen(30);
+        assert_eq!(b.edge, 100);
+        b.sharpen(5);
+        assert_eq!(b.edge, 100);
+    }
+'''

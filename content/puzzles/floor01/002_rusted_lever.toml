@@ -1,0 +1,39 @@
+id = "f01-002-rusted-lever"
+title = "The Rusted Lever"
+floor = 1
+book = "3.1"
+concepts = ["let", "mut", "immutability"]
+difficulty = 1
+xp = 15
+prompt = """
+A lever is stuck in place. The terminal says the code won't compile.
+
+In Rust, variables are immutable by default.
+Fix the code so it compiles. Don't delete the line that changes `position`.
+"""
+starter = """
+fn main() {
+    let position = 0;
+    position = 1;
+    println!("Lever moved to {position}");
+}
+"""
+solution = """
+fn main() {
+    let mut position = 0;
+    position = 1;
+    println!("Lever moved to {position}");
+}
+"""
+hints = [
+    "Read the compiler error: it suggests the fix!",
+    "Add `mut` after `let` to make a binding mutable.",
+]
+lesson = """
+`let` bindings are immutable unless marked `mut`. This makes it obvious
+which values can change, and lets the compiler catch accidental writes.
+"""
+
+[check]
+kind = "stdout"
+expected = "Lever moved to 1"

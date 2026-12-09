@@ -1,0 +1,61 @@
+id = "f01-004-guessing-lock"
+title = "The Guessing Lock"
+floor = 1
+book = "2"
+concepts = ["parse", "match"]
+difficulty = 2
+xp = 15
+prompt = """
+A lock asks for the secret number. Someone already typed 42, but the
+terminal crashes before checking it.
+
+Typed text keeps its spaces and the Enter key (`\\n`). Make the program
+turn `guess` into a number so it prints `You win!`.
+"""
+starter = """
+use std::cmp::Ordering;
+
+fn main() {
+    let secret_number = 42;
+    let guess = String::from("  42\\n"); // exactly what was typed
+
+    let guess: u32 = guess.parse().expect("Please type a number!");
+
+    match guess.cmp(&secret_number) {
+        Ordering::Less => println!("Too small!"),
+        Ordering::Greater => println!("Too big!"),
+        Ordering::Equal => println!("You win!"),
+    }
+}
+"""
+solution = """
+use std::cmp::Ordering;
+
+fn main() {
+    let secret_number = 42;
+    let guess = String::from("  42\\n"); // exactly what was typed
+
+    let guess: u32 = guess.trim().parse().expect("Please type a number!");
+
+    match guess.cmp(&secret_number) {
+        Ordering::Less => println!("Too small!"),
+        Ordering::Greater => println!("Too big!"),
+        Ordering::Equal => println!("You win!"),
+    }
+}
+"""
+hints = [
+    "Run it and read the panic: `InvalidDigit`. Which characters in \"  42\\n\" aren't digits?",
+    "Strings have a method that removes whitespace (spaces, newlines) from both ends.",
+    "Call `.trim()` before `.parse()`.",
+]
+lesson = """
+`parse` is strict: only digits are allowed, so `trim` comes first. The type
+annotation `let guess: u32` tells `parse` what to produce, and reusing the
+name `guess` (shadowing) swaps text for a number. `match` then handles every
+`Ordering` and the compiler checks you didn't forget one.
+"""
+
+[check]
+kind = "stdout"
+expected = "You win!"

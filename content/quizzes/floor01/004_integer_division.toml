@@ -1,0 +1,16 @@
+id = "q01-004-integer-division"
+floor = 1
+book = "3.2"
+concepts = ["integers"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    println!("{}", 7 / 2);
+}
+'''
+choices = ["3.5", "3", "4"]
+answer = 1
+explanation = """
+Both numbers are integers, so `/` is integer division: the fraction is dropped, not rounded.
+"""

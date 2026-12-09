@@ -1,0 +1,80 @@
+id = "f03-003-banner-colors"
+title = "The Banner Dyes"
+floor = 3
+book = "5.1"
+concepts = ["tuple-structs"]
+difficulty = 2
+xp = 20
+prompt = """
+Banner dyes are `Rgb` **tuple structs**: three numbers, no field names.
+Reach them with `.0`, `.1` and `.2`.
+
+Implement `brightness` (the average of the three, rounded down) and
+`is_gray` (all three equal).
+"""
+starter = '''
+struct Rgb(u32, u32, u32);
+
+fn brightness(c: &Rgb) -> u32 {
+    todo!()
+}
+
+fn is_gray(c: &Rgb) -> bool {
+    todo!()
+}
+
+fn main() {
+    let crimson = Rgb(200, 20, 50);
+    println!("{} {}", brightness(&crimson), is_gray(&crimson));
+}
+'''
+solution = '''
+struct Rgb(u32, u32, u32);
+
+fn brightness(c: &Rgb) -> u32 {
+    (c.0 + c.1 + c.2) / 3
+}
+
+fn is_gray(c: &Rgb) -> bool {
+    c.0 == c.1 && c.1 == c.2
+}
+
+fn main() {
+    let crimson = Rgb(200, 20, 50);
+    println!("{} {}", brightness(&crimson), is_gray(&crimson));
+}
+'''
+hints = [
+    "Tuple struct fields are numbered like a tuple's: `c.0`, `c.1`, `c.2`.",
+    "Integer division already rounds down: add them up, divide by 3.",
+    "`is_gray`: `c.0 == c.1 && c.1 == c.2`.",
+]
+lesson = """
+A tuple struct is a tuple with a name. `Rgb(200, 20, 50)` and a
+`Point(200, 20, 50)` would be **different types**, so the compiler stops
+you mixing them up, even though both hold three numbers. Book 5.1.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn brightness_averages() {
+        assert_eq!(brightness(&Rgb(200, 20, 50)), 90);
+        assert_eq!(brightness(&Rgb(0, 0, 0)), 0);
+        assert_eq!(brightness(&Rgb(255, 255, 255)), 255);
+    }
+
+    #[test]
+    fn brightness_rounds_down() {
+        assert_eq!(brightness(&Rgb(1, 1, 0)), 0);
+        assert_eq!(brightness(&Rgb(10, 10, 12)), 10);
+    }
+
+    #[test]
+    fn gray_means_all_equal() {
+        assert!(is_gray(&Rgb(7, 7, 7)));
+        assert!(!is_gray(&Rgb(7, 7, 8)));
+        assert!(!is_gray(&Rgb(8, 7, 7)));
+    }
+'''

@@ -1,0 +1,19 @@
+id = "remainder"
+title = "Division and remainder"
+book = "3.2"
+summary = "/ rounds integers down; % gives what's left over."
+body = """
+Dividing integers with `/` drops the fraction: `9 / 4` is `2`. The **remainder** operator `%` gives what's left over: `9 % 4` is `1`.
+
+`n % d == 0` means `n` divides evenly by `d`. That one test powers even/odd checks, FizzBuzz, primes and clocks that wrap around.
+
+Dividing by zero, with `/` or `%`, panics.
+"""
+example = """
+fn main() {
+    let tiles = 9;
+    println!("{} full groups, {} left over", tiles / 4, tiles % 4);
+    println!("even? {}", tiles % 2 == 0);
+}
+"""
+doc_says = "`%` is the most useful operator nobody mentions in school."

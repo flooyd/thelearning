@@ -1,0 +1,19 @@
+id = "q03-004-tuple-struct"
+floor = 3
+book = "5.1"
+concepts = ["tuple-structs"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+struct Rgb(u32, u32, u32);
+
+fn main() {
+    let c = Rgb(10, 20, 30);
+    println!("{}", c.0 + c.2);
+}
+'''
+choices = ["30", "40", "50"]
+answer = 1
+explanation = """
+Fields count from 0: `c.0` is 10 and `c.2` is 30.
+"""

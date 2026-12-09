@@ -1,0 +1,21 @@
+id = "q01-009-missing-return-type"
+floor = 1
+book = "3.3"
+concepts = ["return-values"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn double(n: i32) {
+    n * 2
+}
+
+fn main() {
+    println!("{}", double(4));
+}
+'''
+choices = ["`double` has no return type, so it can't return `n * 2`", "`n` must be `mut`", "an `i32` can't be multiplied"]
+answer = 0
+error_line = 2
+explanation = """
+Without `-> i32`, a function returns `()`. The body ends with an `i32`, so the types don't match (E0308).
+"""

@@ -1,0 +1,70 @@
+id = "f02-012-vowel-count"
+title = "The Whispering Wall"
+floor = 2
+book = "4.3"
+concepts = ["bytes"]
+difficulty = 2
+xp = 25
+prompt = """
+The wall only answers to vowels. Count them!
+
+Implement `count_vowels(s)`: how many of the bytes in `s` are `a`, `e`,
+`i`, `o` or `u` (the text is all lowercase). `"rust and bone"` has 4.
+"""
+starter = """
+fn count_vowels(s: &str) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", count_vowels("rust and bone"));
+}
+"""
+solution = """
+fn count_vowels(s: &str) -> u32 {
+    let bytes = s.as_bytes();
+    let mut count = 0;
+    for i in 0..bytes.len() {
+        let b = bytes[i];
+        if b == b'a' || b == b'e' || b == b'i' || b == b'o' || b == b'u' {
+            count += 1;
+        }
+    }
+    count
+}
+
+fn main() {
+    println!("{}", count_vowels("rust and bone"));
+}
+"""
+hints = [
+    "Get the bytes with `s.as_bytes()` and visit each index, like `first_word`.",
+    "Compare a byte to a byte literal: `b == b'a'`. Join tests with `||`.",
+    "Keep a `let mut count = 0;` and add 1 for each vowel.",
+]
+lesson = """
+`as_bytes()` views a string as raw bytes, and `b'a'` is the byte value of
+`a`. Comparing bytes is fast and simple for plain ASCII text. (Letters
+outside ASCII take several bytes: Book 8.2 shows how to handle them.)
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn counts_each_vowel() {
+        assert_eq!(count_vowels("rust and bone"), 4);
+        assert_eq!(count_vowels("aeiou"), 5);
+    }
+
+    #[test]
+    fn counts_repeats() {
+        assert_eq!(count_vowels("look"), 2);
+    }
+
+    #[test]
+    fn no_vowels_is_zero() {
+        assert_eq!(count_vowels("crypt"), 0);
+        assert_eq!(count_vowels(""), 0);
+    }
+"""

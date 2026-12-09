@@ -1,0 +1,33 @@
+id = "exhaustive-match"
+title = "Exhaustive match"
+book = "6.2"
+summary = "A match must cover every possible value."
+body = """
+`match` checks that every possible value has an arm. Miss one and it won't compile (**E0004**), naming the pattern you forgot.
+
+When you add a variant to an enum, the compiler finds every `match` that needs updating. That's one of Rust's best refactoring tools.
+
+`_ => ...` catches everything left over. Use it when the rest really are all the same, like the losses after listing the wins and draws.
+"""
+example = """
+enum Hand {
+    Rock,
+    Paper,
+    Scissors,
+}
+
+fn beats(a: &Hand, b: &Hand) -> bool {
+    match (a, b) {
+        (Hand::Rock, Hand::Scissors) => true,
+        (Hand::Scissors, Hand::Paper) => true,
+        (Hand::Paper, Hand::Rock) => true,
+        _ => false,
+    }
+}
+
+fn main() {
+    println!("{}", beats(&Hand::Rock, &Hand::Scissors));
+    println!("{}", beats(&Hand::Paper, &Hand::Scissors));
+}
+"""
+doc_says = "Every coin gets a slot. Even the weird new rune ones."

@@ -1,0 +1,94 @@
+id = "f03-101-golem-coin-slot"
+title = "The Coin Slot"
+floor = 3
+book = "6.2"
+concepts = ["enums", "match"]
+difficulty = 4
+xp = 40
+prompt = """
+The Golem's heart is a vending machine, and its coin slot is jammed.
+Copper is worth 1, silver 5, gold 25.
+
+Implement `value(coin)` with a `match`, then `total(coins)`: the value of
+a whole purse.
+"""
+starter = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+}
+
+fn value(coin: &Coin) -> u32 {
+    todo!()
+}
+
+fn total(coins: &[Coin]) -> u32 {
+    todo!()
+}
+
+fn main() {
+    let purse = [Coin::Gold, Coin::Copper, Coin::Silver, Coin::Copper];
+    println!("{}", total(&purse));
+}
+'''
+solution = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+}
+
+fn value(coin: &Coin) -> u32 {
+    match coin {
+        Coin::Copper => 1,
+        Coin::Silver => 5,
+        Coin::Gold => 25,
+    }
+}
+
+fn total(coins: &[Coin]) -> u32 {
+    let mut sum = 0;
+    for coin in coins {
+        sum += value(coin);
+    }
+    sum
+}
+
+fn main() {
+    let purse = [Coin::Gold, Coin::Copper, Coin::Silver, Coin::Copper];
+    println!("{}", total(&purse));
+}
+'''
+hints = [
+    "`value` is one `match coin { ... }` with an arm per coin.",
+    "`total` walks the slice with `for coin in coins` and adds up `value(coin)`.",
+    "`let mut sum = 0; for coin in coins { sum += value(coin); } sum`",
+]
+lesson = """
+An enum names every possibility; `match` gives each one its meaning.
+Splitting the work into `value` and `total` keeps each function small
+enough to trust, which is how real state machines are built.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn coin_values() {
+        assert_eq!(value(&Coin::Copper), 1);
+        assert_eq!(value(&Coin::Silver), 5);
+        assert_eq!(value(&Coin::Gold), 25);
+    }
+
+    #[test]
+    fn purse_totals() {
+        assert_eq!(total(&[Coin::Gold, Coin::Copper, Coin::Silver, Coin::Copper]), 32);
+        assert_eq!(total(&[Coin::Gold, Coin::Gold]), 50);
+    }
+
+    #[test]
+    fn empty_purse_is_zero() {
+        assert_eq!(total(&[]), 0);
+    }
+'''

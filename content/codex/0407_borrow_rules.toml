@@ -1,0 +1,22 @@
+id = "borrow-rules"
+title = "The borrowing rules"
+book = "4.2"
+summary = "One &mut, or any number of &, never both at once."
+body = """
+At any moment a value can have **either** one mutable reference **or** any number of immutable ones. Break it and you get **E0499** (two `&mut`) or **E0502** (`&mut` while a `&` is alive).
+
+A borrow lasts from where it's created to where it's **last used**, not to the end of the block. So the usual fix is to reorder: finish with one borrow before starting the next.
+
+These rules make data races impossible: nothing can change data while someone else is reading it.
+"""
+example = """
+fn main() {
+    let mut ledger = String::from("gold");
+    let reader = &ledger;
+    println!("{reader}"); // last use of `reader`: its borrow ends
+    let writer = &mut ledger;
+    writer.push_str(", silver");
+    println!("{ledger}");
+}
+"""
+doc_says = "Many readers or one writer. Take turns and the compiler is happy."

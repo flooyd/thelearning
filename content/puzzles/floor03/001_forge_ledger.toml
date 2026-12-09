@@ -1,0 +1,58 @@
+id = "f03-001-forge-ledger"
+title = "The Forge Ledger"
+floor = 3
+book = "5.1"
+concepts = ["structs"]
+difficulty = 1
+xp = 15
+prompt = """
+The Armory logs every blade as a `Blade` **struct**: a name, an edge and a
+weight, grouped under one type. This entry was left half-written.
+
+Fix it so it prints `Ironfang has edge 40 and weighs 12`.
+"""
+starter = '''
+struct Blade {
+    name: String,
+    edge: u32,
+    weight: u32,
+}
+
+fn main() {
+    let sword = Blade {
+        name: String::from("Ironfang"),
+        edge: 40,
+    };
+    println!("{} has edge {} and weighs {}", sword.name, sword.edge, sword.weight);
+}
+'''
+solution = '''
+struct Blade {
+    name: String,
+    edge: u32,
+    weight: u32,
+}
+
+fn main() {
+    let sword = Blade {
+        name: String::from("Ironfang"),
+        edge: 40,
+        weight: 12,
+    };
+    println!("{} has edge {} and weighs {}", sword.name, sword.edge, sword.weight);
+}
+'''
+hints = [
+    "Read the error: which field of `Blade` is missing?",
+    "Every field must get a value when you build a struct, in any order.",
+    "Add `weight: 12,` inside the `Blade { ... }`.",
+]
+lesson = """
+A struct groups named values into one type. Building one means giving
+**every** field a value (E0063 if you forget one), and `sword.weight`
+reads a field back out. Book 5.1.
+"""
+
+[check]
+kind = "stdout"
+expected = "Ironfang has edge 40 and weighs 12"

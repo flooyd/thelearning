@@ -1,0 +1,26 @@
+id = "derive-debug"
+title = "#[derive(Debug)]"
+book = "5.2"
+summary = "Let the compiler write how a struct prints itself."
+body = """
+`println!("{}", s)` needs a type to say how it looks to people. For a quick look as a programmer, use `{:?}`, which needs the `Debug` trait.
+
+Put `#[derive(Debug)]` above the struct and the compiler writes `Debug` for you from its fields. `{:#?}` prints the same thing spread over lines.
+
+`dbg!(&value)` prints the file, line, expression and value to the error output: perfect for hunting bugs.
+"""
+example = """
+#[derive(Debug)]
+struct Shield {
+    name: String,
+    weight: u32,
+}
+
+fn main() {
+    let s = Shield { name: String::from("Aegis"), weight: 9 };
+    println!("{s:?}");
+    println!("{s:#?}");
+    println!("{} weighs {}", s.name, s.weight);
+}
+"""
+doc_says = "Stuck? dbg! it. It's like shining a torch into your data."

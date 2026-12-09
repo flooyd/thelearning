@@ -1,0 +1,19 @@
+id = "clone"
+title = "clone()"
+book = "4.1"
+summary = "Make a deep copy, so both variables own their own data."
+body = """
+When you really want two independent strings, call `.clone()`. It copies the heap data, and both variables become owners of their own copy.
+
+Cloning costs time and memory, proportional to the size of the data. That's why it's never automatic: when you see `clone()`, you know a copy happens.
+
+It's often the quickest fix for a move error, but not always the best one. References (Book 4.2) let you **share** without copying.
+"""
+example = """
+fn main() {
+    let key = String::from("brass key");
+    let spare = key.clone();
+    println!("{key} and {spare}");
+}
+"""
+doc_says = "clone() always works... but the Borrow Checker boss won't let you use it!"

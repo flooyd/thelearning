@@ -1,0 +1,61 @@
+id = "f01-009-torch-brackets"
+title = "Torch Brackets"
+floor = 1
+book = "3.5"
+concepts = ["if-else", "remainder"]
+difficulty = 2
+xp = 20
+prompt = """
+Every corridor needs one torch per 4 tiles, rounding **up**: a corridor
+of 9 tiles needs 3 torches. An empty corridor (0 tiles) needs none.
+
+Implement `torches_needed(length)`. Hidden tests try several lengths.
+"""
+starter = """
+fn torches_needed(length: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", torches_needed(9));
+}
+"""
+solution = """
+fn torches_needed(length: u32) -> u32 {
+    if length % 4 == 0 {
+        length / 4
+    } else {
+        length / 4 + 1
+    }
+}
+
+fn main() {
+    println!("{}", torches_needed(9));
+}
+"""
+hints = [
+    "Integer division rounds down: `9 / 4` is 2. The remainder `9 % 4` is 1.",
+    "If the remainder is 0 the division is exact; otherwise you need one more torch.",
+    "`if` is an expression: `if length % 4 == 0 { ... } else { ... }` can be the function's last line.",
+]
+lesson = """
+`/` on integers drops the fraction and `%` gives what's left over. Because
+`if` is an expression, both branches produce the value and it's returned
+directly; they must have the same type. (`(length + 3) / 4` also works:
+another classic trick for rounding up.)
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn exact_multiple() { assert_eq!(torches_needed(8), 2); }
+    #[test]
+    fn rounds_up() { assert_eq!(torches_needed(9), 3); }
+    #[test]
+    fn single_tile_needs_one() { assert_eq!(torches_needed(1), 1); }
+    #[test]
+    fn empty_corridor_needs_none() { assert_eq!(torches_needed(0), 0); }
+    #[test]
+    fn long_corridor() { assert_eq!(torches_needed(4001), 1001); }
+"""

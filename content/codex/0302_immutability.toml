@@ -1,0 +1,21 @@
+id = "immutability"
+title = "Immutable by default"
+book = "3.1"
+summary = "Variables can't change unless you say so."
+body = """
+In Rust a variable **can't be changed** once it has a value. Assigning to it again is error **E0384**, "cannot assign twice to immutable variable".
+
+That's on purpose. When you read `let x = 5;` you know `x` stays 5, so code is easier to follow and some bugs can't happen.
+
+When a value really does need to change, you opt in with `mut`. Constants (`const`) can never change and always need a type.
+"""
+example = """
+const MAX_KEYS: u32 = 3;
+
+fn main() {
+    let keys = 1;
+    // keys = 2; // error[E0384]: cannot assign twice
+    println!("{keys} of {MAX_KEYS} keys");
+}
+"""
+doc_says = "E0384 isn't the compiler being grumpy. It's a promise kept."

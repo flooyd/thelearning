@@ -1,0 +1,52 @@
+id = "f01-003-door-code"
+title = "The Door Code"
+floor = 1
+book = "3.3"
+concepts = ["fn", "parameters", "return-values", "integers"]
+difficulty = 2
+xp = 20
+prompt = """
+The guard room door has a keypad. The code is the sum of the two
+runes carved above it, doubled.
+
+Implement `door_code(a, b)` so it returns `(a + b) * 2`.
+Hidden tests will try several rune pairs.
+"""
+starter = """
+fn door_code(a: u32, b: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", door_code(3, 4));
+}
+"""
+solution = """
+fn door_code(a: u32, b: u32) -> u32 {
+    (a + b) * 2
+}
+
+fn main() {
+    println!("{}", door_code(3, 4));
+}
+"""
+hints = [
+    "`todo!()` panics at runtime. Replace it with an expression.",
+    "The last expression in a function body (no semicolon!) is its return value.",
+]
+lesson = """
+A function body is a block, and a block evaluates to its final expression.
+Adding a `;` turns it into a statement that evaluates to `()`, which is a
+common source of "expected u32, found ()" errors.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn small_runes() { assert_eq!(door_code(3, 4), 14); }
+    #[test]
+    fn zero_runes() { assert_eq!(door_code(0, 0), 0); }
+    #[test]
+    fn big_runes() { assert_eq!(door_code(100, 250), 700); }
+"""

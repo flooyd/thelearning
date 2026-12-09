@@ -1,0 +1,23 @@
+id = "for"
+title = "for loops"
+book = "3.5"
+summary = "Go through every item of a range or an array."
+body = """
+`for n in 1..=5 { ... }` runs once per number. `a..b` stops **before** `b`; `a..=b` includes it. Add `.rev()` to count down.
+
+`for pile in piles { ... }` visits each element of an array, in order, no index needed.
+
+`for` can't run past the end, so it's safer than counting indexes by hand with `while`. Rustaceans use it most.
+"""
+example = """
+fn main() {
+    for n in 1..=3 {
+        println!("bell {n}");
+    }
+    let piles = [4, 8, 15];
+    for pile in piles {
+        println!("pile of {pile}");
+    }
+}
+"""
+doc_says = "Reach for `for` first. It can't fall off the end of anything."

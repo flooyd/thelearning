@@ -1,0 +1,41 @@
+id = "f02-001-moved-key"
+title = "The Moved Key"
+floor = 2
+book = "4.1"
+concepts = ["ownership", "move"]
+difficulty = 1
+xp = 15
+prompt = """
+Ferris pockets the vault key. A `String` has exactly **one owner**, and
+`let pocket = key;` hands it over.
+
+Fix it so it prints `The iron key is in Ferris's pocket`.
+"""
+starter = """
+fn main() {
+    let key = String::from("iron key");
+    let pocket = key;
+    println!("The {key} is in Ferris's pocket");
+}
+"""
+solution = """
+fn main() {
+    let key = String::from("iron key");
+    let pocket = key;
+    println!("The {pocket} is in Ferris's pocket");
+}
+"""
+hints = [
+    "Read the error: \"borrow of moved value: `key`\". Where did it move?",
+    "After `let pocket = key;` the string belongs to `pocket`. `key` is empty-handed.",
+    "Print `{pocket}` instead of `{key}`.",
+]
+lesson = """
+`let pocket = key;` doesn't copy the text, it **moves** ownership. Rust
+then forbids using `key`, so two variables can never free the same memory
+twice. Error E0382, "use of moved value", is ownership speaking.
+"""
+
+[check]
+kind = "stdout"
+expected = "The iron key is in Ferris's pocket"

@@ -1,0 +1,20 @@
+id = "q03-008-option-print"
+floor = 3
+book = "6.1"
+concepts = ["option"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn half(n: u32) -> Option<u32> {
+    if n % 2 == 0 { Some(n / 2) } else { None }
+}
+
+fn main() {
+    println!("{:?} {:?}", half(8), half(5));
+}
+'''
+choices = ["4 2", "Some(4) None", "Some(4) Some(2)"]
+answer = 1
+explanation = """
+`{:?}` shows the whole `Option`: `Some(4)` for 8, `None` for odd 5.
+"""

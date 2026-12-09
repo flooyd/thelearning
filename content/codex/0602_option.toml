@@ -1,0 +1,26 @@
+id = "option"
+title = "Option"
+book = "6.1"
+summary = "Some(value) or None: Rust's answer to null."
+body = """
+Rust has no null. A value that might be missing has the type `Option<T>`: either `Some(value)` or `None`.
+
+An `Option<u32>` is **not** a `u32`. You can't add it to a number until you've dealt with the `None` case, so "forgot to check for nothing" bugs can't happen.
+
+`Some` and `None` are so common they're available everywhere without `Option::`.
+"""
+example = """
+fn split_loot(gold: u32, crew: u32) -> Option<u32> {
+    if crew == 0 {
+        None
+    } else {
+        Some(gold / crew)
+    }
+}
+
+fn main() {
+    println!("{:?}", split_loot(100, 4));
+    println!("{:?}", split_loot(100, 0));
+}
+"""
+doc_says = "Null's inventor called it his billion-dollar mistake. Rust kept the dollars."

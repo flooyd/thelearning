@@ -1,0 +1,103 @@
+id = "f03-013-bounding-box"
+title = "The Training Yard"
+floor = 3
+book = "5.2"
+concepts = ["bounding-box"]
+difficulty = 3
+xp = 30
+prompt = """
+Practice dummies stand at grid points. Rope off the smallest rectangle
+holding them all: its **bounding box**.
+
+`bounds(points)` returns `(low, high)`: the smallest x and y, and the
+largest x and y. There's always at least one point. One pass, please.
+"""
+starter = '''
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn bounds(points: &[Point]) -> (Point, Point) {
+    todo!()
+}
+
+fn main() {
+    let dummies = [Point { x: 2, y: 7 }, Point { x: -2, y: 3 }, Point { x: 5, y: 0 }];
+    let (low, high) = bounds(&dummies);
+    println!("({}, {}) to ({}, {})", low.x, low.y, high.x, high.y);
+}
+'''
+solution = '''
+struct Point {
+    x: i32,
+    y: i32,
+}
+
+fn bounds(points: &[Point]) -> (Point, Point) {
+    let mut low = Point { x: points[0].x, y: points[0].y };
+    let mut high = Point { x: points[0].x, y: points[0].y };
+    for p in points {
+        if p.x < low.x {
+            low.x = p.x;
+        }
+        if p.y < low.y {
+            low.y = p.y;
+        }
+        if p.x > high.x {
+            high.x = p.x;
+        }
+        if p.y > high.y {
+            high.y = p.y;
+        }
+    }
+    (low, high)
+}
+
+fn main() {
+    let dummies = [Point { x: 2, y: 7 }, Point { x: -2, y: 3 }, Point { x: 5, y: 0 }];
+    let (low, high) = bounds(&dummies);
+    println!("({}, {}) to ({}, {})", low.x, low.y, high.x, high.y);
+}
+'''
+hints = [
+    "Start both corners at the first point, then widen them as you walk the rest.",
+    "The four numbers are independent: x and y can come from different points.",
+    "`for p in points { if p.x < low.x { low.x = p.x; } ... }`, then return `(low, high)`.",
+]
+lesson = """
+The bounding box is the classic first step of collision checks and map
+views: four running minimums and maximums in one pass, O(n). Note the new
+`Point`s: `points[0]` itself can't be moved out of a borrowed slice.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    fn corners(points: &[Point]) -> (i32, i32, i32, i32) {
+        let (low, high) = bounds(points);
+        (low.x, low.y, high.x, high.y)
+    }
+
+    #[test]
+    fn three_dummies() {
+        let pts = [Point { x: 2, y: 7 }, Point { x: -2, y: 3 }, Point { x: 5, y: 0 }];
+        assert_eq!(corners(&pts), (-2, 0, 5, 7));
+    }
+
+    #[test]
+    fn a_single_point_is_its_own_box() {
+        assert_eq!(corners(&[Point { x: 4, y: -9 }]), (4, -9, 4, -9));
+    }
+
+    #[test]
+    fn extremes_from_different_points() {
+        let pts = [
+            Point { x: 0, y: 100 },
+            Point { x: -50, y: 0 },
+            Point { x: 0, y: -1 },
+            Point { x: 9, y: 0 },
+        ];
+        assert_eq!(corners(&pts), (-50, -1, 9, 100));
+    }
+'''

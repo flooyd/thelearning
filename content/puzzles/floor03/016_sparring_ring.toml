@@ -1,0 +1,87 @@
+id = "f03-016-sparring-ring"
+title = "The Sparring Ring"
+floor = 3
+book = "6.2"
+concepts = ["match"]
+difficulty = 3
+xp = 30
+prompt = """
+Sparring is rock, paper, scissors: rock blunts scissors, scissors cut
+paper, paper wraps rock.
+
+`duel(a, b)` scores it for `a`: 1 win, 0 draw, -1 loss. Match on the
+**pair**: `match (a, b) { ... }`.
+"""
+starter = '''
+enum Hand {
+    Rock,
+    Paper,
+    Scissors,
+}
+
+fn duel(a: &Hand, b: &Hand) -> i32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", duel(&Hand::Rock, &Hand::Scissors));
+}
+'''
+solution = '''
+enum Hand {
+    Rock,
+    Paper,
+    Scissors,
+}
+
+fn duel(a: &Hand, b: &Hand) -> i32 {
+    match (a, b) {
+        (Hand::Rock, Hand::Scissors) => 1,
+        (Hand::Scissors, Hand::Paper) => 1,
+        (Hand::Paper, Hand::Rock) => 1,
+        (Hand::Rock, Hand::Rock) => 0,
+        (Hand::Paper, Hand::Paper) => 0,
+        (Hand::Scissors, Hand::Scissors) => 0,
+        _ => -1,
+    }
+}
+
+fn main() {
+    println!("{}", duel(&Hand::Rock, &Hand::Scissors));
+}
+'''
+hints = [
+    "A tuple of two hands is one value: `match (a, b)` with arms like `(Hand::Rock, Hand::Scissors) => 1`.",
+    "List the three wins and the three draws.",
+    "Everything left is a loss: finish with `_ => -1`.",
+]
+lesson = """
+Matching a tuple checks several values at once: nine combinations in
+seven arms. Here `_` is the right tool: after the wins and draws, every
+remaining pair really is a loss. Book 6.2.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn wins() {
+        assert_eq!(duel(&Hand::Rock, &Hand::Scissors), 1);
+        assert_eq!(duel(&Hand::Scissors, &Hand::Paper), 1);
+        assert_eq!(duel(&Hand::Paper, &Hand::Rock), 1);
+    }
+
+    #[test]
+    fn losses() {
+        assert_eq!(duel(&Hand::Scissors, &Hand::Rock), -1);
+        assert_eq!(duel(&Hand::Paper, &Hand::Scissors), -1);
+        assert_eq!(duel(&Hand::Rock, &Hand::Paper), -1);
+    }
+
+    #[test]
+    fn draws() {
+        assert_eq!(duel(&Hand::Rock, &Hand::Rock), 0);
+        assert_eq!(duel(&Hand::Paper, &Hand::Paper), 0);
+        assert_eq!(duel(&Hand::Scissors, &Hand::Scissors), 0);
+    }
+'''

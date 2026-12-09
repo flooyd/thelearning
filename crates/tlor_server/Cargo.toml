@@ -1,0 +1,15 @@
+[package]
+name = "tlor_server"
+version = "0.1.0"
+edition = "2024"
+description = "Compile server for the web build of The Learning of Rust (and static host for it)."
+
+[[bin]]
+name = "tlor-server"
+path = "src/main.rs"
+
+[dependencies]
+tlor_compiler = { path = "../tlor_compiler" }
+serde = "1.0.229"
+serde_json = "1.0.157"
+tiny_http = "0.12"

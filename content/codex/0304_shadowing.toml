@@ -1,0 +1,23 @@
+id = "shadowing"
+title = "Shadowing"
+book = "3.1"
+summary = "Reuse a name for a new variable, even with a new type."
+body = """
+Declaring a variable again with `let` and the same name **shadows** the old one: from that line on, the name means the new value.
+
+Unlike `mut`, shadowing creates a **new** variable, so it can have a different type. It's perfect for transforming a value step by step: text, then its length.
+
+Shadowing inside a `{ }` block lasts only until the block ends; then the old value is back.
+"""
+example = """
+fn main() {
+    let marks = "|||";
+    let marks = marks.len(); // was text, now a number
+    {
+        let marks = marks * 2;
+        println!("inside: {marks}");
+    }
+    println!("outside: {marks}");
+}
+"""
+doc_says = "`mut` changes the value. Shadowing changes the variable."

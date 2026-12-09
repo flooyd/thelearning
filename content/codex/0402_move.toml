@@ -1,0 +1,25 @@
+id = "move"
+title = "Moves"
+book = "4.1"
+summary = "Assigning or passing a String hands its ownership over."
+body = """
+`let b = a;` with a `String` doesn't copy the text: it **moves** ownership to `b`. Afterwards `a` can't be used, and the compiler says so with error **E0382**, "use of moved value".
+
+Passing a value to a function moves it too. The function becomes the owner, and the value is dropped when the function ends, unless it is **returned**, which moves ownership back out.
+
+This is how Rust guarantees each piece of memory is freed exactly once.
+"""
+example = """
+fn shout(mut s: String) -> String {
+    s.push_str("!");
+    s
+}
+
+fn main() {
+    let a = String::from("hello");
+    let b = a; // moved: `a` is no longer usable
+    let c = shout(b); // moved in, and back out
+    println!("{c}");
+}
+"""
+doc_says = "E0382 isn't an insult. It just means someone else holds that value now."

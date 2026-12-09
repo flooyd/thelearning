@@ -1,0 +1,65 @@
+id = "f02-101-checker-loans"
+title = "The Loan Register"
+floor = 2
+book = "4.2"
+concepts = ["references", "mutable-references"]
+difficulty = 4
+xp = 40
+prompt = """
+The Borrow Checker reads your loans aloud and rejects them. Two mistakes:
+`total_len` **takes** the strings it only measures, and `seal` writes
+through a read-only borrow.
+
+Fix both with references (no `clone()`!) so it prints
+`north (sealed) south 10`.
+"""
+starter = """
+fn total_len(a: String, b: String) -> usize {
+    a.len() + b.len()
+}
+
+fn seal(s: &String) {
+    s.push_str(" (sealed)");
+}
+
+fn main() {
+    let north = String::from("north");
+    let south = String::from("south");
+    let n = total_len(north, south);
+    seal(&north);
+    println!("{north} {south} {n}");
+}
+"""
+solution = """
+fn total_len(a: &String, b: &String) -> usize {
+    a.len() + b.len()
+}
+
+fn seal(s: &mut String) {
+    s.push_str(" (sealed)");
+}
+
+fn main() {
+    let mut north = String::from("north");
+    let south = String::from("south");
+    let n = total_len(&north, &south);
+    seal(&mut north);
+    println!("{north} {south} {n}");
+}
+"""
+hints = [
+    "One error at a time: the compiler lists them in order. Start with the topmost.",
+    "Measuring needs only `&String`. Writing needs `&mut String` (and a `mut` variable).",
+    "`total_len(&north, &south)`, `fn seal(s: &mut String)`, `let mut north`, `seal(&mut north)`.",
+]
+lesson = """
+Pick the weakest access that does the job: `&` to read, `&mut` to change,
+ownership only to keep or destroy. Signatures then document intent, and
+the Borrow Checker enforces it.
+"""
+
+forbid = ["clone("]
+
+[check]
+kind = "stdout"
+expected = "north (sealed) south 10"

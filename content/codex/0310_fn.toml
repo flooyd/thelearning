@@ -1,0 +1,22 @@
+id = "fn"
+title = "Functions"
+book = "3.3"
+summary = "Name a piece of code and run it whenever you like."
+body = """
+`fn` defines a function. Names use **snake_case**: lowercase, with underscores between words.
+
+Call a function by writing its name and parentheses: `open_door()`. It doesn't matter where in the file it's defined, above `main` or below it.
+
+Functions keep code short and give ideas a name. If you copy and paste a piece of code, it probably wants to be a function.
+"""
+example = """
+fn main() {
+    greet();
+    greet();
+}
+
+fn greet() {
+    println!("Hello from a function!");
+}
+"""
+doc_says = "A good function name explains the code so you don't have to."

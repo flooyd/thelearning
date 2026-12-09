@@ -1,0 +1,18 @@
+id = "q02-002-copied-number"
+floor = 2
+book = "4.1"
+concepts = ["copy"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let a = 5;
+    let b = a;
+    println!("{a} {b}");
+}
+'''
+choices = ["It doesn't compile: `a` moved", "5 5", "5 0"]
+answer = 1
+explanation = """
+Integers are `Copy`: `let b = a;` copies the value and `a` is still usable.
+"""

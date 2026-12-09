@@ -1,0 +1,20 @@
+id = "integers"
+title = "Integer types"
+book = "3.2"
+summary = "Whole numbers: signed i32, unsigned u32 and friends."
+body = """
+Integers are whole numbers. Types starting with `i` are **signed** (they can be negative). Types starting with `u` are **unsigned** (0 and up). The number is the size in bits: `u8`, `i32`, `u64`...
+
+With no other clues, Rust picks `i32`. Two integers of different types can't be mixed: `a + b` needs both to be the same type.
+
+Going past a type's limit is **overflow**. In debug builds it stops the program with a panic, instead of quietly wrapping around.
+"""
+example = """
+fn main() {
+    let floor: u8 = 255; // the largest u8
+    let depth: i32 = -3; // signed: can be negative
+    let total = 1_000_000; // i32 unless told otherwise
+    println!("{floor} {depth} {total}");
+}
+"""
+doc_says = "When in doubt, `i32`. When it can't be negative, `u32`."

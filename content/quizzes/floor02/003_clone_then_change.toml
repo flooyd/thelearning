@@ -1,0 +1,19 @@
+id = "q02-003-clone-then-change"
+floor = 2
+book = "4.1"
+concepts = ["clone"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let a = String::from("rust");
+    let mut b = a.clone();
+    b.push_str("y");
+    println!("{a} {b}");
+}
+'''
+choices = ["rusty rusty", "rust rusty", "rust rust"]
+answer = 1
+explanation = """
+`clone()` makes an independent copy: changing `b` leaves `a` alone.
+"""

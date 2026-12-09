@@ -1,0 +1,120 @@
+id = "f01-103-jailer-combination"
+title = "The Combination"
+floor = 1
+book = "3.5"
+concepts = ["arrays", "primes", "digits"]
+difficulty = 5
+xp = 50
+prompt = """
+The last wheel: the combination is the **first three numbers from `seed` up**
+whose digit sum is **prime**. For seed 10: 11 (sum 2), 12 (3), 14 (5).
+
+Implement `combination(seed)`, returning them in an array. Your tools
+from earlier are already here.
+"""
+starter = """
+fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+fn is_prime(n: u32) -> bool {
+    if n < 2 {
+        return false;
+    }
+    let mut d = 2;
+    while d * d <= n {
+        if n % d == 0 {
+            return false;
+        }
+        d += 1;
+    }
+    true
+}
+
+fn combination(seed: u32) -> [u32; 3] {
+    todo!()
+}
+
+fn main() {
+    let c = combination(10);
+    println!("{} {} {}", c[0], c[1], c[2]);
+}
+"""
+solution = """
+fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+fn is_prime(n: u32) -> bool {
+    if n < 2 {
+        return false;
+    }
+    let mut d = 2;
+    while d * d <= n {
+        if n % d == 0 {
+            return false;
+        }
+        d += 1;
+    }
+    true
+}
+
+fn combination(seed: u32) -> [u32; 3] {
+    let mut found = [0; 3];
+    let mut count = 0;
+    let mut n = seed;
+    while count < 3 {
+        if is_prime(digit_sum(n)) {
+            found[count] = n;
+            count += 1;
+        }
+        n += 1;
+    }
+    found
+}
+
+fn main() {
+    let c = combination(10);
+    println!("{} {} {}", c[0], c[1], c[2]);
+}
+"""
+hints = [
+    "Start an array `let mut found = [0; 3];` and a counter of how many you've filled.",
+    "Try n = seed, seed + 1, ... and keep going while fewer than 3 are found.",
+    "In the loop: `if is_prime(digit_sum(n)) { found[count] = n; count += 1; }` then `n += 1;`.",
+]
+lesson = """
+Big problems are small functions composed: `digit_sum` feeds
+`is_prime`, and a counter fills a fixed-size array. The lock clicks
+open: the Jailer is beaten!
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn seed_ten() { assert_eq!(combination(10), [11, 12, 14]); }
+    #[test]
+    fn small_seeds_skip_zero_and_one() {
+        assert_eq!(combination(0), [2, 3, 5]);
+        assert_eq!(combination(1), [2, 3, 5]);
+    }
+    #[test]
+    fn seed_itself_can_count() { assert_eq!(combination(11), [11, 12, 14]); }
+    #[test]
+    fn crossing_a_ten() { assert_eq!(combination(19), [20, 21, 23]); }
+    #[test]
+    fn big_seed() { assert_eq!(combination(1_000_000), [1_000_001, 1_000_002, 1_000_004]); }
+"""

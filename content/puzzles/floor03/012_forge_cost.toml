@@ -1,0 +1,69 @@
+id = "f03-012-forge-cost"
+title = "Ore and Coal"
+floor = 3
+book = "6.3"
+concepts = ["if-let"]
+difficulty = 2
+xp = 25
+prompt = """
+A forging costs twice the ore plus the coal, but only when the cart has
+**both**. Missing either one, the cost is 0.
+
+Write `forge_cost` with `let ... else` or `if let`. No `match` here!
+"""
+starter = '''
+fn forge_cost(ore: Option<u32>, coal: Option<u32>) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", forge_cost(Some(10), Some(3)));
+}
+'''
+solution = '''
+fn forge_cost(ore: Option<u32>, coal: Option<u32>) -> u32 {
+    let Some(ore) = ore else {
+        return 0;
+    };
+    let Some(coal) = coal else {
+        return 0;
+    };
+    ore * 2 + coal
+}
+
+fn main() {
+    println!("{}", forge_cost(Some(10), Some(3)));
+}
+'''
+forbid = ["match"]
+hints = [
+    "`let Some(x) = value else { ... };` unpacks `x`, or runs the `else` block (which must leave).",
+    "Unpack `ore` first; in its `else`, `return 0;`. Then do the same for `coal`.",
+    "Finish with `ore * 2 + coal`.",
+]
+lesson = """
+When you care about **one** pattern, `match` is wordy. `if let` runs code
+when it matches; `let ... else` unpacks the value and bails out early
+otherwise, keeping the happy path flat. Book 6.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn both_present() {
+        assert_eq!(forge_cost(Some(10), Some(3)), 23);
+        assert_eq!(forge_cost(Some(0), Some(0)), 0);
+    }
+
+    #[test]
+    fn missing_ore() {
+        assert_eq!(forge_cost(None, Some(3)), 0);
+    }
+
+    #[test]
+    fn missing_coal() {
+        assert_eq!(forge_cost(Some(10), None), 0);
+        assert_eq!(forge_cost(None, None), 0);
+    }
+'''

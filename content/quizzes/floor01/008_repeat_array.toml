@@ -1,0 +1,17 @@
+id = "q01-008-repeat-array"
+floor = 1
+book = "3.2"
+concepts = ["arrays"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let a = [3; 4];
+    println!("{}", a.len());
+}
+'''
+choices = ["3", "4", "12"]
+answer = 1
+explanation = """
+`[3; 4]` means the value 3, repeated 4 times: `[3, 3, 3, 3]`.
+"""

@@ -1,0 +1,29 @@
+id = "struct-update"
+title = "Shorthand and ..update"
+book = "5.1"
+summary = "Two shortcuts for building structs."
+body = """
+**Field init shorthand:** when a variable has the same name as a field, write it once. `Gauntlet { side, studs }` means `Gauntlet { side: side, studs: studs }`.
+
+**Struct update syntax:** `..other` at the end fills every field you didn't write from another value of the same type.
+
+`..other` **moves** those fields. Fields like `String` leave `other` behind; `Copy` fields like numbers are just copied.
+"""
+example = """
+struct Gauntlet {
+    side: String,
+    metal: String,
+    studs: u32,
+}
+
+fn main() {
+    let side = String::from("left");
+    let left = Gauntlet { side, metal: String::from("iron"), studs: 6 };
+    let right = Gauntlet {
+        side: String::from("right"),
+        ..left
+    };
+    println!("{} {} {} / {}", right.side, right.metal, right.studs, left.side);
+}
+"""
+doc_says = "After ..left, left.metal has moved out. left.side is still there, though!"

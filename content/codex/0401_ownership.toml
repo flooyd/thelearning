@@ -1,0 +1,22 @@
+id = "ownership"
+title = "Ownership"
+book = "4.1"
+summary = "Every value has one owner; it's dropped when the owner goes away."
+body = """
+Rust has no garbage collector, yet you never free memory by hand. Instead, three rules: each value has an **owner** (a variable), there is only **one owner at a time**, and when the owner goes **out of scope** the value is dropped.
+
+A scope is the `{ ... }` block a variable is declared in. At the closing brace, Rust frees whatever the variable owned, automatically.
+
+Ownership matters most for data on the **heap**, like a `String`, whose text can grow. Simple values such as integers live entirely on the stack.
+"""
+example = """
+fn main() {
+    let outer = String::from("vault");
+    {
+        let inner = String::from("lantern");
+        println!("{outer} and {inner}");
+    } // `inner` is dropped here
+    println!("{outer} is still here");
+}
+"""
+doc_says = "Ownership is just bookkeeping: who cleans up this value? Exactly one answer."

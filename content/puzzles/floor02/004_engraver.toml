@@ -1,0 +1,66 @@
+id = "f02-004-engraver"
+title = "The Engraver"
+floor = 2
+book = "4.1"
+concepts = ["ownership", "move"]
+difficulty = 2
+xp = 20
+prompt = """
+The engraver takes your blade, carves ` of Rust` on the end and **gives it
+back**: ownership goes in, and comes out again as the return value.
+
+Implement `engrave(blade)`: `"Sword"` becomes `"Sword of Rust"`.
+"""
+starter = """
+fn engrave(blade: String) -> String {
+    todo!()
+}
+
+fn main() {
+    let blade = String::from("Sword");
+    let blade = engrave(blade);
+    println!("{blade}");
+}
+"""
+solution = """
+fn engrave(mut blade: String) -> String {
+    blade.push_str(" of Rust");
+    blade
+}
+
+fn main() {
+    let blade = String::from("Sword");
+    let blade = engrave(blade);
+    println!("{blade}");
+}
+"""
+hints = [
+    "`push_str` adds text to the end of a `String`. Changing it needs `mut`.",
+    "A parameter can be `mut` too: `fn engrave(mut blade: String)`.",
+    "Push `\" of Rust\"`, then make `blade` the last expression to give it back.",
+]
+lesson = """
+Returning a value moves its ownership out to the caller. Taking a value
+and handing it back works, but it is clumsy: you have to thread it through
+every call. References (Book 4.2, next room) borrow it instead.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn engraves_a_sword() {
+        assert_eq!(engrave(String::from("Sword")), "Sword of Rust");
+    }
+
+    #[test]
+    fn engraves_any_blade() {
+        assert_eq!(engrave(String::from("Axe")), "Axe of Rust");
+    }
+
+    #[test]
+    fn engraving_twice_carves_twice() {
+        let blade = engrave(String::from("Dagger"));
+        assert_eq!(engrave(blade), "Dagger of Rust of Rust");
+    }
+"""

@@ -1,0 +1,23 @@
+id = "tuple-structs"
+title = "Tuple structs"
+book = "5.1"
+summary = "Structs with numbered fields instead of names."
+body = """
+`struct Rgb(u32, u32, u32);` is a **tuple struct**: a tuple with a type name. Build it like a function call, `Rgb(200, 20, 50)`, and read it like a tuple, `c.0`.
+
+Two tuple structs with the same fields are still **different types**. A `Meters(5)` can't be passed where `Seconds` is expected, which catches unit mix-ups at compile time.
+
+There are also **unit-like structs** with no fields at all: `struct Anvil;`.
+"""
+example = """
+struct Rgb(u32, u32, u32);
+struct Meters(u32);
+
+fn main() {
+    let crimson = Rgb(200, 20, 50);
+    let reach = Meters(3);
+    println!("red {} green {} blue {}", crimson.0, crimson.1, crimson.2);
+    println!("reach {}", reach.0);
+}
+"""
+doc_says = "Same shape, different name, different type. Rust takes names seriously."

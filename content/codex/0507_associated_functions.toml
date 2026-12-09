@@ -1,0 +1,34 @@
+id = "associated-functions"
+title = "Associated functions"
+book = "5.3"
+summary = "Functions in an impl block with no self: constructors."
+body = """
+A function in an `impl` block without a `self` parameter is an **associated function**. Call it with the type and `::`, like `Plate::square(4)`.
+
+They're mostly used as **constructors**. By convention the main one is called `new`, and `String::from` is one too.
+
+Inside an `impl`, `Self` is a short name for the type itself, so constructors usually return `Self`.
+"""
+example = """
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn new(width: u32, height: u32) -> Self {
+        Self { width, height }
+    }
+
+    fn square(size: u32) -> Self {
+        Self::new(size, size)
+    }
+}
+
+fn main() {
+    let tile = Plate::square(4);
+    let strap = Plate::new(2, 9);
+    println!("{}x{} and {}x{}", tile.width, tile.height, strap.width, strap.height);
+}
+"""
+doc_says = "Dot for methods, double colon for associated functions. plate.area(), Plate::new()."

@@ -1,0 +1,39 @@
+id = "state-machines"
+title = "Algorithm: state machines"
+book = "6.2"
+summary = "States as an enum, moves as a match."
+body = """
+A **state machine** has a set of states and rules for moving between them: a traffic light, a door, a vending machine, a game's menus.
+
+An enum is the perfect fit. The value is always exactly one state, never two, never none. A `match` on it describes each move.
+
+When a state needs data (credit in a vending machine, a timer), the variant can carry it, or a struct can hold it beside the enum.
+"""
+example = """
+enum Light {
+    Red,
+    Green,
+    Yellow,
+}
+
+impl Light {
+    fn next(&self) -> Light {
+        match self {
+            Light::Red => Light::Green,
+            Light::Green => Light::Yellow,
+            Light::Yellow => Light::Red,
+        }
+    }
+}
+
+fn main() {
+    let light = Light::Red.next().next();
+    let name = match light {
+        Light::Red => "red",
+        Light::Green => "green",
+        Light::Yellow => "yellow",
+    };
+    println!("{name}");
+}
+"""
+doc_says = "My moods are a state machine. Happy, Very Happy, Debugging."

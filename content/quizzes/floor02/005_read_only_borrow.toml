@@ -1,0 +1,22 @@
+id = "q02-005-read-only-borrow"
+floor = 2
+book = "4.2"
+concepts = ["mutable-references"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn shout(s: &String) {
+    s.push_str("!");
+}
+
+fn main() {
+    let mut s = String::from("hey");
+    shout(&mut s);
+}
+'''
+choices = ["`s` is borrowed read-only: it needs `&mut String`", "`push_str` doesn't exist", "`shout` must return `s`"]
+answer = 0
+error_line = 2
+explanation = """
+A `&String` can't change the string (E0596). The parameter must be `&mut String`.
+"""

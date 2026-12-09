@@ -1,0 +1,27 @@
+id = "structs"
+title = "Structs"
+book = "5.1"
+summary = "Group named values into one new type."
+body = """
+A **struct** bundles related values under one name: `struct Blade { name: String, edge: u32 }`. Each piece is a **field** with its own type.
+
+Build one by giving **every** field a value, in any order: `Blade { edge: 40, name: String::from("Ironfang") }`. Read a field with a dot: `sword.edge`.
+
+To change a field, the whole variable must be `mut`. Rust doesn't let you mark only some fields as mutable.
+"""
+example = """
+struct Blade {
+    name: String,
+    edge: u32,
+}
+
+fn main() {
+    let mut sword = Blade {
+        name: String::from("Ironfang"),
+        edge: 40,
+    };
+    sword.edge += 5;
+    println!("{} has edge {}", sword.name, sword.edge);
+}
+"""
+doc_says = "A struct is a labelled box. Forget one label and the compiler won't close the lid!"

@@ -1,0 +1,44 @@
+id = "f01-006-overflowing-cistern"
+title = "The Overflowing Cistern"
+floor = 1
+book = "3.2"
+concepts = ["integer-overflow"]
+difficulty = 2
+xp = 20
+prompt = """
+A `u8` cistern holds 0 to 255 units. It's at 250 and 10 more units
+of rain are coming. Rust refuses to compile the overflow.
+
+Make the level stop at full instead, so it prints `Cistern level: 255`.
+"""
+starter = """
+fn main() {
+    let level: u8 = 250;
+    let rain: u8 = 10;
+    let level = level + rain;
+    println!("Cistern level: {level}");
+}
+"""
+solution = """
+fn main() {
+    let level: u8 = 250;
+    let rain: u8 = 10;
+    let level = level.saturating_add(rain);
+    println!("Cistern level: {level}");
+}
+"""
+hints = [
+    "§3.2 lists methods for handling overflow on purpose: `wrapping_`, `checked_`, `overflowing_` and `saturating_`.",
+    "You want the value to stop at the maximum. Which family does that?",
+    "Replace `level + rain` with `level.saturating_add(rain)`.",
+]
+lesson = """
+Plain `+` must not overflow: debug builds panic, and when the values are
+known at compile time rustc rejects the code outright. When overflow is
+expected, say what should happen: `wrapping_add` wraps around,
+`checked_add` gives `None`, `saturating_add` stops at the limit.
+"""
+
+[check]
+kind = "stdout"
+expected = "Cistern level: 255"

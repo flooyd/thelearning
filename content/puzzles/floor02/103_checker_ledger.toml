@@ -1,0 +1,94 @@
+id = "f02-103-checker-ledger"
+title = "The Final Audit"
+floor = 2
+book = "4.3"
+concepts = ["two-pointers", "array-slices", "mutable-references"]
+difficulty = 5
+xp = 60
+prompt = """
+The last audit: empty vault slots (`0`) must go to the **end** of the
+ledger, the others keep their order. `[0, 7, 0, 3, 9]` becomes
+`[7, 3, 9, 0, 0]`.
+
+Implement `compact(a)` in place, in one pass, returning how many non-zero
+values there are. `main` prints them as a slice.
+"""
+starter = """
+fn compact(a: &mut [i32]) -> usize {
+    todo!()
+}
+
+fn main() {
+    let mut ledger = [0, 7, 0, 3, 9];
+    let kept = compact(&mut ledger);
+    let gold = &ledger[..kept];
+    println!("{} slots of gold, first {}", gold.len(), gold[0]);
+}
+"""
+solution = """
+fn compact(a: &mut [i32]) -> usize {
+    let mut write = 0;
+    for read in 0..a.len() {
+        if a[read] != 0 {
+            a[write] = a[read];
+            write += 1;
+        }
+    }
+    for i in write..a.len() {
+        a[i] = 0;
+    }
+    write
+}
+
+fn main() {
+    let mut ledger = [0, 7, 0, 3, 9];
+    let kept = compact(&mut ledger);
+    let gold = &ledger[..kept];
+    println!("{} slots of gold, first {}", gold.len(), gold[0]);
+}
+"""
+hints = [
+    "Two pointers moving the same way: `read` visits every slot, `write` is where the next non-zero goes.",
+    "For each non-zero `a[read]`: copy it to `a[write]`, then `write += 1`.",
+    "After the loop, fill `write..a.len()` with zeros and return `write`.",
+]
+lesson = """
+A read pointer and a write pointer compact a slice in one O(n) pass with
+no extra memory: the stable-partition trick behind many in-place
+algorithms. The Borrow Checker is beaten, and it let you mutate a slice
+safely the whole time.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn zeros_sink_order_stays() {
+        let mut a = [0, 7, 0, 3, 9];
+        assert_eq!(compact(&mut a), 3);
+        assert_eq!(a, [7, 3, 9, 0, 0]);
+    }
+
+    #[test]
+    fn negative_values_are_kept_too() {
+        let mut a = [-2, 0, 0, 5, -1, 0];
+        assert_eq!(compact(&mut a), 3);
+        assert_eq!(a, [-2, 5, -1, 0, 0, 0]);
+    }
+
+    #[test]
+    fn no_zeros_changes_nothing() {
+        let mut a = [4, 5, 6];
+        assert_eq!(compact(&mut a), 3);
+        assert_eq!(a, [4, 5, 6]);
+    }
+
+    #[test]
+    fn all_zeros_and_empty() {
+        let mut a = [0, 0, 0];
+        assert_eq!(compact(&mut a), 0);
+        assert_eq!(a, [0, 0, 0]);
+        let mut none: [i32; 0] = [];
+        assert_eq!(compact(&mut none), 0);
+    }
+"""

@@ -1,0 +1,23 @@
+id = "q03-001-missing-field"
+floor = 3
+book = "5.1"
+concepts = ["structs"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Blade {
+    name: String,
+    edge: u32,
+}
+
+fn main() {
+    let b = Blade { name: String::from("Fang") };
+    println!("{} {}", b.name, b.edge);
+}
+'''
+choices = ["The field `edge` is missing", "`b` needs `mut`", "Struct fields can't be `String`"]
+answer = 0
+error_line = 7
+explanation = """
+Building a struct needs a value for **every** field (E0063).
+"""

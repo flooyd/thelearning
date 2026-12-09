@@ -1,0 +1,18 @@
+id = "q02-009-slice-the-end"
+floor = 2
+book = "4.3"
+concepts = ["string-slices"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let s = String::from("hello world");
+    let w = &s[6..];
+    println!("{w}");
+}
+'''
+choices = ["hello", "world", " world"]
+answer = 1
+explanation = """
+`&s[6..]` starts at byte 6 (the `w`, after the space) and runs to the end.
+"""

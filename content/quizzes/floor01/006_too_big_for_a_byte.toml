@@ -1,0 +1,18 @@
+id = "q01-006-too-big-for-a-byte"
+floor = 1
+book = "3.2"
+concepts = ["integers", "integer-overflow"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let x: u8 = 256;
+    println!("{x}");
+}
+'''
+choices = ["256 doesn't fit in a `u8` (its maximum is 255)", "a `u8` must be `mut`", "numbers can't have type annotations"]
+answer = 0
+error_line = 2
+explanation = """
+A `u8` holds 0 to 255. The compiler rejects a literal that can't fit rather than letting it wrap.
+"""

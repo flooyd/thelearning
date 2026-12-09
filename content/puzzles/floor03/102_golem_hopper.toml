@@ -1,0 +1,132 @@
+id = "f03-102-golem-hopper"
+title = "The Hopper"
+floor = 3
+book = "6.2"
+concepts = ["methods", "associated-functions"]
+difficulty = 4
+xp = 40
+prompt = """
+Coins drop into the Golem's hopper. Build the `Machine`:
+
+`Machine::new(stock)` starts with no credit; `insert(&mut self, coin)`
+adds the coin's value to `credit`; `is_empty(&self)` is true when stock
+is 0.
+"""
+starter = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+}
+
+fn value(coin: &Coin) -> u32 {
+    match coin {
+        Coin::Copper => 1,
+        Coin::Silver => 5,
+        Coin::Gold => 25,
+    }
+}
+
+struct Machine {
+    credit: u32,
+    stock: u32,
+}
+
+impl Machine {
+    fn new(stock: u32) -> Self {
+        todo!()
+    }
+
+    fn insert(&mut self, coin: &Coin) {
+        todo!()
+    }
+
+    fn is_empty(&self) -> bool {
+        todo!()
+    }
+}
+
+fn main() {
+    let mut golem = Machine::new(3);
+    golem.insert(&Coin::Gold);
+    golem.insert(&Coin::Silver);
+    println!("credit {} empty {}", golem.credit, golem.is_empty());
+}
+'''
+solution = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+}
+
+fn value(coin: &Coin) -> u32 {
+    match coin {
+        Coin::Copper => 1,
+        Coin::Silver => 5,
+        Coin::Gold => 25,
+    }
+}
+
+struct Machine {
+    credit: u32,
+    stock: u32,
+}
+
+impl Machine {
+    fn new(stock: u32) -> Self {
+        Self { credit: 0, stock }
+    }
+
+    fn insert(&mut self, coin: &Coin) {
+        self.credit += value(coin);
+    }
+
+    fn is_empty(&self) -> bool {
+        self.stock == 0
+    }
+}
+
+fn main() {
+    let mut golem = Machine::new(3);
+    golem.insert(&Coin::Gold);
+    golem.insert(&Coin::Silver);
+    println!("credit {} empty {}", golem.credit, golem.is_empty());
+}
+'''
+hints = [
+    "`new` is an associated function: build and return `Self { ... }`.",
+    "`insert` changes the machine, so it has `&mut self`: add `value(coin)` to `self.credit`.",
+    "`Self { credit: 0, stock }` uses field init shorthand for `stock`.",
+]
+lesson = """
+The struct holds the machine's state, the methods are the only ways to
+change it, and `&mut self` marks exactly which ones do. Everything else
+can only look.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn starts_with_no_credit() {
+        let m = Machine::new(3);
+        assert_eq!(m.credit, 0);
+        assert_eq!(m.stock, 3);
+    }
+
+    #[test]
+    fn coins_add_credit() {
+        let mut m = Machine::new(3);
+        m.insert(&Coin::Gold);
+        m.insert(&Coin::Silver);
+        m.insert(&Coin::Copper);
+        assert_eq!(m.credit, 31);
+    }
+
+    #[test]
+    fn empty_means_no_stock() {
+        assert!(Machine::new(0).is_empty());
+        assert!(!Machine::new(1).is_empty());
+    }
+'''

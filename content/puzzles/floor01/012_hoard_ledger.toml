@@ -1,0 +1,76 @@
+id = "f01-012-hoard-ledger"
+title = "The Hoard Ledger"
+floor = 1
+book = "3.5"
+concepts = ["for", "linear-scan"]
+difficulty = 2
+xp = 25
+prompt = """
+The warden counts the coin piles in 5 chests.
+
+Implement `total(piles)` (all coins together) and `richest(piles)` (the
+biggest pile). Visit each pile once with `for`.
+"""
+starter = """
+fn total(piles: [u32; 5]) -> u32 {
+    todo!()
+}
+
+fn richest(piles: [u32; 5]) -> u32 {
+    todo!()
+}
+
+fn main() {
+    let piles = [12, 40, 7, 40, 3];
+    println!("{} coins, biggest pile {}", total(piles), richest(piles));
+}
+"""
+solution = """
+fn total(piles: [u32; 5]) -> u32 {
+    let mut sum = 0;
+    for pile in piles {
+        sum += pile;
+    }
+    sum
+}
+
+fn richest(piles: [u32; 5]) -> u32 {
+    let mut best = piles[0];
+    for pile in piles {
+        if pile > best {
+            best = pile;
+        }
+    }
+    best
+}
+
+fn main() {
+    let piles = [12, 40, 7, 40, 3];
+    println!("{} coins, biggest pile {}", total(piles), richest(piles));
+}
+"""
+hints = [
+    "`for pile in piles { ... }` runs the body once per element.",
+    "Keep a running result in a `let mut` variable and update it inside the loop.",
+    "For the maximum, start from `piles[0]` and replace it whenever a pile is bigger.",
+]
+lesson = """
+One pass with an accumulator is the most common algorithm there is: sum,
+count, maximum, minimum. It's O(n): each element is looked at once. Starting
+the maximum at `piles[0]` (not 0) keeps it correct whatever the values are.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn total_adds_every_pile() { assert_eq!(total([12, 40, 7, 40, 3]), 102); }
+    #[test]
+    fn total_of_empty_chests_is_zero() { assert_eq!(total([0, 0, 0, 0, 0]), 0); }
+    #[test]
+    fn richest_finds_the_biggest() { assert_eq!(richest([12, 40, 7, 40, 3]), 40); }
+    #[test]
+    fn richest_when_first_is_biggest() { assert_eq!(richest([99, 1, 2, 3, 4]), 99); }
+    #[test]
+    fn richest_when_last_is_biggest() { assert_eq!(richest([1, 2, 3, 4, 500]), 500); }
+"""

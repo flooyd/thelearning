@@ -1,0 +1,39 @@
+id = "q03-012-light-cycle"
+floor = 3
+book = "6.2"
+concepts = ["state-machines"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+enum Light {
+    Red,
+    Green,
+    Yellow,
+}
+
+fn next(l: Light) -> Light {
+    match l {
+        Light::Red => Light::Green,
+        Light::Green => Light::Yellow,
+        Light::Yellow => Light::Red,
+    }
+}
+
+fn main() {
+    let mut l = Light::Green;
+    for _ in 0..4 {
+        l = next(l);
+    }
+    let name = match l {
+        Light::Red => "red",
+        Light::Green => "green",
+        Light::Yellow => "yellow",
+    };
+    println!("{name}");
+}
+'''
+choices = ["green", "yellow", "red"]
+answer = 1
+explanation = """
+Green, Yellow, Red, Green, Yellow: four steps from Green lands on Yellow.
+"""

@@ -1,0 +1,5 @@
+# The web build imports its JS functions (miniquad's gl.js/audio, web/tlor.js)
+# from the "env" module; newer rust-lld refuses undefined symbols unless told
+# they're imports.
+[target.wasm32-unknown-unknown]
+rustflags = ["-C", "link-arg=--allow-undefined"]

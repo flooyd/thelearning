@@ -1,0 +1,89 @@
+id = "f03-007-square-plate"
+title = "The Square Mold"
+floor = 3
+book = "5.3"
+concepts = ["associated-functions"]
+difficulty = 2
+xp = 20
+prompt = """
+The smith keeps molds for new plates. Add two **associated functions**
+(no `self`), called with `Plate::`:
+
+`Plate::new(width, height)` and `Plate::square(size)`. Both return `Self`.
+"""
+starter = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let tile = Plate::square(4);
+    let strap = Plate::new(2, 9);
+    println!("{} {}", tile.area(), strap.area());
+}
+'''
+solution = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn new(width: u32, height: u32) -> Self {
+        Self { width, height }
+    }
+
+    fn square(size: u32) -> Self {
+        Self {
+            width: size,
+            height: size,
+        }
+    }
+
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+}
+
+fn main() {
+    let tile = Plate::square(4);
+    let strap = Plate::new(2, 9);
+    println!("{} {}", tile.area(), strap.area());
+}
+'''
+hints = [
+    "Associated functions go in the `impl` block but have no `self` parameter.",
+    "Inside `impl Plate`, `Self` means `Plate`. Field init shorthand helps: `Self { width, height }`.",
+    "`fn square(size: u32) -> Self { Self { width: size, height: size } }`",
+]
+lesson = """
+Functions in an `impl` block without `self` are **associated functions**,
+called with `::`. They're Rust's constructors: `String::from` is one, and
+`new` is the usual name. Book 5.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn new_keeps_both_sides() {
+        let p = Plate::new(2, 9);
+        assert_eq!(p.width, 2);
+        assert_eq!(p.height, 9);
+    }
+
+    #[test]
+    fn square_has_equal_sides() {
+        let p = Plate::square(4);
+        assert_eq!(p.width, 4);
+        assert_eq!(p.height, 4);
+        assert_eq!(Plate::square(7).area(), 49);
+    }
+'''

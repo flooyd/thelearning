@@ -1,0 +1,19 @@
+id = "integer-overflow"
+title = "Integer overflow"
+book = "3.2"
+summary = "What happens past a type's limits, and how to choose."
+body = """
+A `u8` holds 0 to 255. `250 + 10` doesn't fit: that's **overflow**. Debug builds panic, and if rustc can see it coming at compile time it refuses to build.
+
+When going past the limit is expected, pick the behaviour with a method: `wrapping_add` wraps around (250 + 10 = 4), `saturating_add` stops at the limit (255), `checked_add` tells you it failed.
+
+There are `_sub` and `_mul` versions of each, too.
+"""
+example = """
+fn main() {
+    let level: u8 = 250;
+    println!("{}", level.wrapping_add(10)); // 4
+    println!("{}", level.saturating_add(10)); // 255
+}
+"""
+doc_says = "Overflow is a decision, not an accident. Rust makes you decide."

@@ -1,0 +1,24 @@
+id = "loop"
+title = "loop and break"
+book = "3.5"
+summary = "Repeat forever, until you break out (with a value)."
+body = """
+`loop { ... }` repeats its body forever, until a `break`. `continue` skips straight to the next round.
+
+`break value;` exits **and** hands back a value, so a whole `loop` can be an expression: `let found = loop { ... break x; };`.
+
+Use it for "keep trying until it works", when you don't know the number of rounds in advance.
+"""
+example = """
+fn main() {
+    let mut loudness = 1;
+    let first_big = loop {
+        if loudness > 100 {
+            break loudness;
+        }
+        loudness *= 2;
+    };
+    println!("{first_big}");
+}
+"""
+doc_says = "A `loop` without a `break` is a very long nap."

@@ -1,0 +1,82 @@
+id = "f03-005-plate-area"
+title = "The Armor Plates"
+floor = 3
+book = "5.3"
+concepts = ["methods"]
+difficulty = 1
+xp = 15
+prompt = """
+Every armor plate is a rectangle. Give `Plate` two **methods** in its
+`impl` block: `area` (width times height) and `perimeter` (all four sides).
+
+Call them like `plate.area()`.
+"""
+starter = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn area(&self) -> u32 {
+        todo!()
+    }
+
+    fn perimeter(&self) -> u32 {
+        todo!()
+    }
+}
+
+fn main() {
+    let chest = Plate { width: 30, height: 50 };
+    println!("{} {}", chest.area(), chest.perimeter());
+}
+'''
+solution = '''
+struct Plate {
+    width: u32,
+    height: u32,
+}
+
+impl Plate {
+    fn area(&self) -> u32 {
+        self.width * self.height
+    }
+
+    fn perimeter(&self) -> u32 {
+        2 * (self.width + self.height)
+    }
+}
+
+fn main() {
+    let chest = Plate { width: 30, height: 50 };
+    println!("{} {}", chest.area(), chest.perimeter());
+}
+'''
+hints = [
+    "Inside a method, `self` is the plate it was called on.",
+    "Read fields with `self.width` and `self.height`.",
+    "`perimeter` is `2 * (self.width + self.height)`.",
+]
+lesson = """
+Methods are functions that live in an `impl` block and take `self`
+first. `&self` borrows the plate, so calling `chest.area()` doesn't use
+it up. Book 5.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn area_is_width_times_height() {
+        assert_eq!(Plate { width: 30, height: 50 }.area(), 1500);
+        assert_eq!(Plate { width: 1, height: 7 }.area(), 7);
+        assert_eq!(Plate { width: 0, height: 9 }.area(), 0);
+    }
+
+    #[test]
+    fn perimeter_adds_all_four_sides() {
+        assert_eq!(Plate { width: 30, height: 50 }.perimeter(), 160);
+        assert_eq!(Plate { width: 2, height: 2 }.perimeter(), 8);
+    }
+'''

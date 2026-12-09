@@ -1,0 +1,66 @@
+id = "f01-013-fibonacci-stairs"
+title = "The Fibonacci Stairs"
+floor = 1
+book = "3.5"
+concepts = ["fibonacci"]
+difficulty = 3
+xp = 30
+prompt = """
+Ferris climbs 1 or 2 steps at a time. `ways(steps)` is how many different
+ways there are to reach the top: `ways(0)` = 1, `ways(1)` = 1, `ways(2)` = 2,
+`ways(3)` = 3. Each count is the sum of the two before it.
+
+The tower has 80 steps: O(n) please, a recursive version is far too slow.
+"""
+starter = """
+fn ways(steps: u32) -> u64 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", ways(10));
+}
+"""
+solution = """
+fn ways(steps: u32) -> u64 {
+    let (mut a, mut b): (u64, u64) = (1, 1);
+    for _ in 0..steps {
+        let next = a + b;
+        a = b;
+        b = next;
+    }
+    a
+}
+
+fn main() {
+    println!("{}", ways(10));
+}
+"""
+hints = [
+    "To reach step n you came from step n-1 or step n-2, so ways(n) = ways(n-1) + ways(n-2).",
+    "Calling `ways` twice inside `ways` repeats work exponentially. Walk upward instead, keeping only the last two counts.",
+    "Start with two `u64` variables both 1, and in a `for _ in 0..steps` loop shift them: (a, b) becomes (b, a + b).",
+]
+lesson = """
+These are the Fibonacci numbers. The recursive formula is correct but
+recomputes the same values billions of times; carrying the last two
+results forward makes it O(n). Remembering results instead of recomputing
+them is the core idea of dynamic programming. `u64` matters too:
+ways(80) doesn't fit in a `u32`.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn no_steps_is_one_way() { assert_eq!(ways(0), 1); }
+    #[test]
+    fn small_towers() {
+        assert_eq!(ways(1), 1);
+        assert_eq!(ways(2), 2);
+        assert_eq!(ways(3), 3);
+        assert_eq!(ways(10), 89);
+    }
+    #[test]
+    fn the_tall_tower_is_fast() { assert_eq!(ways(80), 37889062373143906); }
+"""

@@ -1,0 +1,21 @@
+id = "f01-counting-house"
+name = "The Counting House"
+next = "f01-wardens-stair"
+map = """
+##^######^######^##
+#.............!...#
+#..a....###....b..#
+#.......###.......#
+#........@........#
+#...##.......##...#
+#...!.............#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f01-009-torch-brackets"
+b = "f01-010-echo-chamber"
+c = "f01-011-fizzbuzz-gate"
+d = "f01-012-hoard-ledger"

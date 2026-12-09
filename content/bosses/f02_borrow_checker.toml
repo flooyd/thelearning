@@ -1,0 +1,25 @@
+# Floor 2's boss. Schema: src/boss.rs; art: src/art/borrow_checker.rs.
+id = "f02-borrow-checker"
+name = "The Borrow Checker"
+floor = 2
+challenge = "Face the Borrow Checker"
+doc_warning = "Uh oh. **The Borrow Checker**. It audits every loan... no `clone()` shortcuts now!"
+doc_victory = "It **approved** us! Every borrow checked out, no `clone()` needed. Onward!"
+
+[[stages]]
+puzzle = "f02-101-checker-loans"
+taunt = "Every loan is recorded. Yours are... irregular. Correct them."
+
+[[stages]]
+puzzle = "f02-102-checker-decree"
+taunt = "A slice of a changed decree. A seal that doesn't exist. Forgery!"
+
+[[stages]]
+puzzle = "f02-103-checker-ledger"
+taunt = "Final audit. Mutate my ledger in place... and I'll watch every borrow."
+
+[lines]
+compile_error = ["DENIED.", "Rejected. See error E-for-Ferris.", "I have flagged that. Twice.", "Your borrow does not live long enough. Neither will you."]
+wrong = ["It compiles, and it's wrong. Fascinating.", "Valid borrows, invalid answer.", "The ledger does not balance."]
+hit = ["...Approved? Impossible.", "A sound borrow. How irritating."]
+defeat = "Every borrow... valid. Very well. You may pass, crab."

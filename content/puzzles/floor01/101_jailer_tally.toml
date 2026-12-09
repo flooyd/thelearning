@@ -1,0 +1,63 @@
+id = "f01-101-jailer-tally"
+title = "The Tally Wheel"
+floor = 1
+book = "3.5"
+concepts = ["digits", "while"]
+difficulty = 4
+xp = 30
+prompt = """
+The Jailer's lock has three wheels. The first shows the **sum of the
+digits** of a number: 1234 gives 1 + 2 + 3 + 4 = 10.
+
+Implement `digit_sum(n)`. Peel digits off the end: `n % 10` is the last
+digit, and `n / 10` drops it.
+"""
+starter = """
+fn digit_sum(n: u32) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", digit_sum(1234));
+}
+"""
+solution = """
+fn digit_sum(n: u32) -> u32 {
+    let mut n = n;
+    let mut sum = 0;
+    while n > 0 {
+        sum += n % 10;
+        n /= 10;
+    }
+    sum
+}
+
+fn main() {
+    println!("{}", digit_sum(1234));
+}
+"""
+hints = [
+    "Shadow the parameter with `let mut n = n;` so you can shrink it.",
+    "Loop `while n > 0`: add the last digit, then remove it.",
+    "Inside the loop: `sum += n % 10; n /= 10;`. Return `sum` after it.",
+]
+lesson = """
+`% 10` and `/ 10` take a number apart digit by digit, from the right. The
+loop runs once per digit, so it's O(number of digits): 10 steps even for
+4 billion. Note `digit_sum(0)` is 0 because the loop never runs.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn four_digits() { assert_eq!(digit_sum(1234), 10); }
+    #[test]
+    fn single_digit() { assert_eq!(digit_sum(7), 7); }
+    #[test]
+    fn zero() { assert_eq!(digit_sum(0), 0); }
+    #[test]
+    fn zeros_in_the_middle() { assert_eq!(digit_sum(4_000_000_005), 9); }
+    #[test]
+    fn all_nines() { assert_eq!(digit_sum(999_999_999), 81); }
+"""

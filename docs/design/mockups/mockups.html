@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Learning of Rust — UI redesign mockups</title>
+<!--
+  Hi-fi mockups for the redesign. Every screen is drawn at the game's fixed
+  virtual resolution (1280x720), so pixel positions here map 1:1 onto the
+  coordinates used in src/ (view::W x view::H).
+  Open with ?screen=title|explore|terminal-error|terminal-solved|type to see one.
+-->
+<style>
+@font-face{font-family:Grenze;font-weight:600;src:url(web-fonts/grenze-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Grenze;font-weight:800;src:url(web-fonts/grenze-latin-800-normal.woff2) format('woff2')}
+@font-face{font-family:JBM;font-weight:400;src:url(web-fonts/jetbrains-mono-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:JBM;font-weight:700;src:url(web-fonts/jetbrains-mono-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Atk;font-weight:400;src:url(web-fonts/atkinson-hyperlegible-next-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Atk;font-weight:700;src:url(web-fonts/atkinson-hyperlegible-next-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:Atk;font-style:italic;font-weight:400;src:url(web-fonts/atkinson-hyperlegible-next-latin-400-italic.woff2) format('woff2')}
+
+:root{
+  /* existing palette (src/art/palette.rs) */
+  --ferris:#F74C00; --ferris-dark:#B83300; --ferris-deep:#7A1F00; --ferris-light:#FF8A3D;
+  --void:#0B0A10; --wall-top:#4A4458; --wall-face:#332E3E;
+  --rune:#4FD1C5; --solved:#7CE38B; --err:#FF5470; --warn:#FFC857; --torch:#FFA43D;
+  --ui-bg:#14121A; --panel:#1E1B26; --border:#3D3750; --text:#E8E3F0; --dim:#8C85A0;
+  --ed-bg:#0F0D15; --ed-line:#1A1724; --gutter:#4F4865;
+  --syn-kw:#C792EA; --syn-type:#7FDBCA; --syn-fn:#82AAFF; --syn-macro:#FF8A3D; --syn-str:#C3E88D;
+  --syn-num:#F78C6C; --syn-com:#6C6783; --syn-punct:#A9A2BF;
+  /* new tokens */
+  --bone:#F2E8DA; --panel-hi:#272330; --rivet:#5A5270; --faint:#5F5873;
+  --h:Grenze, serif; --ui:Atk, sans-serif; --code:JBM, monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#000;font-family:var(--ui);color:var(--text)}
+.screen{position:relative;width:1280px;height:720px;overflow:hidden;background:var(--void);margin:0 auto 40px}
+.abs{position:absolute}
+canvas.bg{position:absolute;inset:0}
+
+/* shared atoms */
+.eyebrow{font:700 12px/1 var(--ui);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.key{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;
+  font:700 12px/1 var(--code);color:var(--text);background:var(--panel-hi);border:1px solid var(--border);
+  border-bottom-width:3px;border-radius:4px}
+.chip{display:inline-flex;align-items:center;gap:6px;height:24px;padding:0 9px;border-radius:4px;
+  font:700 12px/1 var(--ui);letter-spacing:.08em;text-transform:uppercase}
+.plate{position:absolute;background:var(--panel);border:2px solid var(--border);box-shadow:6px 6px 0 rgba(0,0,0,.35)}
+.plate::before{content:"";position:absolute;left:0;right:0;top:0;height:1px;background:rgba(74,68,88,.8)}
+.rivet{position:absolute;width:6px;height:6px;border-radius:50%;background:var(--rivet);box-shadow:inset -1px -1px 0 rgba(0,0,0,.5)}
+.code{font:400 17px/26px var(--code)}
+[style*='var(--code)'],.code,code,.key{font-variant-ligatures:none;font-feature-settings:'calt' 0,'liga' 0}
+.kw{color:var(--syn-kw)}.ty{color:var(--syn-type)}.fn{color:var(--syn-fn)}.mac{color:var(--syn-macro)}
+.str{color:var(--syn-str)}.num{color:var(--syn-num)}.com{color:var(--syn-com)}.pu{color:var(--syn-punct)}
+code.i{font:400 15px/1 var(--code);color:var(--syn-type);background:var(--ed-bg);padding:2px 5px;border-radius:3px;border:1px solid #2A2536}
+</style>
+</head>
+<body>
+
+<!-- ============================ TITLE ============================ -->
+<section class="screen" id="title">
+  <canvas class="bg" id="title-bg" width="1280" height="720"></canvas>
+  <div class="abs" style="left:0;right:0;top:64px;text-align:center">
+    <div style="font:600 34px/1 var(--h);color:var(--bone);letter-spacing:.32em;padding-left:.32em">THE LEARNING OF</div>
+    <div style="font:800 168px/0.9 var(--h);color:var(--ferris);letter-spacing:.04em;margin-top:6px;
+      text-shadow:0 5px 0 var(--ferris-deep)">RUST</div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:14px;margin-top:18px">
+      <span style="width:72px;height:2px;background:var(--border)"></span>
+      <span style="font:italic 400 19px/1 var(--ui);color:var(--dim)">a dungeon crawl through The Rust Book</span>
+      <span style="width:72px;height:2px;background:var(--border)"></span>
+    </div>
+  </div>
+  <canvas class="abs" id="title-ferris" width="1280" height="720" style="left:0;top:0"></canvas>
+  <div class="abs" style="left:0;right:0;top:536px;display:flex;justify-content:center">
+    <div style="display:flex;align-items:center;gap:12px;padding:12px 22px;background:rgba(20,18,26,.85);border:2px solid var(--ferris);border-radius:6px">
+      <span class="key" style="height:26px;font-size:13px;border-color:var(--ferris-dark)">ENTER</span>
+      <span style="font:700 20px/1 var(--ui);color:var(--bone)">Begin your escape</span>
+    </div>
+  </div>
+  <div class="abs" style="left:0;right:0;top:600px;text-align:center;font:400 14px/1 var(--ui);color:var(--dim)">
+    <span class="key">F10</span>&nbsp; music &nbsp;&nbsp;·&nbsp;&nbsp; <span class="key">ESC</span>&nbsp; quit
+  </div>
+  <div class="abs" style="left:24px;bottom:22px;display:flex;align-items:center;gap:8px;font:400 13px/1 var(--code);color:var(--dim)">
+    <span style="width:8px;height:8px;border-radius:50%;background:var(--solved)"></span>rustc 1.83.0 (90b35a623 2024-11-26)
+  </div>
+  <div class="abs" style="right:24px;bottom:22px;font:400 13px/1 var(--code);color:var(--faint)">v0.1 · floor 1 of 20</div>
+</section>
+
+<!-- ============================ EXPLORE ============================ -->
+<section class="screen" id="explore">
+  <canvas class="bg" id="explore-bg" width="1280" height="720"></canvas>
+  <!-- HUD plate -->
+  <div class="plate" style="left:16px;top:16px;width:300px;height:76px;border-radius:4px">
+    <div class="abs" style="left:16px;top:14px" ><span class="eyebrow">Floor 1</span></div>
+    <div class="abs" style="left:16px;top:30px;font:600 26px/1 var(--h);color:var(--bone)">The Holding Cell</div>
+    <div class="abs" style="left:16px;top:62px;width:184px;height:6px;background:var(--ed-bg);border-radius:3px">
+      <div style="width:42%;height:100%;background:var(--warn);border-radius:3px"></div></div>
+    <div class="abs" style="left:208px;top:58px;font:700 12px/1 var(--code);color:var(--warn)">25 XP</div>
+    <div class="abs" style="right:14px;top:14px;display:flex;gap:6px">
+      <span style="width:12px;height:12px;transform:rotate(45deg);background:var(--solved)"></span>
+      <span style="width:12px;height:12px;transform:rotate(45deg);background:var(--solved)"></span>
+      <span style="width:12px;height:12px;transform:rotate(45deg);border:2px solid var(--rune)"></span>
+    </div>
+  </div>
+  <!-- interact prompt (anchored to terminal at tile 12,2 → x 832+32) -->
+  <div class="abs" id="interact" style="left:0;top:0"></div>
+  <!-- objective toast -->
+  <div class="abs" style="left:0;right:0;top:648px;display:flex;justify-content:center">
+    <div style="display:flex;align-items:center;gap:10px;padding:9px 16px;background:rgba(20,18,26,.88);border:1px solid var(--border);border-radius:4px;font:400 15px/1 var(--ui);color:var(--text)">
+      <span style="width:8px;height:8px;transform:rotate(45deg);background:var(--warn)"></span>
+      <span>Solve <b style="color:var(--bone)">1 more terminal</b> to unbar the door</span>
+    </div>
+  </div>
+  <div class="abs" style="right:20px;top:24px;font:400 13px/1 var(--ui);color:var(--dim);display:flex;gap:14px;align-items:center">
+    <span><span class="key">WASD</span> move</span><span><span class="key">E</span> use</span><span><span class="key">ESC</span> menu</span>
+  </div>
+</section>
+
+<!-- ============================ TERMINAL (shared template) ============================ -->
+<template id="terminal-tpl">
+  <canvas class="bg dim-bg" width="1280" height="720"></canvas>
+  <div class="abs" style="inset:0;background:rgba(11,10,16,.82)"></div>
+  <div class="plate" style="left:20px;top:20px;width:1240px;height:680px;border-radius:6px"></div>
+  <span class="rivet" style="left:30px;top:30px"></span><span class="rivet" style="left:1244px;top:30px"></span>
+  <span class="rivet" style="left:30px;top:684px"></span><span class="rivet" style="left:1244px;top:684px"></span>
+  <!-- header -->
+  <div class="abs" style="left:48px;top:36px"><span class="eyebrow">Floor 1 · Terminal <span data-n></span> of 3</span></div>
+  <div class="abs" data-title style="left:48px;top:52px;font:600 32px/1 var(--h);color:var(--bone)"></div>
+  <div class="abs" data-chips style="right:44px;top:46px;display:flex;gap:8px;align-items:center"></div>
+  <div class="abs" style="left:40px;top:92px;width:1200px;height:1px;background:var(--border)"></div>
+  <!-- left column -->
+  <div class="abs" data-left style="left:48px;top:112px;width:328px"></div>
+  <canvas class="abs mascot" width="360" height="200" style="left:28px;top:456px"></canvas>
+  <div class="abs" data-bubble style="left:150px;top:500px;max-width:220px;padding:9px 12px;background:var(--ui-bg);border:1.5px solid var(--ferris-light);border-radius:6px;font:400 15px/20px var(--ui);color:var(--text)"></div>
+  <!-- editor -->
+  <div class="abs" data-editor style="left:400px;top:108px;width:840px;height:352px;background:var(--ed-bg);border:2px solid var(--err);border-radius:4px;overflow:hidden">
+    <div style="height:32px;background:var(--panel-hi);display:flex;align-items:stretch;border-bottom:1px solid var(--border)">
+      <div style="display:flex;align-items:center;gap:8px;padding:0 14px;background:var(--ed-bg);font:400 13px/1 var(--code);color:var(--text);border-right:1px solid var(--border)">
+        <span style="width:8px;height:8px;border-radius:2px;background:var(--ferris)"></span>main.rs</div>
+      <div style="flex:1"></div>
+      <div data-cursor style="display:flex;align-items:center;padding:0 14px;font:400 12px/1 var(--code);color:var(--dim)"></div>
+    </div>
+    <div data-code class="code" style="position:relative;padding-top:8px"></div>
+  </div>
+  <!-- output -->
+  <div class="abs" data-output style="left:400px;top:472px;width:840px;height:176px;background:var(--ed-bg);border:1px solid var(--border);border-radius:4px;overflow:hidden"></div>
+  <!-- footer -->
+  <div class="abs" style="left:40px;top:658px;width:1200px;height:1px;background:var(--border)"></div>
+  <div class="abs" style="left:48px;top:668px;display:flex;gap:22px;align-items:center;font:400 14px/1 var(--ui);color:var(--dim)">
+    <span><span class="key">F5</span> Run</span><span><span class="key">F1</span> Hint</span><span><span class="key">F8</span> Next error</span>
+    <span><span class="key">F2</span> Reset</span><span><span class="key">ESC</span> Back to dungeon</span>
+  </div>
+  <div class="abs" style="right:48px;top:671px;font:400 12px/1 var(--code);color:var(--faint)">autosaved</div>
+</template>
+
+<section class="screen terminal" id="terminal-error"></section>
+<section class="screen terminal" id="terminal-solved"></section>
+
+<!-- ============================ TYPE SPECIMEN ============================ -->
+<section class="screen" id="type" style="background:var(--ui-bg)">
+  <div class="abs" style="left:56px;top:44px"><span class="eyebrow">Type system · 1280×720 virtual px</span></div>
+  <div class="abs" style="left:56px;top:66px;font:600 44px/1 var(--h);color:var(--bone)">Three voices, one dungeon</div>
+
+  <div class="abs" style="left:56px;top:140px;width:372px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="eyebrow" style="color:var(--ferris-light)">Headers</span><span style="font:400 12px var(--code);color:var(--dim)">Grenze 600 / 800</span></div>
+    <div style="height:2px;background:var(--ferris);margin:10px 0 18px"></div>
+    <div style="font:800 96px/0.9 var(--h);color:var(--ferris)">Aa Rust</div>
+    <div style="font:600 32px/1.1 var(--h);color:var(--bone);margin-top:16px">The Borrowed Lantern</div>
+    <div style="font:600 22px/1.2 var(--h);color:var(--bone);margin-top:8px">Floor cleared</div>
+    <p style="font:400 14px/21px var(--ui);color:var(--dim);margin-top:16px">A condensed serif cut from blackletter. It reads as an old tome without becoming hard to read, and its narrow width fits long puzzle titles in the header bar.</p>
+  </div>
+
+  <div class="abs" style="left:454px;top:140px;width:372px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="eyebrow" style="color:var(--rune)">Code</span><span style="font:400 12px var(--code);color:var(--dim)">JetBrains Mono 400 / 700</span></div>
+    <div style="height:2px;background:var(--rune);margin:10px 0 18px"></div>
+    <div style="font:400 64px/1 var(--code);color:var(--text)">{ &amp;mut }</div>
+    <div class="code" style="margin-top:20px;font-size:17px"><span class="kw">let</span> key <span class="pu">=</span> <span class="ty">String</span><span class="pu">::</span><span class="fn">from</span><span class="pu">(</span><span class="str">"iron"</span><span class="pu">);</span><br><span class="mac">println!</span><span class="pu">(</span><span class="str">"{}"</span><span class="pu">,</span> <span class="pu">&amp;</span>key<span class="pu">);</span> <span class="com">// 0O lI1</span></div>
+    <p style="font:400 14px/21px var(--ui);color:var(--dim);margin-top:16px">Tall x-height and clear 0/O, l/I/1. Replaces Hack. Ligatures off, since macroquad draws glyphs one at a time.</p>
+  </div>
+
+  <div class="abs" style="left:852px;top:140px;width:372px">
+    <div style="display:flex;justify-content:space-between;align-items:baseline"><span class="eyebrow" style="color:var(--warn)">Everything else</span><span style="font:400 12px var(--code);color:var(--dim)">Atkinson Hyperlegible Next</span></div>
+    <div style="height:2px;background:var(--warn);margin:10px 0 18px"></div>
+    <div style="font:700 64px/1 var(--ui);color:var(--text)">Aa 1Il</div>
+    <p style="font:400 17px/25px var(--ui);color:var(--text);margin-top:20px">The iron door won't budge until the key is returned. Borrow it instead of taking it.</p>
+    <p style="font:400 14px/21px var(--ui);color:var(--dim);margin-top:16px">Designed by the Braille Institute for legibility. It suits a game whose job is teaching: prompts, hints, HUD and buttons.</p>
+  </div>
+
+  <!-- scale table -->
+  <div class="abs" style="left:56px;top:520px;width:1168px;height:1px;background:var(--border)"></div>
+  <div class="abs" style="left:56px;top:540px;display:grid;grid-template-columns:repeat(6,1fr);gap:0 20px;width:1168px;font:400 13px/20px var(--ui);color:var(--dim)">
+    <div><div class="eyebrow" style="margin-bottom:8px">display</div><span style="font:800 15px var(--h);color:var(--bone)">Grenze 800</span><br>168 title · 44 banner</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">h1 / h2</div><span style="font:600 15px var(--h);color:var(--bone)">Grenze 600</span><br>32 puzzle · 26 HUD</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">body</div><span style="font:400 15px var(--ui);color:var(--bone)">Atkinson 400</span><br>17 / 25 prompt · 15 / 21 hints</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">label</div><span style="font:700 13px var(--ui);color:var(--bone);letter-spacing:.12em">ATKINSON 700</span><br>12 caps, +14% tracking</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">editor</div><span style="font:400 14px var(--code);color:var(--bone)">JBM 400</span><br>17 / 26 code · 14 gutter</div>
+    <div><div class="eyebrow" style="margin-bottom:8px">output</div><span style="font:400 14px var(--code);color:var(--bone)">JBM 400 / 700</span><br>14 / 20 · 12 keycaps</div>
+  </div>
+</section>
+
+<script>
+// ---------- helpers ----------
+const C = getComputedStyle(document.documentElement);
+const v = n => C.getPropertyValue('--'+n).trim();
+function hash01(x,y,s){let h=(Math.imul(x>>>0,0x9E3779B1)^Math.imul(y>>>0,0x85EBCA77)^Math.imul(s,0xC2B2AE3D))>>>0;h^=h>>>15;h=Math.imul(h,0x2C1B3C6D)>>>0;h^=h>>>12;return (h&0xFFFF)/65535}
+
+function ferris(ctx,x,y,s,mood){
+  ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+  ctx.fillStyle='rgba(0,0,0,.35)';ctx.beginPath();ctx.ellipse(0,22,32,6,0,0,7);ctx.fill();
+  for(const pass of [1,0]){
+    const g=pass?2.4:0;
+    const col=c=>pass?v('ferris-deep'):c;
+    ctx.lineCap='round';
+    // legs
+    for(const d of [-1,1]) for(const k of [0,1,2]){
+      ctx.strokeStyle=col(v('ferris-dark'));ctx.lineWidth=4.2+g*2;
+      ctx.beginPath();ctx.moveTo(d*(12+k*6),8);ctx.lineTo(d*(24+k*6),14+k);ctx.lineTo(d*(26+k*7),22);ctx.stroke();
+    }
+    // arms + claws
+    const up = mood==='joy'?-1:0;
+    for(const d of [-1,1]){
+      ctx.strokeStyle=col(v('ferris-dark'));ctx.lineWidth=4.5+g*2;
+      const cx=d*36, cy=-12+up*16;
+      ctx.beginPath();ctx.moveTo(d*22,0);ctx.lineTo(cx,cy);ctx.stroke();
+      ctx.fillStyle=col(v('ferris'));
+      ctx.beginPath();ctx.arc(cx,cy,6.5+g,0,7);ctx.fill();
+      for(const a of [-.45,.45]){const ang=(d>0?-1.2:-1.94)+a;ctx.beginPath();ctx.ellipse(cx+Math.cos(ang)*7,cy+Math.sin(ang)*7,6.5+g,3.2+g,ang,0,7);ctx.fill();}
+    }
+    // spikes
+    ctx.fillStyle=col(v('ferris'));
+    for(let i=-3;i<=3;i++){ctx.beginPath();ctx.moveTo(i*7-5,-12);ctx.lineTo(i*7,-22+Math.abs(i)*1.6-g);ctx.lineTo(i*7+5,-12);ctx.fill();}
+    // body
+    ctx.beginPath();ctx.ellipse(0,0,30+g,17+g,0,0,7);ctx.fill();
+  }
+  ctx.fillStyle=v('ferris-light');ctx.beginPath();ctx.ellipse(-8,-7,12,5,-.2,0,7);ctx.fill();
+  // eyes
+  for(const d of [-1,1]){ctx.fillStyle='#111';ctx.beginPath();ctx.arc(d*8,-2,4.2,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(d*8+1.3,-3.4,1.5,0,7);ctx.fill();}
+  ctx.strokeStyle='#111';ctx.lineWidth=1.6;ctx.beginPath();
+  if(mood==='sad'){ctx.arc(0,9,4,Math.PI*1.15,Math.PI*1.85)}else{ctx.arc(0,4,4,Math.PI*.15,Math.PI*.85)}
+  ctx.stroke();
+  ctx.restore();
+}
+
+// ---------- dungeon ----------
+const MAP=[
+"####T#####T####T####",
+"#..........#.......#",
+"#..a.......#...b...#",
+"#..........#.......#",
+"#...##.............#",
+"#...##.......##....#",
+"#............##.c..#",
+"#..................#",
+"#..................#",
+"#########DD#########",
+];
+function drawRoom(ctx,t,solved){
+  const S=64, ox=0, oy=40;
+  ctx.fillStyle=v('void');ctx.fillRect(0,0,1280,720);
+  const tile=(x,y)=>MAP[y]&&MAP[y][x]||' ';
+  const solid=c=>c==='#'||c==='T';
+  for(let y=0;y<MAP.length;y++)for(let x=0;x<20;x++){
+    const c=tile(x,y),px=ox+x*S,py=oy+y*S;
+    const floor=()=>{ctx.fillStyle='#1B1822';ctx.fillRect(px,py,S,S);ctx.fillStyle=(x+y)%2?'#25212D':'#2A2633';ctx.fillRect(px+2.5,py+2.5,S-5,S-5);
+      const r=hash01(x,y,1);if(r>.82){ctx.strokeStyle='#1B1822';ctx.lineWidth=2.5;const a=hash01(x,y,2)*S;ctx.beginPath();ctx.moveTo(px+a*.3,py+S*.2);ctx.lineTo(px+a*.7,py+S*.6);ctx.lineTo(px+a*.5,py+S*.85);ctx.stroke();}
+      else if(r<.1){ctx.fillStyle='rgba(138,59,18,.2)';ctx.beginPath();ctx.ellipse(px+S*.5,py+S*.5,S*.16,S*.12,0,0,7);ctx.fill();}};
+    if(solid(c)){
+      ctx.fillStyle=v('wall-top');ctx.fillRect(px,py,S,S);
+      ctx.strokeStyle=v('wall-face');ctx.lineWidth=3.2;const off=y%2?S/2:0;
+      ctx.beginPath();ctx.moveTo(px,py+S/2);ctx.lineTo(px+S,py+S/2);ctx.moveTo(px+off,py);ctx.lineTo(px+off,py+S/2);ctx.moveTo(px+(off+S/2)%S,py+S/2);ctx.lineTo(px+(off+S/2)%S,py+S);ctx.stroke();
+      if(!solid(tile(x,y+1))&&tile(x,y+1)!==' '){ctx.fillStyle=v('wall-face');ctx.fillRect(px,py+S*.55,S,S*.45);ctx.fillStyle='#15131B';ctx.fillRect(px,py+S-5,S,5);}
+      if(c==='T'){ctx.fillStyle='#15131B';ctx.fillRect(px+S/2-3,py+S*.55,6,S*.3);ctx.fillStyle=v('torch');ctx.beginPath();ctx.ellipse(px+S/2,py+S*.5,8,13,0,0,7);ctx.fill();ctx.fillStyle=v('warn');ctx.beginPath();ctx.ellipse(px+S/2,py+S*.53,4,6.5,0,0,7);ctx.fill();}
+    } else if(c==='D'){ floor(); }
+    else if('abc'.includes(c)){
+      floor();const sv=solved.includes(c);const g=sv?v('solved'):v('rune');
+      ctx.fillStyle=v('wall-face');ctx.fillRect(px+S*.18,py+S*.15,S*.64,S*.72);ctx.fillStyle=v('wall-top');ctx.fillRect(px+S*.18,py+S*.15,S*.64,S*.1);
+      const sx=px+S*.27,sy=py+S*.3,sw=S*.46,sh=S*.34;ctx.fillStyle=v('ui-bg');ctx.fillRect(sx,sy,sw,sh);ctx.strokeStyle=g;ctx.lineWidth=2;ctx.strokeRect(sx,sy,sw,sh);
+      ctx.lineWidth=2.6;ctx.beginPath();ctx.moveTo(sx+sw*.15,sy+sh*.3);ctx.lineTo(sx+sw*.35,sy+sh*.5);ctx.lineTo(sx+sw*.15,sy+sh*.7);ctx.moveTo(sx+sw*.45,sy+sh*.72);ctx.lineTo(sx+sw*.75,sy+sh*.72);ctx.stroke();
+    } else if(c==='.') floor();
+  }
+  // door bars
+  for(const x of [9,10]){const px=x*S,py=oy+9*S;ctx.fillStyle='#8A3B12';ctx.fillRect(px+4,py,S-8,S);ctx.strokeStyle=v('ferris-deep');ctx.lineWidth=3;for(let i=0;i<4;i++){const bx=px+8+i*(S-16)/3;ctx.beginPath();ctx.moveTo(bx,py);ctx.lineTo(bx,py+S);ctx.stroke();}}
+  // lights
+  ctx.globalCompositeOperation='lighter';
+  for(let y=0;y<MAP.length;y++)for(let x=0;x<20;x++){const c=tile(x,y),cx=x*S+S/2,cy=oy+y*S+S/2;
+    let col=null,r=0;if(c==='T'){col='255,164,61';r=150}else if('abc'.includes(c)){col=solved.includes(c)?'124,227,139':'79,209,197';r=c==='c'?120:90}
+    if(col){const gr=ctx.createRadialGradient(cx,cy,0,cx,cy,r);gr.addColorStop(0,`rgba(${col},.22)`);gr.addColorStop(1,`rgba(${col},0)`);ctx.fillStyle=gr;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();}}
+  ctx.globalCompositeOperation='source-over';
+}
+
+// ---------- title ----------
+(function(){
+  const c=document.getElementById('title-bg').getContext('2d');
+  c.fillStyle=v('void');c.fillRect(0,0,1280,720);
+  const gr=c.createRadialGradient(640,430,20,640,430,520);gr.addColorStop(0,'rgba(247,76,0,.16)');gr.addColorStop(1,'rgba(247,76,0,0)');c.fillStyle=gr;c.fillRect(0,0,1280,720);
+  for(let i=0;i<46;i++){const x=(i*97.3+i*31)%1280,y=720-((i*53.1+i*i*7)%720);c.fillStyle=`rgba(255,164,61,${.12+.08*(i%4)})`;c.beginPath();c.arc(x,y,1+i%3,0,7);c.fill();}
+  // pedestal
+  c.fillStyle='#1E1B26';c.beginPath();c.ellipse(640,480,130,18,0,0,7);c.fill();
+  c.strokeStyle='#3D3750';c.lineWidth=2;c.beginPath();c.ellipse(640,480,130,18,0,0,7);c.stroke();
+  ferris(document.getElementById('title-ferris').getContext('2d'),640,418,2.6,'joy');
+})();
+
+// ---------- explore ----------
+(function(){
+  const c=document.getElementById('explore-bg').getContext('2d');
+  drawRoom(c,0,['a','b']);
+  ferris(c,16*64+32,40+7*64+36,1.15,'idle');
+  // highlight ring on target terminal
+  c.strokeStyle='rgba(79,209,197,.9)';c.lineWidth=2;c.setLineDash([6,5]);c.strokeRect(16*64+6,40+6*64+6,52,52);c.setLineDash([]);
+  const el=document.getElementById('interact');
+  el.innerHTML=`<div style="position:absolute;left:${16*64+32}px;top:${40+6*64-56}px;transform:translateX(-50%);white-space:nowrap">
+    <div style="display:flex;align-items:center;gap:9px;padding:8px 12px 8px 8px;background:rgba(20,18,26,.94);border:1.5px solid var(--rune);border-radius:5px">
+      <span class="key" style="border-color:var(--rune)">E</span>
+      <span style="font:700 15px/1 var(--ui);color:var(--bone)">The Borrowed Lantern</span>
+      <span style="font:400 12px/1 var(--code);color:var(--dim)">§4.2</span></div>
+    <div style="width:0;height:0;margin:0 auto;border:7px solid transparent;border-top-color:var(--rune)"></div></div>`;
+})();
+
+// ---------- terminal ----------
+const TPL=document.getElementById('terminal-tpl');
+function code(lines){return lines.map((l,i)=>l).join('')}
+function buildTerminal(id,o){
+  const s=document.getElementById(id);s.appendChild(TPL.content.cloneNode(true));
+  const q=k=>s.querySelector(`[data-${k}]`);
+  drawRoom(s.querySelector('.dim-bg').getContext('2d'),0,o.solvedRoom);
+  q('n').textContent=o.n; q('title').textContent=o.title; q('chips').innerHTML=o.chips; q('left').innerHTML=o.left;
+  q('bubble').innerHTML=o.bubble+`<span style="position:absolute;left:-9px;bottom:12px;width:0;height:0;border:8px solid transparent;border-right-color:var(--ferris-light);border-left:0"></span>`;
+  q('bubble').style.top=o.bubbleTop+'px';
+  q('editor').style.borderColor=o.border; q('cursor').textContent=o.cursor;
+  const cd=q('code');
+  o.code.forEach((ln,i)=>{
+    const cur=i===o.curLine;
+    cd.insertAdjacentHTML('beforeend',`<div style="display:flex;height:26px;${cur?'background:var(--ed-line)':''}">
+      <span style="width:52px;text-align:right;padding-right:16px;font-size:14px;color:${cur?'var(--text)':'var(--gutter)'};background:rgba(30,27,38,.6)">${i+1}</span>
+      <span style="padding-left:14px;white-space:pre;position:relative">${ln}</span></div>`);
+  });
+  (o.marks||[]).forEach(m=>cd.insertAdjacentHTML('beforeend',m));
+  q('output').innerHTML=o.output;
+  ferris(s.querySelector('.mascot').getContext('2d'),82,150,1.15,o.mood);
+}
+const chip=(txt,fg,bg,extra='')=>`<span class="chip" style="color:${fg};background:${bg}">${extra}${txt}</span>`;
+const diamonds=n=>`<span style="display:inline-flex;gap:5px;margin:0 6px">${[0,1,2,3,4].map(i=>`<span style="width:9px;height:9px;transform:rotate(45deg);background:${i<n?'var(--warn)':'var(--border)'}"></span>`).join('')}</span>`;
+const label=(t,col,right='')=>`<div style="display:flex;justify-content:space-between;align-items:center;margin:0 0 10px"><span class="eyebrow" style="color:${col}">${t}</span>${right}</div>`;
+
+const CODE_ERR=[
+ `<span class="kw">fn</span> <span class="fn">main</span><span class="pu">() {</span>`,
+ `    <span class="kw">let</span> lantern <span class="pu">=</span> <span class="ty">String</span><span class="pu">::</span><span class="fn">from</span><span class="pu">(</span><span class="str">"brass lantern"</span><span class="pu">);</span>`,
+ `    <span class="kw">let</span> len <span class="pu">=</span> <span class="fn">measure</span><span class="pu">(</span>lantern<span class="pu">);</span>`,
+ ``,
+ `    <span class="com">// The keeper wants the lantern back, unchanged.</span>`,
+ `    <span class="mac">println!</span><span class="pu">(</span><span class="str">"{} is {} letters"</span><span class="pu">,</span> lantern<span class="pu">,</span> len<span class="pu">);</span>`,
+ `<span class="pu">}</span>`,
+ ``,
+ `<span class="kw">fn</span> <span class="fn">measure</span><span class="pu">(</span>s<span class="pu">:</span> <span class="ty">String</span><span class="pu">)</span> <span class="pu">-&gt;</span> <span class="ty">usize</span> <span class="pu">{</span>`,
+ `    s<span class="pu">.</span><span class="fn">len</span><span class="pu">()</span>`,
+ `<span class="pu">}</span>`,
+];
+const CODE_OK=CODE_ERR.slice();
+CODE_OK[2]=`    <span class="kw">let</span> len <span class="pu">=</span> <span class="fn">measure</span><span class="pu">(&amp;</span>lantern<span class="pu">);</span>`;
+CODE_OK[8]=`<span class="kw">fn</span> <span class="fn">measure</span><span class="pu">(</span>s<span class="pu">: &amp;</span><span class="ty">String</span><span class="pu">)</span> <span class="pu">-&gt;</span> <span class="ty">usize</span> <span class="pu">{</span>`;
+
+const prompt=`<p style="font:400 17px/25px var(--ui);color:var(--text)">The keeper lends you a lantern to <b style="color:var(--bone)">measure</b>, then asks for it back. Right now <code class="i">measure</code> keeps it.</p>
+<p style="font:400 17px/25px var(--ui);color:var(--text);margin-top:10px">Make <code class="i">main</code> print the lantern and its length.</p>`;
+
+// geometry: code area starts at editor top 108 + tab 32 + pad 8 = 148; line h 26; text x = 400+2+52+14 = 468; cell ≈ 10.2px @17px
+const CW=10.2;
+const squiggle=(line,col,len,color)=>`<div style="position:absolute;left:${66+col*CW}px;top:${8+line*26+22}px;width:${len*CW}px;height:4px;background:
+  repeating-linear-gradient(135deg,${color} 0 2px,transparent 2px 4px)"></div>`;
+const inlineDiag=(line,col,text)=>`<div style="position:absolute;left:${66+col*CW+8}px;top:${8+line*26+3}px;height:20px;display:flex;align-items:center;gap:6px;padding:0 8px;background:rgba(255,84,112,.14);border-left:2px solid var(--err);font:400 13px/1 var(--ui);color:var(--err);white-space:nowrap">${text}</div>`;
+
+buildTerminal('terminal-error',{
+  n:2,title:'The Borrowed Lantern',solvedRoom:['a'],
+  chips: chip('Compile error','var(--err)','rgba(255,84,112,.14)','<span style="width:7px;height:7px;transform:rotate(45deg);background:var(--err)"></span>')
+        +`<span style="width:1px;height:20px;background:var(--border);margin:0 6px"></span>`
+        +`<span style="font:400 13px/1 var(--code);color:var(--dim)">Book §4.2</span>`+diamonds(2)
+        +chip('+15 XP','var(--warn)','rgba(255,200,87,.12)'),
+  left: label('The task','var(--rune)')+prompt+`<div style="height:22px"></div>`
+       +label('Hints · 1 of 3','var(--warn)','<span style="font:400 12px var(--ui);color:var(--dim)"><span class="key">F1</span> reveal next</span>')
+       +`<div style="padding:9px 12px;background:rgba(255,200,87,.07);border-left:3px solid var(--warn);font:400 15px/21px var(--ui);color:var(--text)">Passing <code class="i">lantern</code> by value moves it. After a move, <code class="i">main</code> can't use it.</div>
+         <div style="margin-top:8px;padding:8px 12px;border:1px dashed var(--border);border-radius:3px;font:400 14px/1 var(--ui);color:var(--faint)">Hint 2 · locked</div>`,
+  bubble:'The compiler left a note on line 6. It\'s pointing right at it!',bubbleTop:478,mood:'sad',
+  border:'var(--err)',cursor:'Ln 6, Col 34 · 1 error',curLine:5,code:CODE_ERR,
+  marks:[squiggle(5,33,7,'#FF5470'), squiggle(2,22,7,'rgba(255,200,87,.8)')],
+  output:`
+   <div style="height:30px;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--panel-hi);border-bottom:1px solid var(--border)">
+     <span style="font:700 12px/30px var(--ui);letter-spacing:.12em;color:var(--text);border-bottom:2px solid var(--err)">PROBLEMS <span style="color:var(--err)">1</span></span>
+     <span style="font:700 12px/1 var(--ui);letter-spacing:.12em;color:var(--faint)">TESTS</span>
+     <span style="font:700 12px/1 var(--ui);letter-spacing:.12em;color:var(--faint)">OUTPUT</span>
+     <span style="flex:1"></span><span style="font:400 12px var(--code);color:var(--dim)">0.41 s</span></div>
+   <div style="display:flex;align-items:center;gap:12px;height:28px;padding:0 14px;background:rgba(255,84,112,.10);border-left:3px solid var(--err);font:400 14px/1 var(--code)">
+     <span style="width:8px;height:8px;transform:rotate(45deg);background:var(--err)"></span>
+     <span style="color:var(--dim);width:34px">6:34</span>
+     <span style="color:var(--err);font-weight:700">E0382</span>
+     <span style="color:var(--text);font-family:var(--ui);font-size:15px">borrow of moved value: <code class="i" style="font-size:13px">lantern</code></span></div>
+   <div style="padding:10px 14px 0 61px;font:400 14px/20px var(--code);color:var(--dim);white-space:pre"><span style="color:var(--faint)">3 |</span>     let len = measure(lantern);
+  <span style="color:var(--faint)">|</span>                       <span style="color:var(--warn)">------- value moved here</span>
+<span style="color:var(--faint)">6 |</span>     println!("{} is {} letters", lantern, len);
+  <span style="color:var(--faint)">|</span>                                  <span style="color:var(--err)">^^^^^^^ value borrowed here after move</span></div>
+   <div style="position:absolute;left:14px;bottom:10px;font:400 14px/1 var(--ui);color:var(--syn-type)"><b>help</b> <span style="color:var(--dim)">· consider borrowing it: <code class="i" style="font-size:13px">&amp;lantern</code></span></div>`
+});
+
+buildTerminal('terminal-solved',{
+  n:2,title:'The Borrowed Lantern',solvedRoom:['a','b'],
+  chips: chip('Solved','var(--solved)','rgba(124,227,139,.14)','<span style="width:7px;height:7px;transform:rotate(45deg);background:var(--solved)"></span>')
+        +`<span style="width:1px;height:20px;background:var(--border);margin:0 6px"></span>`
+        +`<span style="font:400 13px/1 var(--code);color:var(--dim)">Book §4.2</span>`+diamonds(2)
+        +chip('+15 XP','var(--warn)','rgba(255,200,87,.12)'),
+  left: label('The task','var(--dim)')+prompt.replaceAll('var(--text)','var(--dim)')+`<div style="height:20px"></div>`
+       +`<div style="padding:14px 14px 14px;background:rgba(124,227,139,.07);border:1px solid rgba(124,227,139,.35);border-radius:4px">`
+       +label('Why it works','var(--solved)')
+       +`<p style="font:400 15px/21px var(--ui);color:var(--text)"><code class="i">&amp;lantern</code> lends <code class="i">measure</code> a <b style="color:var(--bone)">reference</b>. Ownership never leaves <code class="i">main</code>, so the lantern is still there to print.</p></div>`,
+  bubble:'We did it! The runes glow green!',bubbleTop:508,mood:'joy',
+  border:'var(--solved)',cursor:'Ln 3, Col 33 · compiled',curLine:2,code:CODE_OK,
+  output:`
+   <div style="height:30px;display:flex;align-items:center;gap:18px;padding:0 14px;background:var(--panel-hi);border-bottom:1px solid var(--border)">
+     <span style="font:700 12px/1 var(--ui);letter-spacing:.12em;color:var(--faint)">PROBLEMS</span>
+     <span style="font:700 12px/1 var(--ui);letter-spacing:.12em;color:var(--faint)">TESTS</span>
+     <span style="font:700 12px/30px var(--ui);letter-spacing:.12em;color:var(--text);border-bottom:2px solid var(--solved)">OUTPUT</span>
+     <span style="flex:1"></span><span style="font:400 12px var(--code);color:var(--dim)">0.38 s</span></div>
+   <div style="display:flex;align-items:center;gap:16px;padding:16px 18px 0">
+     <div style="font:800 40px/1 var(--h);color:var(--solved)">Solved</div>
+     <div style="font:400 15px/1 var(--ui);color:var(--dim)">The terminal accepts your code.</div>
+     <div style="flex:1"></div>
+     <div style="font:800 30px/1 var(--h);color:var(--warn)">+15 XP</div></div>
+   <div style="margin:14px 18px 0;padding:10px 12px;background:#0B0A10;border:1px solid #2A2536;border-radius:3px;font:400 14px/20px var(--code);color:var(--text)">
+     <span style="color:var(--faint)">$</span> <span style="color:var(--dim)">cargo run</span><br>brass lantern is 13 letters</div>`
+});
+// cleanup the empty helper mark
+// confetti for solved
+(function(){const s=document.getElementById('terminal-solved');const cv=document.createElement('canvas');cv.width=1280;cv.height=720;cv.className='bg';cv.style.pointerEvents='none';s.appendChild(cv);const c=cv.getContext('2d');
+  const cols=['#7CE38B','#F74C00','#FFC857','#4FD1C5'];for(let i=0;i<40;i++){const a=hash01(i,3,9)*6.28,r=60+hash01(i,4,9)*300;const x=820+Math.cos(a)*r*1.3,y=284+Math.sin(a)*r*.7;c.fillStyle=cols[i%4];c.globalAlpha=.35+hash01(i,5,9)*.5;c.beginPath();c.arc(x,y,1.5+hash01(i,6,9)*2.5,0,7);c.fill();}})();
+
+// single-screen mode for screenshots
+const only=new URLSearchParams(location.search).get('screen');
+if(only){document.querySelectorAll('.screen').forEach(e=>{if(e.id!==only)e.style.display='none';else e.style.margin='0'});}
+document.fonts.ready.then(()=>document.body.dataset.ready='1');
+</script>
+</body>
+</html>

@@ -1,0 +1,20 @@
+id = "q02-011-cleared-under-a-slice"
+floor = 2
+book = "4.3"
+concepts = ["string-slices", "borrow-rules"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let mut s = String::from("hello world");
+    let word = &s[..5];
+    s.clear();
+    println!("{word}");
+}
+'''
+choices = ["`s` can't be cleared while `word` still borrows it", "`&s[..5]` is out of range", "`word` must be a `String`"]
+answer = 0
+error_line = 4
+explanation = """
+`word` borrows `s` until its last use on line 5, so `clear` can't take a mutable borrow (E0502).
+"""

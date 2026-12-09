@@ -1,0 +1,22 @@
+id = "q02-007-dropped-torch"
+floor = 2
+book = "4.2"
+concepts = ["dangling-references"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn make() -> &String {
+    let s = String::from("torch");
+    &s
+}
+
+fn main() {
+    println!("{}", make());
+}
+'''
+choices = ["it returns a reference to a value that's dropped", "`make` needs a parameter named `s`", "`&s` should be `s.clone()`"]
+answer = 0
+error_line = 1
+explanation = """
+`s` is dropped when `make` ends, so a reference to it would dangle (E0106). Return the `String` itself.
+"""

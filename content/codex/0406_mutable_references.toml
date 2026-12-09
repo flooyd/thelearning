@@ -1,0 +1,23 @@
+id = "mutable-references"
+title = "Mutable references"
+book = "4.2"
+summary = "&mut lets a borrower change the value."
+body = """
+To change a borrowed value, borrow it **mutably**: `&mut value`. The variable must be declared `mut`, the parameter typed `&mut T`, and the call written with `&mut`.
+
+Saying it in three places is deliberate: anyone reading `add_rune(&mut scroll)` knows the function may change `scroll`.
+
+A `&mut [i32]` slice works the same way: the function can rearrange the caller's array in place.
+"""
+example = """
+fn add_rune(scroll: &mut String) {
+    scroll.push_str(" + rune");
+}
+
+fn main() {
+    let mut scroll = String::from("ward");
+    add_rune(&mut scroll);
+    println!("{scroll}");
+}
+"""
+doc_says = "&mut is a loudspeaker: \"this function changes things!\""

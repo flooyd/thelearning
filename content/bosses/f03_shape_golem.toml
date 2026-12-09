@@ -1,0 +1,25 @@
+# Floor 3's boss. Schema: src/boss.rs; art: src/art/shape_golem.rs.
+id = "f03-shape-golem"
+name = "The Shape Golem"
+floor = 3
+challenge = "Face the Shape Golem"
+doc_warning = "That's **the Shape Golem**: a vending machine that learned to walk. Every coin, every state... it matches them all!"
+doc_victory = "It powered down! Every state handled, every `None` checked. The Armory is ours!"
+
+[[stages]]
+puzzle = "f03-101-golem-coin-slot"
+taunt = "COIN. NOT. RECOGNIZED. Teach me what each one is worth."
+
+[[stages]]
+puzzle = "f03-102-golem-hopper"
+taunt = "MY HOPPER IS EMPTY. BUILD IT, SMALL CRAB."
+
+[[stages]]
+puzzle = "f03-103-golem-vend"
+taunt = "ONE LAST TRANSACTION. HANDLE EVERY CASE... OR BE DISPENSED."
+
+[lines]
+compile_error = ["ERROR. ERROR. ERROR.", "PATTERN NOT COVERED.", "INSERT VALID CODE.", "THE FORGE REJECTS THIS SHAPE."]
+wrong = ["IT RUNS. IT IS WRONG.", "INCORRECT CHANGE.", "STATE... INCONSISTENT."]
+hit = ["SHAPE... ACCEPTED?", "A VALID MATCH. GRRRK."]
+defeat = "ALL... CASES... HANDLED. SHUTTING... DOWN."

@@ -1,0 +1,66 @@
+id = "f02-003-coin-and-scroll"
+title = "Coins and a Scroll"
+floor = 2
+book = "4.1"
+concepts = ["copy", "move"]
+difficulty = 2
+xp = 15
+prompt = """
+The coins go into `weigh_coins` and come back fine. The scroll goes into
+`read_scroll`... and never returns. Why the difference?
+
+Fix the error without changing the two functions.
+"""
+starter = """
+fn weigh_coins(coins: u32) {
+    println!("{coins} coins weighed");
+}
+
+fn read_scroll(scroll: String) {
+    println!("Read: {scroll}");
+}
+
+fn main() {
+    let coins = 12;
+    let scroll = String::from("map of the vaults");
+    weigh_coins(coins);
+    read_scroll(scroll);
+    println!("Still have {coins} coins and the {scroll}");
+}
+"""
+solution = """
+fn weigh_coins(coins: u32) {
+    println!("{coins} coins weighed");
+}
+
+fn read_scroll(scroll: String) {
+    println!("Read: {scroll}");
+}
+
+fn main() {
+    let coins = 12;
+    let scroll = String::from("map of the vaults");
+    weigh_coins(coins);
+    read_scroll(scroll.clone());
+    println!("Still have {coins} coins and the {scroll}");
+}
+"""
+hints = [
+    "Only `scroll` is in the error. Passing a value to a function moves it, like `let` does.",
+    "Integers are `Copy`: the function gets its own copy. A `String` isn't, so it moves.",
+    "Hand the function a copy: `read_scroll(scroll.clone());`",
+]
+lesson = """
+Simple fixed-size values (integers, `bool`, `char`, tuples of them) are
+`Copy`: passing them copies the bits and the original stays usable. A
+`String` owns heap memory, so passing it **moves** it into the function,
+and it is dropped when the function ends.
+"""
+
+[check]
+kind = "stdout"
+expected = """
+12 coins weighed
+Read: map of the vaults
+Still have 12 coins and the map of the vaults
+"""

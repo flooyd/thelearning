@@ -1,0 +1,81 @@
+id = "f03-010-shape-forge"
+title = "The Shape Forge"
+floor = 3
+book = "6.2"
+concepts = ["enums", "match"]
+difficulty = 2
+xp = 25
+prompt = """
+The forge casts three shapes, each carrying its own sizes. Implement
+`area` with a `match` that pulls each variant's data out:
+
+`Square(side)`, `Rect { w, h }`, and `Triangle(base, height)` (half of
+base times height, rounded down).
+"""
+starter = '''
+enum Shape {
+    Square(u32),
+    Rect { w: u32, h: u32 },
+    Triangle(u32, u32),
+}
+
+fn area(shape: &Shape) -> u32 {
+    todo!()
+}
+
+fn main() {
+    let ingot = Shape::Rect { w: 3, h: 8 };
+    println!("{}", area(&ingot));
+}
+'''
+solution = '''
+enum Shape {
+    Square(u32),
+    Rect { w: u32, h: u32 },
+    Triangle(u32, u32),
+}
+
+fn area(shape: &Shape) -> u32 {
+    match shape {
+        Shape::Square(side) => side * side,
+        Shape::Rect { w, h } => w * h,
+        Shape::Triangle(base, height) => base * height / 2,
+    }
+}
+
+fn main() {
+    let ingot = Shape::Rect { w: 3, h: 8 };
+    println!("{}", area(&ingot));
+}
+'''
+hints = [
+    "One `match` arm per variant; a pattern can name the data inside.",
+    "`Shape::Square(side) => ...` binds `side`; `Shape::Rect { w, h } => ...` binds both.",
+    "Triangle: `Shape::Triangle(base, height) => base * height / 2`.",
+]
+lesson = """
+Each enum variant can carry different data, and `match` patterns unpack
+it while choosing the arm. One type, three shapes, and the compiler
+knows exactly which data each one has. Book 6.1 and 6.2.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn square() {
+        assert_eq!(area(&Shape::Square(5)), 25);
+    }
+
+    #[test]
+    fn rect() {
+        assert_eq!(area(&Shape::Rect { w: 3, h: 8 }), 24);
+        assert_eq!(area(&Shape::Rect { w: 0, h: 8 }), 0);
+    }
+
+    #[test]
+    fn triangle_halves_and_rounds_down() {
+        assert_eq!(area(&Shape::Triangle(4, 6)), 12);
+        assert_eq!(area(&Shape::Triangle(3, 3)), 4);
+    }
+'''

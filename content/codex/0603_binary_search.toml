@@ -1,0 +1,33 @@
+id = "binary-search"
+title = "Algorithm: binary search"
+book = "6.1"
+summary = "Find a value in sorted data by halving the search."
+body = """
+In **sorted** data, look at the middle: if it's too small, the answer can only be to the right; too big, to the left. Throw half away and repeat.
+
+Each step halves the window, so a million items take about 20 looks: **O(log n)**, against O(n) for a linear scan.
+
+Keep a window `low..high` with `high` exclusive, loop `while low < high`, and use `low + (high - low) / 2` for the middle.
+"""
+example = """
+fn find(sorted: &[i32], target: i32) -> Option<usize> {
+    let (mut low, mut high) = (0, sorted.len());
+    while low < high {
+        let mid = low + (high - low) / 2;
+        if sorted[mid] == target {
+            return Some(mid);
+        } else if sorted[mid] < target {
+            low = mid + 1;
+        } else {
+            high = mid;
+        }
+    }
+    None
+}
+
+fn main() {
+    let rack = [2, 5, 8, 12, 16, 23, 38];
+    println!("{:?} {:?}", find(&rack, 23), find(&rack, 7));
+}
+"""
+doc_says = "Guess-the-number, but you always guess the middle. Never takes long!"

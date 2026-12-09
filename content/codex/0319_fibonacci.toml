@@ -1,0 +1,23 @@
+id = "fibonacci"
+title = "Algorithm: Fibonacci"
+book = "3.5"
+summary = "Each number is the sum of the two before it."
+body = """
+1, 1, 2, 3, 5, 8, 13... Each **Fibonacci** number is the sum of the previous two. It counts surprising things, like the ways to climb stairs 1 or 2 steps at a time.
+
+Computing it recursively, `f(n) = f(n-1) + f(n-2)`, redoes the same work over and over: the time **doubles** with each step.
+
+Walking **upward** and remembering just the last two values makes it O(n). Reusing results instead of recomputing them is called **dynamic programming**.
+"""
+example = """
+fn main() {
+    let (mut a, mut b): (u64, u64) = (1, 1);
+    for _ in 0..10 {
+        let next = a + b;
+        a = b;
+        b = next;
+    }
+    println!("{a}");
+}
+"""
+doc_says = "Remember what you already worked out. Your computer will thank you."

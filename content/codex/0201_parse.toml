@@ -1,0 +1,19 @@
+id = "parse"
+title = "Text to numbers: parse"
+book = "2"
+summary = "Turn typed text into a number, after trimming it."
+body = """
+What a player types is **text**, even "42". To do maths with it, convert it with `parse`. Tell it which number type you want: `let n: u32 = text.parse()...`.
+
+`parse` only accepts digits. Typed input usually ends with a newline (`\\n`) and may have spaces, so call `trim()` first to cut whitespace off both ends.
+
+Parsing can fail, so it returns a result you must handle. `.expect("message")` stops the program with your message if it failed.
+"""
+example = """
+fn main() {
+    let typed = String::from("  17\\n");
+    let number: u32 = typed.trim().parse().expect("not a number");
+    println!("{}", number + 1);
+}
+"""
+doc_says = "trim, then parse. In that order. Every time."

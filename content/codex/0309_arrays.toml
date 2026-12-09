@@ -1,0 +1,20 @@
+id = "arrays"
+title = "Arrays"
+book = "3.2"
+summary = "A fixed number of values of one type, side by side."
+body = """
+An **array** holds a fixed number of values of the same type: `let slots = [10, 20, 30, 40];`. Its type is written `[i32; 4]`: element type and length.
+
+Index with square brackets, **from 0**: `slots[0]` is the first, `slots[3]` the last of four.
+
+Rust checks every index. Going out of bounds panics instead of reading random memory, and when rustc can tell ahead of time, it won't compile at all.
+"""
+example = """
+fn main() {
+    let slots: [i32; 4] = [10, 20, 30, 40];
+    let zeros = [0; 3]; // [0, 0, 0]
+    println!("first {}, last {}", slots[0], slots[3]);
+    println!("{}", zeros[2]);
+}
+"""
+doc_says = "An array of 4 has no slot 4. Ask any guard who tried."

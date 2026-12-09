@@ -1,0 +1,25 @@
+id = "digits"
+title = "Algorithm: digits"
+book = "3.5"
+summary = "Take a number apart with % 10 and / 10."
+body = """
+`n % 10` is the **last digit** of `n`, and `n / 10` **drops** it: 1234 % 10 is 4, and 1234 / 10 is 123.
+
+Repeat in a `while n > 0` loop to visit every digit from right to left: sum them, count them, or reverse them.
+
+Building a number works the other way round: `r * 10 + d` appends digit `d` to `r`.
+"""
+example = """
+fn main() {
+    let mut n = 1234;
+    let mut sum = 0;
+    let mut reversed = 0;
+    while n > 0 {
+        sum += n % 10;
+        reversed = reversed * 10 + n % 10;
+        n /= 10;
+    }
+    println!("sum {sum}, reversed {reversed}");
+}
+"""
+doc_says = "Every lock in this dungeon is just digits. Peel them off one by one."

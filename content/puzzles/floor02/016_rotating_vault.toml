@@ -1,0 +1,119 @@
+id = "f02-016-rotating-vault"
+title = "The Rotating Vault"
+floor = 2
+book = "4.3"
+concepts = ["two-pointers", "array-slices"]
+difficulty = 4
+xp = 40
+prompt = """
+The vault's dial turns its numbers **left** by `k` places: with `k = 2`,
+`[1, 2, 3, 4, 5]` becomes `[3, 4, 5, 1, 2]`.
+
+Implement `rotate_left(a, k)` in place. `k` may be larger than the length.
+`reverse` from the mirror row is already here, if you want it.
+"""
+starter = """
+fn reverse(a: &mut [i32]) {
+    if a.len() < 2 {
+        return;
+    }
+    let mut i = 0;
+    let mut j = a.len() - 1;
+    while i < j {
+        let tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+        i += 1;
+        j -= 1;
+    }
+}
+
+fn rotate_left(a: &mut [i32], k: usize) {
+    todo!()
+}
+
+fn main() {
+    let mut dial = [1, 2, 3, 4, 5];
+    rotate_left(&mut dial, 2);
+    println!("{} {} {} {} {}", dial[0], dial[1], dial[2], dial[3], dial[4]);
+}
+"""
+solution = """
+fn reverse(a: &mut [i32]) {
+    if a.len() < 2 {
+        return;
+    }
+    let mut i = 0;
+    let mut j = a.len() - 1;
+    while i < j {
+        let tmp = a[i];
+        a[i] = a[j];
+        a[j] = tmp;
+        i += 1;
+        j -= 1;
+    }
+}
+
+fn rotate_left(a: &mut [i32], k: usize) {
+    if a.is_empty() {
+        return;
+    }
+    let k = k % a.len();
+    reverse(&mut a[..k]);
+    reverse(&mut a[k..]);
+    reverse(a);
+}
+
+fn main() {
+    let mut dial = [1, 2, 3, 4, 5];
+    rotate_left(&mut dial, 2);
+    println!("{} {} {} {} {}", dial[0], dial[1], dial[2], dial[3], dial[4]);
+}
+"""
+hints = [
+    "Turning by the length changes nothing, so first reduce: `let k = k % a.len();` (guard empty slices!).",
+    "Simple way: shift everything left by one, `k` times. Clever way: three reversals.",
+    "Reverse `&mut a[..k]`, then `&mut a[k..]`, then the whole slice.",
+]
+lesson = """
+The three-reversal trick rotates in O(n) with no extra memory: reversing
+each part puts them in the right order, and the final reverse swaps the
+parts' places. `&mut a[..k]` reborrows part of a slice, so one helper
+works on any piece.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn rotates_by_two() {
+        let mut a = [1, 2, 3, 4, 5];
+        rotate_left(&mut a, 2);
+        assert_eq!(a, [3, 4, 5, 1, 2]);
+    }
+
+    #[test]
+    fn zero_and_full_turns_change_nothing() {
+        let mut a = [1, 2, 3];
+        rotate_left(&mut a, 0);
+        assert_eq!(a, [1, 2, 3]);
+        rotate_left(&mut a, 3);
+        assert_eq!(a, [1, 2, 3]);
+    }
+
+    #[test]
+    fn turns_past_the_length_wrap_around() {
+        let mut a = [1, 2, 3, 4];
+        rotate_left(&mut a, 6);
+        assert_eq!(a, [3, 4, 1, 2]);
+    }
+
+    #[test]
+    fn empty_and_single_survive() {
+        let mut none: [i32; 0] = [];
+        rotate_left(&mut none, 5);
+        let mut one = [9];
+        rotate_left(&mut one, 5);
+        assert_eq!(one, [9]);
+    }
+"""

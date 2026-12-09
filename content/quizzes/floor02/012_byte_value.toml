@@ -1,0 +1,17 @@
+id = "q02-012-byte-value"
+floor = 2
+book = "4.3"
+concepts = ["bytes"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let b = "abc".as_bytes();
+    println!("{}", b[1]);
+}
+'''
+choices = ["b", "98", "1"]
+answer = 1
+explanation = """
+`as_bytes()` gives numbers: `b'b'` is the byte 98. Printing a `u8` prints the number.
+"""

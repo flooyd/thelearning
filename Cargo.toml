@@ -1,0 +1,32 @@
+[package]
+name = "the_learning_of_rust"
+version = "0.1.0"
+edition = "2024"
+
+[workspace]
+members = ["crates/tlor_compiler", "crates/tlor_server"]
+
+[dependencies]
+macroquad = { version = "0.4", features = ["audio"] }
+serde = { version = "1.0.229", features = ["derive"] }
+serde_json = "1.0.157"
+toml = "1.2.3"
+# Types only on the web; the rustc runner on desktop.
+tlor_compiler = { path = "crates/tlor_compiler", default-features = false }
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tlor_compiler = { path = "crates/tlor_compiler", features = ["runner"] }
+
+# Music is synthesized at startup; keep the game's own code reasonably fast in
+# dev builds and dependencies fully optimized.
+[profile.dev]
+opt-level = 1
+
+[profile.dev.package."*"]
+opt-level = 3
+
+# The web build: small and fast.
+[profile.release]
+opt-level = 3
+lto = true
+codegen-units = 1

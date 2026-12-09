@@ -1,0 +1,19 @@
+# Doc's encyclopedia page. Schema: src/codex.rs (and the add-puzzle skill).
+id = "fn-main"
+title = "fn main"
+book = "1.2"
+summary = "Where every Rust program starts."
+body = """
+Every Rust program starts running at a function called `main`. Rust looks for it by name, so there must be exactly one.
+
+The body sits between `{` and `}`, and statements in it run top to bottom. Most lines end with a semicolon `;`.
+
+`main` takes no arguments and, for now, returns nothing.
+"""
+example = """
+fn main() {
+    println!("I run first!");
+    println!("And then me.");
+}
+"""
+doc_says = "No `main`, no program. The compiler will tell you so!"

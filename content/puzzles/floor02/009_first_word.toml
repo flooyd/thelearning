@@ -1,0 +1,73 @@
+id = "f02-009-first-word"
+title = "The First Word"
+floor = 2
+book = "4.3"
+concepts = ["string-slices", "bytes"]
+difficulty = 2
+xp = 25
+prompt = """
+The gallery's plaques are too long. Each needs only its **first word**:
+everything before the first space, or the whole text if there's none.
+
+Implement `first_word(s)`, returning a slice of `s` (no new `String`).
+`"hello world"` gives `"hello"`.
+"""
+starter = """
+fn first_word(s: &str) -> &str {
+    todo!()
+}
+
+fn main() {
+    println!("{}", first_word("hello world"));
+}
+"""
+solution = """
+fn first_word(s: &str) -> &str {
+    let bytes = s.as_bytes();
+    for i in 0..bytes.len() {
+        if bytes[i] == b' ' {
+            return &s[..i];
+        }
+    }
+    s
+}
+
+fn main() {
+    println!("{}", first_word("hello world"));
+}
+"""
+hints = [
+    "`s.as_bytes()` gives the bytes; a space is the byte `b' '`.",
+    "Loop over the indexes `0..bytes.len()` and stop at the first space.",
+    "At a space at `i`, return `&s[..i]`. After the loop, return all of `s`.",
+]
+lesson = """
+`&s[..i]` is a **string slice**: a reference to part of the string, with
+no copying. Because it borrows `s`, the compiler keeps the original alive
+and unchanged as long as the slice is in use.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn stops_at_the_first_space() {
+        assert_eq!(first_word("hello world"), "hello");
+        assert_eq!(first_word("iron gate key"), "iron");
+    }
+
+    #[test]
+    fn one_word_is_the_whole_text() {
+        assert_eq!(first_word("ferris"), "ferris");
+    }
+
+    #[test]
+    fn empty_text_gives_empty_word() {
+        assert_eq!(first_word(""), "");
+    }
+
+    #[test]
+    fn leading_space_gives_empty_word() {
+        assert_eq!(first_word(" crab"), "");
+    }
+"""

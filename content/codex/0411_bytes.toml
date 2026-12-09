@@ -1,0 +1,20 @@
+id = "bytes"
+title = "Bytes of a string"
+book = "4.3"
+summary = "as_bytes() views text as bytes; b'a' is one byte."
+body = """
+`s.as_bytes()` gives the string's raw bytes as a `&[u8]` slice. A byte literal like `b' '` or `b'a'` is that character's byte value, so you can compare: `bytes[i] == b' '`.
+
+This is the simplest way to scan plain ASCII text (English letters, digits, spaces), one byte per character.
+
+Letters such as accented ones take **several** bytes, so byte-by-byte only works for ASCII. Book 8.2 covers proper characters.
+"""
+example = """
+fn main() {
+    let word = "rune";
+    let bytes = word.as_bytes();
+    println!("{} bytes, first is {}", bytes.len(), bytes[0]);
+    println!("starts with r? {}", bytes[0] == b'r');
+}
+"""
+doc_says = "b'a' is just the number 97 in a nice outfit."

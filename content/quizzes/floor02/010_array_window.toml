@@ -1,0 +1,18 @@
+id = "q02-010-array-window"
+floor = 2
+book = "4.3"
+concepts = ["array-slices"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let a = [10, 20, 30, 40, 50];
+    let part = &a[1..3];
+    println!("{} {}", part.len(), part[0]);
+}
+'''
+choices = ["3 10", "2 20", "2 10", "3 20"]
+answer = 1
+explanation = """
+`&a[1..3]` holds elements 1 and 2 (`[20, 30]`), and slice indexes start again at 0.
+"""

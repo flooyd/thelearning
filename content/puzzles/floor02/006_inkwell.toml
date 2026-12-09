@@ -1,0 +1,51 @@
+id = "f02-006-inkwell"
+title = "The Inkwell"
+floor = 2
+book = "4.2"
+concepts = ["mutable-references"]
+difficulty = 2
+xp = 20
+prompt = """
+`add_rune` borrows the scroll to write on it, but a plain `&` borrow is
+read-only.
+
+Fix it so the scroll gets two runes and it prints `ward + rune + rune`.
+"""
+starter = """
+fn add_rune(scroll: &String) {
+    scroll.push_str(" + rune");
+}
+
+fn main() {
+    let scroll = String::from("ward");
+    add_rune(&scroll);
+    add_rune(&scroll);
+    println!("{scroll}");
+}
+"""
+solution = """
+fn add_rune(scroll: &mut String) {
+    scroll.push_str(" + rune");
+}
+
+fn main() {
+    let mut scroll = String::from("ward");
+    add_rune(&mut scroll);
+    add_rune(&mut scroll);
+    println!("{scroll}");
+}
+"""
+hints = [
+    "\"cannot borrow `*scroll` as mutable, as it is behind a `&` reference\": the borrow is read-only.",
+    "A **mutable reference** is written `&mut`. The variable itself must be `mut` too.",
+    "Use `scroll: &mut String`, `let mut scroll`, and call `add_rune(&mut scroll)`.",
+]
+lesson = """
+`&mut` is a borrow that may change the value. Rust makes you say it in
+three places (the variable, the parameter, the call), so a reader always
+knows which functions can modify their arguments.
+"""
+
+[check]
+kind = "stdout"
+expected = "ward + rune + rune"

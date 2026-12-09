@@ -1,0 +1,20 @@
+id = "f03-proving-grounds"
+name = "The Proving Grounds"
+next = "f03-golems-crucible"
+map = """
+###^#####^#####^###
+#.................#
+#..a....@......b..#
+#....#.......#....#
+#....#...!...#....#
+#....#.......#....#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f03-013-bounding-box"
+b = "f03-014-signal-gate"
+c = "f03-015-long-rack"
+d = "f03-016-sparring-ring"

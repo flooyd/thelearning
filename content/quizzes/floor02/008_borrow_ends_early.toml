@@ -1,0 +1,20 @@
+id = "q02-008-borrow-ends-early"
+floor = 2
+book = "4.2"
+concepts = ["borrow-rules"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let mut s = String::from("gold");
+    let r = &s;
+    print!("{r} ");
+    s.push_str("!");
+    println!("{s}");
+}
+'''
+choices = ["It doesn't compile: `s` is borrowed", "gold gold!", "gold! gold!"]
+answer = 1
+explanation = """
+A borrow ends at its **last use**. `r` is done after the `print!`, so changing `s` is fine.
+"""

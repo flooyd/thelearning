@@ -1,0 +1,135 @@
+id = "f03-103-golem-vend"
+title = "The Last Vend"
+floor = 3
+book = "6.3"
+concepts = ["option", "state-machines"]
+difficulty = 5
+xp = 60
+prompt = """
+Finish the Golem. `buy(&mut self, price)`: with enough credit and stock,
+take one item, return `Some(change)` and reset credit to 0. Otherwise
+`None`, and nothing changes. `refund` gives back all credit.
+"""
+starter = '''
+struct Machine {
+    credit: u32,
+    stock: u32,
+}
+
+impl Machine {
+    fn new(stock: u32) -> Self {
+        Self { credit: 0, stock }
+    }
+
+    fn insert(&mut self, amount: u32) {
+        self.credit += amount;
+    }
+
+    fn buy(&mut self, price: u32) -> Option<u32> {
+        todo!()
+    }
+
+    fn refund(&mut self) -> u32 {
+        todo!()
+    }
+}
+
+fn main() {
+    let mut golem = Machine::new(1);
+    golem.insert(30);
+    if let Some(change) = golem.buy(25) {
+        println!("vended, change {change}");
+    }
+}
+'''
+solution = '''
+struct Machine {
+    credit: u32,
+    stock: u32,
+}
+
+impl Machine {
+    fn new(stock: u32) -> Self {
+        Self { credit: 0, stock }
+    }
+
+    fn insert(&mut self, amount: u32) {
+        self.credit += amount;
+    }
+
+    fn buy(&mut self, price: u32) -> Option<u32> {
+        if self.stock == 0 || self.credit < price {
+            return None;
+        }
+        self.stock -= 1;
+        let change = self.credit - price;
+        self.credit = 0;
+        Some(change)
+    }
+
+    fn refund(&mut self) -> u32 {
+        let back = self.credit;
+        self.credit = 0;
+        back
+    }
+}
+
+fn main() {
+    let mut golem = Machine::new(1);
+    golem.insert(30);
+    if let Some(change) = golem.buy(25) {
+        println!("vended, change {change}");
+    }
+}
+'''
+hints = [
+    "Check the two ways a sale fails first, and `return None` before touching anything.",
+    "On success: one less in stock, change is `credit - price`, credit back to 0.",
+    "`refund`: remember `self.credit` in a variable, zero it, return the variable.",
+]
+lesson = """
+`Option` makes failure part of the signature: a caller **can't** use the
+change without handling `None`. Checking every failure before changing
+any state keeps the machine consistent, the rule behind every good
+state machine.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn exact_money_vends_with_no_change() {
+        let mut m = Machine::new(2);
+        m.insert(25);
+        assert_eq!(m.buy(25), Some(0));
+        assert_eq!(m.stock, 1);
+        assert_eq!(m.credit, 0);
+    }
+
+    #[test]
+    fn overpaying_gives_change() {
+        let mut m = Machine::new(1);
+        m.insert(30);
+        assert_eq!(m.buy(25), Some(5));
+    }
+
+    #[test]
+    fn too_little_credit_changes_nothing() {
+        let mut m = Machine::new(1);
+        m.insert(10);
+        assert_eq!(m.buy(25), None);
+        assert_eq!(m.credit, 10);
+        assert_eq!(m.stock, 1);
+    }
+
+    #[test]
+    fn sold_out_keeps_your_money() {
+        let mut m = Machine::new(0);
+        m.insert(50);
+        assert_eq!(m.buy(25), None);
+        assert_eq!(m.credit, 50);
+        assert_eq!(m.refund(), 50);
+        assert_eq!(m.credit, 0);
+        assert_eq!(m.refund(), 0);
+    }
+'''

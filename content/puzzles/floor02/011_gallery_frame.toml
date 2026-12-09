@@ -1,0 +1,70 @@
+id = "f02-011-gallery-frame"
+title = "The Gallery Frame"
+floor = 2
+book = "4.3"
+concepts = ["array-slices"]
+difficulty = 2
+xp = 20
+prompt = """
+Every painting in the gallery has a frame: the first and last values. Ferris
+wants only the **inside**.
+
+Implement `inner(a)`: everything except the first and last element, as a
+slice. With fewer than 2 elements, there's no inside: return an empty slice.
+"""
+starter = """
+fn inner(a: &[i32]) -> &[i32] {
+    todo!()
+}
+
+fn main() {
+    let row = [9, 1, 2, 3, 9];
+    let middle = inner(&row);
+    println!("{} values inside", middle.len());
+}
+"""
+solution = """
+fn inner(a: &[i32]) -> &[i32] {
+    if a.len() < 2 {
+        return &a[0..0];
+    }
+    &a[1..a.len() - 1]
+}
+
+fn main() {
+    let row = [9, 1, 2, 3, 9];
+    let middle = inner(&row);
+    println!("{} values inside", middle.len());
+}
+"""
+hints = [
+    "Slices of arrays work like string slices: `&a[start..end]`, end not included.",
+    "The inside starts at index 1 and stops before index `a.len() - 1`.",
+    "Guard first: if `a.len() < 2`, return `&a[0..0]` (an empty slice).",
+]
+lesson = """
+`&[i32]` is a slice: a view into any run of `i32`s, whatever array they
+live in. Taking `&[i32]` instead of `[i32; 5]` makes a function work for
+arrays of every length, and nothing is copied.
+"""
+
+[check]
+kind = "tests"
+code = """
+    #[test]
+    fn drops_the_frame() {
+        assert_eq!(inner(&[9, 1, 2, 3, 9]), &[1, 2, 3]);
+        assert_eq!(inner(&[4, 5, 6]), &[5]);
+    }
+
+    #[test]
+    fn two_values_have_no_inside() {
+        assert_eq!(inner(&[1, 2]).len(), 0);
+    }
+
+    #[test]
+    fn tiny_rows_have_no_inside() {
+        assert_eq!(inner(&[7]).len(), 0);
+        assert_eq!(inner(&[]).len(), 0);
+    }
+"""

@@ -1,0 +1,80 @@
+id = "f03-011-coin-sorter"
+title = "The Coin Sorter"
+floor = 3
+book = "6.2"
+concepts = ["exhaustive-match"]
+difficulty = 2
+xp = 20
+prompt = """
+The sorter knows copper (1), silver (5) and gold (25)... and then someone
+minted a **Rune** coin, worth 100. The machine won't even build now.
+
+Make `value` handle every coin.
+"""
+starter = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+    Rune,
+}
+
+fn value(coin: &Coin) -> u32 {
+    match coin {
+        Coin::Copper => 1,
+        Coin::Silver => 5,
+        Coin::Gold => 25,
+    }
+}
+
+fn main() {
+    println!("{}", value(&Coin::Rune));
+}
+'''
+solution = '''
+enum Coin {
+    Copper,
+    Silver,
+    Gold,
+    Rune,
+}
+
+fn value(coin: &Coin) -> u32 {
+    match coin {
+        Coin::Copper => 1,
+        Coin::Silver => 5,
+        Coin::Gold => 25,
+        Coin::Rune => 100,
+    }
+}
+
+fn main() {
+    println!("{}", value(&Coin::Rune));
+}
+'''
+hints = [
+    "Read the error (E0004): which pattern isn't covered?",
+    "A `match` must handle every possible value of the enum.",
+    "Add the arm `Coin::Rune => 100,`.",
+]
+lesson = """
+Matches are **exhaustive**: add a variant and the compiler points at
+every `match` that forgot it. A catch-all `_ =>` would also compile,
+but it would hide the next new coin from you. Book 6.2.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn old_coins_keep_their_value() {
+        assert_eq!(value(&Coin::Copper), 1);
+        assert_eq!(value(&Coin::Silver), 5);
+        assert_eq!(value(&Coin::Gold), 25);
+    }
+
+    #[test]
+    fn rune_is_worth_100() {
+        assert_eq!(value(&Coin::Rune), 100);
+    }
+'''

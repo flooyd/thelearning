@@ -1,0 +1,21 @@
+id = "return-values"
+title = "Return values"
+book = "3.3"
+summary = "Hand a value back with -> and a final expression."
+body = """
+Write the returned type after an arrow: `fn double(n: u32) -> u32`. The function returns the value of its **last expression**.
+
+That final line has **no semicolon**. A semicolon turns an expression into a **statement**, which produces nothing, written `()`. Then rustc reports "mismatched types" (E0308).
+
+`return value;` leaves a function early, from anywhere in it.
+"""
+example = """
+fn double(n: u32) -> u32 {
+    n * 2 // no semicolon: this value is returned
+}
+
+fn main() {
+    println!("{}", double(21));
+}
+"""
+doc_says = "One sneaky semicolon turns your value into `()`. Watch the last line!"
