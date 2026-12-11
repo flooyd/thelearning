@@ -24,7 +24,7 @@ src/
   boss.rs            bosses (content/bosses): stages, lines, progress (pure)
   abilities.rs       Ferris's abilities (Clone, Borrow): what teaches them (pure)
   quiz.rs            bug quizzes (content/quizzes): kinds, picking one (pure)
-  settings.rs        player settings: volumes, typing sounds, code size, screen shake (pure + storage)
+  settings.rs        player settings: volumes, typing sounds, code size, code assist, screen shake (pure + storage)
   fx.rs              screen shake: trauma model (pure) + per-frame global offset
   companion.rs       Doc's follow spring + typewriter Speech (pure)
   view.rs            1280x720 virtual resolution, letterboxing, camera (shake,
@@ -55,8 +55,13 @@ src/
   editor/
     buffer.rs        text model: cursor, selection, undo, indent, pairing (pure)
     highlight.rs     Rust syntax tokenizer with multi-line state (pure)
+    analysis.rs      code assist: definitions + scopes, name resolution, light type
+                     inference; hover cards, go to definition, references, completion (pure)
+    stdlib.rs        keywords, primitives and the std API the curriculum uses, each
+                     tagged with its Book section (completion never offers later ones)
     repeat.rs        key auto-repeat timing (pure)
-    widget.rs        EditorView: input mapping + rendering + diagnostics squiggles
+    widget.rs        EditorView: input mapping + rendering + diagnostics squiggles,
+                     hover card, completion popup, reference highlights
   audio/
     synth.rs         DSP: band-limited oscillators, SVF filter, envelopes, WAV encode (pure)
     music.rs         the two Songs (Explore, Boss), composed in code (pure;

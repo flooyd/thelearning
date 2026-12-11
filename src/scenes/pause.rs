@@ -35,6 +35,7 @@ impl Item {
             Item::Set(Setting::Sfx) => "Sound effects",
             Item::Set(Setting::TypingSounds) => "Typing sounds",
             Item::Set(Setting::CodeSize) => "Code size",
+            Item::Set(Setting::CodeAssist) => "Code assist",
             Item::Set(Setting::ScreenShake) => "Screen shake",
             Item::Set(Setting::ReadFirst) => "\"Read first\" cards",
         }
@@ -66,6 +67,7 @@ impl PauseMenu {
             Item::Set(Setting::Sfx),
             Item::Set(Setting::TypingSounds),
             Item::Set(Setting::CodeSize),
+            Item::Set(Setting::CodeAssist),
             Item::Set(Setting::ScreenShake),
             Item::Set(Setting::ReadFirst),
             Item::Do(PauseAction::Codex),
@@ -116,8 +118,10 @@ impl PauseMenu {
     fn change(&mut self, which: Setting, dir: i32, gs: &mut GameState) {
         let mut changed = gs.settings.adjust(which, dir);
         // Enter/click on the last value wraps around for the cyclic ones.
-        if !changed && dir > 0 && which == Setting::CodeSize {
-            changed = gs.settings.adjust(which, -2) || gs.settings.adjust(which, -1);
+        if !changed && dir > 0 && matches!(which, Setting::CodeSize | Setting::CodeAssist) {
+            while gs.settings.adjust(which, -1) {
+                changed = true;
+            }
         }
         if !changed {
             return;

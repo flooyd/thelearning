@@ -99,6 +99,10 @@ with code 139.
   a terminal), that key is **also queued as a char**. Call
   `clear_input_queue()` on open (and on close), or an `e` appears in the
   editor.
+- Code assist (`editor::analysis`, pure) is rebuilt on every revision; it
+  must never panic on half-typed code (a test feeds it broken snippets).
+  The editor owns Esc while a popup is open: check `has_popup()` before
+  treating Esc as "close" in the screen around it.
 - Code text uses `Face::Mono` (JetBrains Mono, bundled; `view::mono` /
   `view::mono_advance`). The editor assumes monospace cells, and the buffer
   never stores tabs.

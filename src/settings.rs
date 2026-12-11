@@ -1,5 +1,5 @@
 //! Player settings (pause menu): volumes, typing sounds, code size, screen
-//! shake. Pure
+//! shake, code assist. Pure
 //! model + persistence. Stored under their own key, apart from the save,
 //! so starting over keeps your settings. Applied by `audio::apply`,
 //! `fx::set_enabled` and `EditorView::set_font_size`.
@@ -42,6 +42,44 @@ impl CodeSize {
     }
 }
 
+/// The editor's code intelligence (`editor::analysis`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "snake_case")]
+pub enum CodeAssist {
+    /// Hover cards, go to definition, references and autocomplete.
+    #[default]
+    On,
+    /// Everything but autocomplete: you type every name yourself.
+    HoverOnly,
+    /// A plain editor.
+    Off,
+}
+
+impl CodeAssist {
+    pub fn label(self) -> &'static str {
+        match self {
+            CodeAssist::On => "On",
+            CodeAssist::HoverOnly => "Hover only",
+            CodeAssist::Off => "Off",
+        }
+    }
+
+    /// Hover, definitions and references.
+    pub fn hover(self) -> bool {
+        self != CodeAssist::Off
+    }
+
+    pub fn complete(self) -> bool {
+        self == CodeAssist::On
+    }
+
+    fn step(self, dir: i32) -> Self {
+        const ALL: [CodeAssist; 3] = [CodeAssist::On, CodeAssist::HoverOnly, CodeAssist::Off];
+        let i = ALL.iter().position(|c| *c == self).unwrap_or(0) as i32;
+        ALL[(i + dir).clamp(0, 2) as usize]
+    }
+}
+
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
 #[serde(default)]
 pub struct Settings {
@@ -55,6 +93,8 @@ pub struct Settings {
     pub screen_shake: bool,
     /// Show the "Read first" card when a room brings new Book sections.
     pub read_first: bool,
+    /// Hover cards and autocomplete in the editor.
+    pub code_assist: CodeAssist,
 }
 
 impl Default for Settings {
@@ -66,6 +106,7 @@ impl Default for Settings {
             code_size: CodeSize::Medium,
             screen_shake: true,
             read_first: true,
+            code_assist: CodeAssist::On,
         }
     }
 }
@@ -77,6 +118,7 @@ pub enum Setting {
     Sfx,
     TypingSounds,
     CodeSize,
+    CodeAssist,
     ScreenShake,
     ReadFirst,
 }
@@ -91,6 +133,7 @@ impl Settings {
             Setting::Sfx => self.sfx = tenth(self.sfx),
             Setting::TypingSounds => self.typing_sounds = !self.typing_sounds,
             Setting::CodeSize => self.code_size = self.code_size.step(dir.signum()),
+            Setting::CodeAssist => self.code_assist = self.code_assist.step(dir.signum()),
             Setting::ScreenShake => self.screen_shake = !self.screen_shake,
             Setting::ReadFirst => self.read_first = !self.read_first,
         }
@@ -111,6 +154,7 @@ impl Settings {
             Setting::Sfx => pct(self.sfx),
             Setting::TypingSounds => if self.typing_sounds { "On" } else { "Off" }.into(),
             Setting::CodeSize => self.code_size.label().into(),
+            Setting::CodeAssist => self.code_assist.label().into(),
             Setting::ScreenShake => if self.screen_shake { "On" } else { "Off" }.into(),
             Setting::ReadFirst => if self.read_first { "On" } else { "Off" }.into(),
         }
@@ -173,6 +217,13 @@ mod tests {
         s.adjust(Setting::CodeSize, -1);
         s.adjust(Setting::CodeSize, -1);
         assert_eq!(s.code_size, CodeSize::Small);
+        assert!(s.code_assist.complete());
+        s.adjust(Setting::CodeAssist, 1);
+        assert_eq!(s.value_label(Setting::CodeAssist), "Hover only");
+        assert!(s.code_assist.hover() && !s.code_assist.complete());
+        s.adjust(Setting::CodeAssist, 1);
+        assert!(!s.code_assist.hover());
+        assert!(!s.adjust(Setting::CodeAssist, 1));
     }
 
     #[test]

@@ -128,6 +128,8 @@ impl TerminalScreen {
         audio::play(Sfx::TerminalOpen);
         let mut editor = EditorView::new(code, EDITOR);
         editor.set_font_size(gs.settings.code_size.font());
+        editor.set_assist(gs.settings.code_assist);
+        editor.set_book(&p.book);
         let rev = editor.buffer.revision();
         Self {
             puzzle_id: puzzle_id.to_string(),
@@ -368,12 +370,14 @@ impl TerminalScreen {
         }
 
         let ctrl = is_key_down(KeyCode::LeftControl) || is_key_down(KeyCode::RightControl);
-        if is_key_pressed(KeyCode::Escape) {
+        // Esc first closes the editor's completion list or pinned card.
+        if is_key_pressed(KeyCode::Escape) && !self.editor.has_popup() {
             self.sync_draft(gs);
             return Some(TerminalEvent::Close);
         }
         let submit = is_key_pressed(KeyCode::F5) || (ctrl && is_key_pressed(KeyCode::Enter));
         if submit && self.job.is_none() {
+            self.editor.close_popups();
             self.compile(gs);
         }
         if is_key_pressed(KeyCode::F1) {
@@ -459,6 +463,16 @@ impl TerminalScreen {
         self.compile(gs);
     }
 
+    /// Dev/screenshot hook: the hover card on `word` (its last occurrence).
+    pub fn debug_hover(&mut self, word: &str) {
+        self.editor.debug_hover(word);
+    }
+
+    /// Dev/screenshot hook: type `text` in `main` and open completion.
+    pub fn debug_complete(&mut self, text: &str) {
+        self.editor.debug_complete(text);
+    }
+
     /// True while waiting on the compiler (used by the screenshot hook).
     pub fn busy(&self) -> bool {
         self.job.is_some()
@@ -510,6 +524,7 @@ impl TerminalScreen {
         self.draw_output(p);
         self.draw_footer(gs);
         self.particles.draw();
+        self.editor.draw_overlay();
     }
 
     fn editor_status(&self) -> String {
@@ -798,6 +813,9 @@ impl TerminalScreen {
             ("F2", "Reset"),
             ("ESC", "Back to dungeon"),
         ];
+        if gs.settings.code_assist.hover() {
+            items.insert(6, ("F12", "Definition"));
+        }
         let w = ui::key_hints(&items, LEFT_X, 668.0, 15.0, 22.0, TEXT_DIM);
         if cfg!(debug_assertions) {
             items.clear();

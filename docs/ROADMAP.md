@@ -58,6 +58,7 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 - [x] Synthesized SFX + music (done in M1)
 - [x] More music: a second track for later floors / boss fights
 - [x] Polish pass: particles, screen shake, transitions
+- [x] Code assist in the editor: hover cards, go to definition (F12 / Ctrl+click), references, completion gated by Book section; a pause-menu setting (On / Hover only / Off)
 
 ## Spanish track (docs/SPANISH.md)
 - [x] Title screen track picker; Lupita (hero) and Tilde (sidekick)
@@ -288,3 +289,24 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
   detail panel listing its puzzles or lessons (solved, section or
   English, XP) and boss; its card grows a Travel button for any room
   you've been to, on any floor.
+- 2026-12-10: Code assist. The editor understands the player's code
+  without rustc: `editor::analysis` reads the highlighter's tokens, finds
+  definitions and their scopes (fns, methods, params, `let`/`for`/`match`/
+  `if let`/closure bindings, structs, fields, enums, variants, traits,
+  consts), resolves every name (shadowing, `recv.method`, `Type::item`,
+  struct-literal fields) and infers obvious types (`String::from`,
+  `vec![..]`, literals, calls with known return types, `Option` unwraps).
+  Resting the mouse on a name shows a card (signature, `///` docs, type,
+  uses); F12 or Ctrl+click jumps to the definition (std items pin their
+  card instead), Shift+F12 to the next reference; the name under the
+  cursor has its references highlighted. Completion opens on a typed name
+  (2+ chars), `.`, `::` or Ctrl+Space; Tab/Enter insert, Esc closes (and
+  no longer closes the terminal while a popup is open). Std knowledge is a
+  hand-written table (`editor::stdlib`) with the Book section of each
+  item, so completion never offers what the puzzle's section hasn't
+  taught; hover still explains it ("later in the Book"). Setting: Code
+  assist On / Hover only / Off. The settings menu's Enter-wrap for cyclic
+  rows only stepped back one value; it now wraps to the first. In the
+  browser F12 may open the developer tools: use Ctrl+click there. Hooks:
+  `TLOR_SCENE=terminal-hover|terminal-complete` with `TLOR_TEXT`,
+  `TLOR_STATION`.

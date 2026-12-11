@@ -127,6 +127,9 @@ async fn main() {
     //   TLOR_SCENE=pause             floor 1 with the pause menu open
     //   TLOR_SCENE=codex             floor 1, every page unlocked (3 read), Codex open
     //   TLOR_SCENE=terminal-codex    terminal 1 open, then F3 (Codex on its concept)
+    //   TLOR_SCENE=terminal-hover    terminal TLOR_STATION (default 0), hover card on
+    //                                the last occurrence of TLOR_TEXT (default "main")
+    //   TLOR_SCENE=terminal-complete ... TLOR_TEXT typed in main, completion open
     //   TLOR_SCENE=boss              the Jailer's Hall, boss terminal open
     //   TLOR_SCENE=boss-hit          ... and the stage's solution compiled
     //   TLOR_SCENE=boss-room         the Jailer's Hall, no terminal
@@ -345,13 +348,24 @@ async fn main() {
         }
         s if s.starts_with("terminal") => {
             let mut ex = ExploreScene::resume(&gs);
+            let station = config("station").and_then(|v| v.parse().ok()).unwrap_or(0);
             let (idx, code) = match s {
                 "terminal-error" => (1, Some(false)),
                 "terminal-tests" => (2, Some(false)),
                 "terminal-solved" => (0, Some(true)),
+                "terminal-hover" | "terminal-complete" => (station, None),
                 _ => (0, None),
             };
             ex.open_terminal(idx, &mut gs);
+            if let Some(term) = ex.terminal_mut() {
+                match s {
+                    "terminal-hover" => term.debug_hover(&config("text").unwrap_or("main".into())),
+                    "terminal-complete" => {
+                        term.debug_complete(&config("text").unwrap_or("let n = St".into()))
+                    }
+                    _ => {}
+                }
+            }
             if let Some(n) = config("hints").and_then(|v| v.parse().ok())
                 && let Some(term) = ex.terminal_mut()
             {

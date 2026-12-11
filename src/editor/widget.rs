@@ -2,13 +2,23 @@
 //! renders text, highlighting, selection, cursor and compiler diagnostics.
 //!
 //! `update` (input, scrolling, highlight cache) mutates; `draw` doesn't.
+//!
+//! Code assist (`analysis`): resting the mouse on a name shows a hover
+//! card; Ctrl+click or F12 goes to its definition, Shift+F12 to its next
+//! reference; the name under the cursor has its references highlighted;
+//! Ctrl+Space (or typing a name, `.` or `::`) opens completion, limited
+//! to what the puzzle's Book section has taught. `draw_overlay` draws the
+//! card and popup above the rest of the screen.
 
+use super::analysis::{Analysis, CompKind, Completion, HoverInfo, SymKind};
 use super::buffer::{Buffer, Pos};
 use super::highlight::{Kind, Span, highlight_all};
 use super::repeat::Repeat;
+use super::stdlib::{self, StdKind};
 use crate::art::palette::*;
 use crate::audio::{self, Sfx};
 use crate::compiler::{Diagnostic, Level};
+use crate::settings::CodeAssist;
 use crate::ui;
 use crate::view::{self, Face};
 use macroquad::prelude::*;
@@ -49,7 +59,40 @@ pub struct EditorView {
     /// Code font size and line height (Settings › Code size).
     font: f32,
     line_h: f32,
+    /// Code intelligence over the current text (rebuilt per revision).
+    analysis: Analysis,
+    assist: CodeAssist,
+    /// The puzzle's Book section: completion offers nothing later.
+    book: (u32, u32),
+    /// Mouse position last frame and how long it has rested there.
+    mouse_at: Vec2,
+    mouse_still: f32,
+    /// The hover card, and whether it was asked for with F12 (it then
+    /// stays until a key or the mouse moves on).
+    card: Option<HoverInfo>,
+    pinned: bool,
+    /// References of the name under the cursor: (line, start, end, is_def).
+    refs: Vec<(usize, usize, usize, bool)>,
+    /// A name under the mouse with Ctrl held: (line, start, end).
+    link: Option<(usize, usize, usize)>,
+    popup: Option<Popup>,
 }
+
+/// The completion list: replaces `[start, cursor)` on `line`.
+struct Popup {
+    line: usize,
+    start: usize,
+    items: Vec<Completion>,
+    selected: usize,
+    /// First visible row.
+    top: usize,
+}
+
+const POPUP_ROWS: usize = 8;
+const POPUP_ROW_H: f32 = 26.0;
+const POPUP_W: f32 = 400.0;
+/// Seconds the mouse must rest on a name before its card shows.
+const HOVER_DELAY: f32 = 0.45;
 
 fn syn_color(k: Kind) -> Color {
     match k {
@@ -106,6 +149,7 @@ impl EditorView {
     pub fn new(text: &str, rect: Rect) -> Self {
         let buffer = Buffer::new(text);
         let highlight = (buffer.revision(), highlight_all(buffer.lines()));
+        let analysis = Analysis::new(buffer.lines());
         Self {
             buffer,
             rect,
@@ -117,7 +161,40 @@ impl EditorView {
             dragging: false,
             font: FONT_SIZE,
             line_h: line_height(FONT_SIZE),
+            analysis,
+            assist: CodeAssist::On,
+            book: (99, 0),
+            mouse_at: Vec2::ZERO,
+            mouse_still: 0.0,
+            card: None,
+            pinned: false,
+            refs: Vec::new(),
+            link: None,
+            popup: None,
         }
+    }
+
+    /// Code assist level (Settings › Code assist).
+    pub fn set_assist(&mut self, assist: CodeAssist) {
+        self.assist = assist;
+        self.close_popups();
+    }
+
+    /// The puzzle's Book section ("4.2"): completion stays within it.
+    pub fn set_book(&mut self, book: &str) {
+        self.book = stdlib::section(book);
+    }
+
+    /// True while a completion list or a pinned card is open: Esc closes
+    /// it instead of the terminal.
+    pub fn has_popup(&self) -> bool {
+        self.popup.is_some() || (self.pinned && self.card.is_some())
+    }
+
+    pub fn close_popups(&mut self) {
+        self.popup = None;
+        self.card = None;
+        self.pinned = false;
     }
 
     /// Change the code font size (line height follows).
@@ -172,6 +249,19 @@ impl EditorView {
         Pos::new(line, col)
     }
 
+    /// The character cell under a point (for hovering, unlike `pos_at`
+    /// which picks the nearest caret position).
+    fn cell_at(&self, p: Vec2) -> Option<Pos> {
+        let o = self.text_origin();
+        let r = self.rect;
+        if p.x < o.x || p.y < o.y || p.x > r.x + r.w || p.y > r.y + r.h {
+            return None;
+        }
+        let line = ((p.y - o.y) / self.line_h).floor() as usize + self.scroll_line;
+        let col = ((p.x - o.x) / self.cell_w()).floor() as usize + self.scroll_col;
+        Some(Pos::new(line, col))
+    }
+
     fn ensure_cursor_visible(&mut self) {
         let c = self.buffer.cursor();
         let (vl, vc) = (self.visible_lines(), self.visible_cols());
@@ -196,6 +286,12 @@ impl EditorView {
             || is_key_down(KeyCode::RightSuper);
         let shift = is_key_down(KeyCode::LeftShift) || is_key_down(KeyCode::RightShift);
         let before = (self.buffer.revision(), self.buffer.cursor());
+        let popup_open = self.popup.is_some();
+        // Completion triggers this frame.
+        let mut typed_word = false;
+        let mut typed_member = false;
+        let mut erased = false;
+        let mut force_complete = false;
 
         // At most one keyboard sound per frame.
         let mut sound: Option<Sfx> = None;
@@ -205,13 +301,46 @@ impl EditorView {
             if !ctrl && !c.is_control() {
                 self.buffer.type_char(c);
                 sound = Some(if c == ' ' { Sfx::KeySpace } else { Sfx::Key });
+                if c.is_alphanumeric() || c == '_' {
+                    typed_word = true;
+                } else if c == '.' || c == ':' {
+                    typed_word = false;
+                    typed_member = true;
+                } else {
+                    typed_word = false;
+                    typed_member = false;
+                    self.popup = None;
+                }
             }
+        }
+        if self.pinned && (sound.is_some() || get_last_key_pressed().is_some()) {
+            self.card = None;
+            self.pinned = false;
         }
 
         // Repeating navigation/editing keys.
         let page = self.visible_lines() as isize - 1;
         for (i, key) in REPEAT_KEYS.iter().enumerate() {
             let fires = self.repeats[i].tick(is_key_pressed(*key), is_key_down(*key), dt);
+            // The completion list takes Up/Down/Enter while it's open.
+            if popup_open && fires > 0 && !ctrl {
+                match key {
+                    KeyCode::Up | KeyCode::Down => {
+                        let d = if *key == KeyCode::Up { -1 } else { 1 };
+                        for _ in 0..fires {
+                            self.move_selection(d);
+                        }
+                        continue;
+                    }
+                    KeyCode::Enter => {
+                        self.accept();
+                        sound = Some(Sfx::Key);
+                        continue;
+                    }
+                    KeyCode::Backspace | KeyCode::Delete => erased = true,
+                    _ => self.popup = None,
+                }
+            }
             if fires > 0 {
                 sound = match key {
                     KeyCode::Backspace | KeyCode::Delete => Some(Sfx::KeyBack),
@@ -253,8 +382,28 @@ impl EditorView {
             if ctrl { b.doc_end(shift) } else { b.end(shift) }
         }
         if is_key_pressed(KeyCode::Tab) {
-            if shift { b.outdent() } else { b.indent() }
+            if popup_open && !shift {
+                self.accept();
+            } else if shift {
+                self.buffer.outdent()
+            } else {
+                self.buffer.indent()
+            }
         }
+        if is_key_pressed(KeyCode::Escape) {
+            self.close_popups();
+        }
+        if ctrl && is_key_pressed(KeyCode::Space) && self.assist.complete() {
+            force_complete = true;
+        }
+        if is_key_pressed(KeyCode::F12) && self.assist.hover() {
+            if shift {
+                self.next_reference();
+            } else {
+                self.go_to_definition(self.buffer.cursor(), true);
+            }
+        }
+        let b = &mut self.buffer;
         if ctrl {
             if is_key_pressed(KeyCode::A) {
                 b.select_all();
@@ -288,9 +437,16 @@ impl EditorView {
         let m = view::mouse();
         let inside = self.rect.contains(m);
         if is_mouse_button_pressed(MouseButton::Left) && inside {
+            self.popup = None;
             let p = self.pos_at(m);
             self.buffer.move_to(p, shift);
-            self.dragging = true;
+            if ctrl && self.assist.hover() {
+                if let Some(cell) = self.cell_at(m) {
+                    self.go_to_definition(cell, false);
+                }
+            } else {
+                self.dragging = true;
+            }
         } else if self.dragging && is_mouse_button_down(MouseButton::Left) {
             let p = self.pos_at(m);
             self.buffer.move_to(p, true);
@@ -313,7 +469,223 @@ impl EditorView {
         }
         if self.highlight.0 != self.buffer.revision() {
             self.highlight = (self.buffer.revision(), highlight_all(self.buffer.lines()));
+            self.analysis = Analysis::new(self.buffer.lines());
         }
+        let edited = self.buffer.revision() != before.0;
+        let moved = self.buffer.cursor() != before.1;
+        self.update_assist(dt, m, ctrl, edited || moved);
+
+        // Completion: open on a typed name (2+ chars), `.` or `::`, or
+        // Ctrl+Space; follow the typing while open.
+        if self.assist.complete() {
+            let c = self.buffer.cursor();
+            let word = self.word_before(c);
+            let after_member = {
+                let line: Vec<char> = self.buffer.lines()[c.line].chars().collect();
+                let s = c.col.min(line.len()) - word;
+                (s >= 1 && line[s - 1] == '.' && !(s >= 2 && line[s - 2] == '.'))
+                    || (s >= 2 && line[s - 1] == ':' && line[s - 2] == ':')
+            };
+            let open_now = force_complete
+                || (typed_member && after_member)
+                || (typed_word && (word >= 2 || after_member));
+            if open_now || (self.popup.is_some() && (typed_word || erased)) {
+                if erased && word == 0 && !after_member {
+                    self.popup = None;
+                } else {
+                    self.refresh_popup();
+                }
+            } else if let Some(p) = &self.popup
+                && (c.line != p.line || c.col < p.start || (moved && !edited))
+            {
+                self.popup = None;
+            }
+        }
+    }
+
+    /// Hover card timing, Ctrl+hover links, references under the cursor.
+    fn update_assist(&mut self, dt: f32, m: Vec2, ctrl: bool, changed: bool) {
+        if !self.assist.hover() {
+            self.card = None;
+            self.refs.clear();
+            self.link = None;
+            return;
+        }
+        if changed {
+            if !self.pinned {
+                self.card = None;
+            }
+            let c = self.buffer.cursor();
+            self.refs = match self.analysis.definition(c, true) {
+                Some(_) => self.analysis.references(c, true),
+                None => Vec::new(),
+            };
+        }
+        if m.distance(self.mouse_at) > 0.5 {
+            self.mouse_at = m;
+            self.mouse_still = 0.0;
+            if !self.pinned {
+                self.card = None;
+            }
+        } else {
+            self.mouse_still += dt;
+        }
+        let cell = self.cell_at(m);
+        self.link = None;
+        if let Some(cell) = cell
+            && ctrl
+            && self.analysis.definition(cell, false).is_some()
+            && let Some(t) = self.analysis.token_at(cell, false)
+        {
+            let t = &self.analysis.toks[t];
+            self.link = Some((t.line, t.start, t.end));
+        }
+        if !self.pinned
+            && self.card.is_none()
+            && self.popup.is_none()
+            && self.mouse_still >= HOVER_DELAY
+            && let Some(cell) = cell
+        {
+            self.card = self.analysis.hover(cell, false, self.book);
+        }
+    }
+
+    /// Jump to the definition of the name at `pos`. Std items have none:
+    /// their card is pinned instead.
+    fn go_to_definition(&mut self, pos: Pos, touch: bool) {
+        self.popup = None;
+        if let Some(def) = self.analysis.definition(pos, touch) {
+            self.buffer.move_to(def, false);
+            self.blink = 0.0;
+            self.ensure_cursor_visible();
+            self.card = None;
+            self.pinned = false;
+            audio::play(Sfx::Snap);
+        } else if let Some(h) = self.analysis.hover(pos, touch, self.book) {
+            self.card = Some(h);
+            self.pinned = true;
+        }
+    }
+
+    /// Move the cursor to the next reference of the name under it.
+    fn next_reference(&mut self) {
+        let c = self.buffer.cursor();
+        let refs = self.analysis.references(c, true);
+        if refs.len() < 2 {
+            return;
+        }
+        let i = refs
+            .iter()
+            .position(|&(l, a, b, _)| l == c.line && a <= c.col && c.col <= b)
+            .map_or(0, |i| (i + 1) % refs.len());
+        self.buffer.move_to(Pos::new(refs[i].0, refs[i].1), false);
+        self.blink = 0.0;
+        self.ensure_cursor_visible();
+    }
+
+    /// Length of the identifier just before `c`.
+    fn word_before(&self, c: Pos) -> usize {
+        let line: Vec<char> = self.buffer.lines()[c.line].chars().collect();
+        let col = c.col.min(line.len());
+        line[..col]
+            .iter()
+            .rev()
+            .take_while(|ch| ch.is_alphanumeric() || **ch == '_')
+            .count()
+    }
+
+    fn refresh_popup(&mut self) {
+        let c = self.buffer.cursor();
+        let keep = self
+            .popup
+            .as_ref()
+            .and_then(|p| p.items.get(p.selected))
+            .map(|i| i.label.clone());
+        self.popup = match self.analysis.completions(c, self.book) {
+            Some((start, items)) if !items.is_empty() => {
+                let selected = keep
+                    .and_then(|k| items.iter().position(|i| i.label == k))
+                    .unwrap_or(0);
+                Some(Popup {
+                    line: c.line,
+                    start,
+                    top: selected.saturating_sub(POPUP_ROWS - 1),
+                    items,
+                    selected,
+                })
+            }
+            _ => None,
+        };
+        self.card = None;
+    }
+
+    fn move_selection(&mut self, d: isize) {
+        if let Some(p) = &mut self.popup {
+            let n = p.items.len() as isize;
+            p.selected = (p.selected as isize + d).rem_euclid(n) as usize;
+            if p.selected < p.top {
+                p.top = p.selected;
+            } else if p.selected >= p.top + POPUP_ROWS {
+                p.top = p.selected + 1 - POPUP_ROWS;
+            }
+        }
+    }
+
+    /// Replace the word being typed with the selected completion.
+    fn accept(&mut self) {
+        let Some(p) = self.popup.take() else {
+            return;
+        };
+        let Some(item) = p.items.get(p.selected) else {
+            return;
+        };
+        let c = self.buffer.cursor();
+        self.buffer.move_to(Pos::new(c.line, p.start), false);
+        self.buffer.move_to(c, true);
+        self.buffer.insert_text(&item.label);
+        self.blink = 0.0;
+        self.ensure_cursor_visible();
+    }
+
+    /// Dev hook: pin the hover card on the last occurrence of `word`.
+    pub fn debug_hover(&mut self, word: &str) {
+        let lines = self.buffer.lines().to_vec();
+        let mut found = None;
+        for (l, line) in lines.iter().enumerate() {
+            let chars: Vec<char> = line.chars().collect();
+            let w: Vec<char> = word.chars().collect();
+            for c in 0..chars.len() {
+                if chars[c..].starts_with(&w) {
+                    found = Some(Pos::new(l, c));
+                }
+            }
+        }
+        if let Some(p) = found {
+            self.buffer.move_to(p, false);
+            self.ensure_cursor_visible();
+            self.refs = self.analysis.references(p, true);
+            self.card = self.analysis.hover(p, false, self.book);
+            self.pinned = true;
+        }
+    }
+
+    /// Dev hook: type `text` on a new line after the first line that
+    /// opens a block in `fn main` (or line 1), then open completion.
+    pub fn debug_complete(&mut self, text: &str) {
+        let lines = self.buffer.lines().to_vec();
+        let at = lines
+            .iter()
+            .position(|l| l.contains("fn main"))
+            .or_else(|| lines.iter().position(|l| l.trim_end().ends_with('{')))
+            .unwrap_or(0);
+        self.buffer
+            .move_to(Pos::new(at, lines[at].chars().count()), false);
+        self.buffer.newline();
+        self.buffer.insert_text(text);
+        self.analysis = Analysis::new(self.buffer.lines());
+        self.highlight = (self.buffer.revision(), highlight_all(self.buffer.lines()));
+        self.ensure_cursor_visible();
+        self.refresh_popup();
     }
 
     /// Draw the editor. `status` goes after "Ln, Col" in the tab strip.
@@ -365,6 +737,36 @@ impl EditorView {
             }
         }
 
+        // References of the name under the cursor.
+        for &(line, a, b, def) in &self.refs {
+            if !(self.scroll_line..last).contains(&line) || b <= self.scroll_col {
+                continue;
+            }
+            let (x0, x1) = (
+                col_x(a.max(self.scroll_col)),
+                col_x(b.min(self.scroll_col + vc)),
+            );
+            ui::rrect(
+                x0 - 1.0,
+                row_y(line) + 2.0,
+                x1 - x0 + 2.0,
+                self.line_h - 4.0,
+                3.0,
+                with_alpha(RUNE_GLOW, 0.12),
+            );
+            if def {
+                ui::rrect_lines(
+                    x0 - 1.0,
+                    row_y(line) + 2.0,
+                    x1 - x0 + 2.0,
+                    self.line_h - 4.0,
+                    3.0,
+                    1.0,
+                    with_alpha(RUNE_GLOW, 0.45),
+                );
+            }
+        }
+
         // Lines: gutter number + highlighted tokens.
         let baseline = (self.line_h + view::cap_height(self.font, Face::Mono)) / 2.0;
         let num_size = 14.0;
@@ -397,6 +799,28 @@ impl EditorView {
                 let s: String = chars[a..b].iter().collect();
                 view::mono(&s, col_x(a), y + baseline, self.font, syn_color(sp.kind));
             }
+        }
+
+        // Ctrl over a name: underline it like a link.
+        let hovered = self
+            .link
+            .or(self.card.as_ref().filter(|_| !self.pinned).map(|c| c.span));
+        if let Some((line, a, b)) = hovered
+            && (self.scroll_line..last).contains(&line)
+            && b > self.scroll_col
+        {
+            let (x0, x1) = (
+                col_x(a.max(self.scroll_col)),
+                col_x(b.min(self.scroll_col + vc)),
+            );
+            let alpha = if self.link.is_some() { 0.9 } else { 0.5 };
+            draw_rectangle(
+                x0,
+                row_y(line) + self.line_h - 5.0,
+                x1 - x0,
+                1.5,
+                with_alpha(RUNE_GLOW, alpha),
+            );
         }
 
         // Diagnostics: gutter markers + squiggles (errors drawn last, on top).
@@ -501,6 +925,275 @@ impl EditorView {
             Face::Mono,
         );
     }
+}
+
+// ----- code assist overlays -------------------------------------------------------------
+
+const CARD_PAD: f32 = 14.0;
+const CARD_CODE: f32 = 14.0;
+const CARD_CODE_H: f32 = 20.0;
+const CARD_MAX_W: f32 = 540.0;
+const CARD_MIN_W: f32 = 280.0;
+
+impl EditorView {
+    /// Screen position of a buffer cell, if it's scrolled into view.
+    fn cell_xy(&self, line: usize, col: usize) -> Option<Vec2> {
+        let vl = self.visible_lines();
+        if line < self.scroll_line || line >= self.scroll_line + vl || col < self.scroll_col {
+            return None;
+        }
+        let o = self.text_origin();
+        Some(vec2(
+            o.x + (col - self.scroll_col) as f32 * self.cell_w(),
+            o.y + (line - self.scroll_line) as f32 * self.line_h,
+        ))
+    }
+
+    /// The hover card and completion list. Call after everything else
+    /// on screen so they sit on top.
+    pub fn draw_overlay(&self) {
+        if let Some(card) = &self.card
+            && let Some(at) = self.cell_xy(card.span.0, card.span.1)
+        {
+            draw_card(card, at, self.line_h);
+        }
+        if let Some(p) = &self.popup
+            && let Some(at) = self.cell_xy(p.line, p.start)
+        {
+            draw_popup(p, at, self.line_h);
+        }
+    }
+}
+
+/// Cut code lines that would overflow `cols` characters.
+fn clip_code(code: &str, cols: usize) -> String {
+    code.lines()
+        .map(|l| {
+            if l.chars().count() > cols {
+                l.chars().take(cols.saturating_sub(3)).collect::<String>() + "..."
+            } else {
+                l.to_string()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n")
+}
+
+fn card_layout(card: &HoverInfo) -> (f32, String, f32) {
+    let adv = view::mono_advance(CARD_CODE);
+    let longest = card
+        .code
+        .lines()
+        .map(|l| l.chars().count())
+        .max()
+        .unwrap_or(0) as f32;
+    let label_w = ui::eyebrow_width(&card.label);
+    let w = (longest * adv + 2.0 * CARD_PAD + 20.0)
+        .max(label_w + 2.0 * CARD_PAD)
+        .clamp(
+            if card.doc.is_empty() {
+                CARD_MIN_W
+            } else {
+                CARD_MIN_W + 100.0
+            },
+            CARD_MAX_W,
+        );
+    let cols = ((w - 2.0 * CARD_PAD - 20.0) / adv).floor() as usize;
+    let code = clip_code(&card.code, cols);
+    let inner = w - 2.0 * CARD_PAD;
+    let mut h = CARD_PAD + 12.0 + 10.0; // eyebrow
+    h += code.lines().count() as f32 * CARD_CODE_H + 12.0 + 10.0;
+    if card.ty.is_some() {
+        h += 22.0;
+    }
+    if !card.doc.is_empty() {
+        h += ui::rich_height(&card.doc, 15.0, 21.0, inner) + 8.0;
+    }
+    h += 18.0 + CARD_PAD;
+    (w, code, h)
+}
+
+fn draw_card(card: &HoverInfo, at: Vec2, line_h: f32) {
+    let (w, code, h) = card_layout(card);
+    let x = at.x.clamp(8.0, view::W - w - 8.0);
+    let below = at.y + line_h + 4.0;
+    let y = if below + h <= view::H - 8.0 {
+        below
+    } else {
+        (at.y - h - 4.0).max(8.0)
+    };
+    ui::plate(x, y, w, h, 6.0, false);
+    let inner = w - 2.0 * CARD_PAD;
+    let mut top = y + CARD_PAD;
+    ui::eyebrow(&card.label, x + CARD_PAD, top, RUNE_GLOW);
+    top += 12.0 + 10.0;
+    let code_h = code.lines().count() as f32 * CARD_CODE_H + 12.0;
+    ui::rrect(x + CARD_PAD, top, inner, code_h, 4.0, EDITOR_BG);
+    draw_code(
+        &code,
+        x + CARD_PAD + 10.0,
+        top + 6.0,
+        CARD_CODE,
+        CARD_CODE_H,
+    );
+    top += code_h + 10.0;
+    if let Some(ty) = &card.ty {
+        let base = top + view::cap_height(13.0, Face::Mono);
+        view::text_face(ty, x + CARD_PAD, base, 13.0, SYN_TYPE, Face::Mono);
+        top += 22.0;
+    }
+    if !card.doc.is_empty() {
+        top = ui::rich_wrapped(&card.doc, x + CARD_PAD, top, 15.0, 21.0, inner, TEXT) + 8.0;
+    }
+    let base = top + view::cap_height(12.0, Face::Mono);
+    view::text_face(&card.footer, x + CARD_PAD, base, 12.0, TEXT_DIM, Face::Mono);
+}
+
+/// The letter and colour that mark a completion's kind.
+fn kind_badge(k: CompKind) -> (&'static str, Color) {
+    match k {
+        CompKind::Sym(s) => match s {
+            SymKind::Function | SymKind::AssocFn => ("f", SYN_FUNCTION),
+            SymKind::Method => ("m", SYN_FUNCTION),
+            SymKind::Field => ("p", SYN_ATTRIBUTE),
+            SymKind::Struct | SymKind::TypeAlias => ("S", SYN_TYPE),
+            SymKind::Enum => ("E", SYN_TYPE),
+            SymKind::Variant => ("e", SYN_TYPE),
+            SymKind::Trait => ("T", SYN_TYPE),
+            SymKind::Const => ("c", SYN_NUMBER),
+            SymKind::Module => (":", SYN_PUNCT),
+            _ => ("v", TEXT),
+        },
+        CompKind::Std(s) => match s {
+            StdKind::Keyword => ("k", SYN_KEYWORD),
+            StdKind::Primitive | StdKind::Type | StdKind::Trait => ("T", SYN_TYPE),
+            StdKind::Variant => ("e", SYN_TYPE),
+            StdKind::Method => ("m", SYN_FUNCTION),
+            StdKind::AssocFn | StdKind::Function => ("f", SYN_FUNCTION),
+            StdKind::Macro => ("!", SYN_MACRO),
+            StdKind::Module => (":", SYN_PUNCT),
+        },
+    }
+}
+
+/// First sentence of a doc as plain text, for the popup's footer.
+fn first_sentence(doc: &str) -> String {
+    let doc = doc.trim();
+    let first = match doc.find(". ") {
+        Some(i) => &doc[..=i],
+        None => doc,
+    };
+    first.replace("**", "").replace('`', "")
+}
+
+/// Footer height: the keys, plus a line of doc when there is one.
+fn popup_foot_h(p: &Popup) -> f32 {
+    let doc = p
+        .items
+        .get(p.selected)
+        .is_some_and(|i| !i.doc.trim().is_empty());
+    if doc { 64.0 } else { 38.0 }
+}
+
+fn draw_popup(p: &Popup, at: Vec2, line_h: f32) {
+    let rows = p.items.len().min(POPUP_ROWS);
+    let foot_h = popup_foot_h(p);
+    let h = rows as f32 * POPUP_ROW_H + 8.0 + foot_h;
+    let x = (at.x - 34.0).clamp(8.0, view::W - POPUP_W - 8.0);
+    let below = at.y + line_h + 2.0;
+    let y = if below + h <= view::H - 8.0 {
+        below
+    } else {
+        at.y - h - 2.0
+    };
+    ui::plate(x, y, POPUP_W, h, 6.0, false);
+    for (row, i) in (p.top..p.items.len()).take(rows).enumerate() {
+        let item = &p.items[i];
+        let ry = y + 4.0 + row as f32 * POPUP_ROW_H;
+        let sel = i == p.selected;
+        if sel {
+            draw_rectangle(
+                x + 2.0,
+                ry,
+                POPUP_W - 4.0,
+                POPUP_ROW_H,
+                with_alpha(RUNE_GLOW, 0.12),
+            );
+            draw_rectangle(x + 2.0, ry, 2.0, POPUP_ROW_H, RUNE_GLOW);
+        }
+        let (letter, color) = kind_badge(item.kind);
+        ui::rrect(x + 10.0, ry + 4.0, 18.0, 18.0, 3.0, with_alpha(color, 0.16));
+        let lw = view::measure_face(letter, 12.0, Face::MonoBold).width;
+        let base = ry + 4.0 + (18.0 + view::cap_height(12.0, Face::MonoBold)) / 2.0;
+        view::text_face(
+            letter,
+            x + 19.0 - lw / 2.0,
+            base,
+            12.0,
+            color,
+            Face::MonoBold,
+        );
+        let base = ry + (POPUP_ROW_H + view::cap_height(14.0, Face::Mono)) / 2.0;
+        let label_x = x + 36.0;
+        let (label, _) = ui::fit(&item.label, 190.0, 14.0, 14.0, Face::Mono);
+        view::text_face(
+            &label,
+            label_x,
+            base,
+            14.0,
+            if sel { BONE } else { TEXT },
+            Face::Mono,
+        );
+        let used = view::measure_face(&label, 14.0, Face::Mono).width;
+        let room = POPUP_W - 36.0 - used - 28.0;
+        if room > 40.0 && !item.detail.is_empty() {
+            let (detail, sz) = ui::fit(&item.detail, room, 12.0, 12.0, Face::Mono);
+            let dw = view::measure_face(&detail, sz, Face::Mono).width;
+            let base = ry + (POPUP_ROW_H + view::cap_height(sz, Face::Mono)) / 2.0;
+            view::text_face(
+                &detail,
+                x + POPUP_W - 14.0 - dw,
+                base,
+                sz,
+                TEXT_DIM,
+                Face::Mono,
+            );
+        }
+    }
+    // Scroll hint.
+    if p.items.len() > POPUP_ROWS {
+        let frac = POPUP_ROWS as f32 / p.items.len() as f32;
+        let track = rows as f32 * POPUP_ROW_H;
+        let top = p.top as f32 / p.items.len() as f32 * track;
+        draw_rectangle(
+            x + POPUP_W - 5.0,
+            y + 4.0 + top,
+            2.0,
+            track * frac,
+            UI_BORDER,
+        );
+    }
+    // Footer: the selected item's first sentence, then the keys.
+    let fy = y + 4.0 + rows as f32 * POPUP_ROW_H + 4.0;
+    draw_rectangle(x + 2.0, fy, POPUP_W - 4.0, 1.0, UI_BORDER);
+    let mut keys_top = fy + 8.0;
+    if let Some(item) = p.items.get(p.selected)
+        && !item.doc.trim().is_empty()
+    {
+        let doc = first_sentence(&item.doc);
+        let (doc, sz) = ui::fit(&doc, POPUP_W - 28.0, 13.0, 12.0, Face::Body);
+        let base = fy + 8.0 + view::cap_height(sz, Face::Body);
+        view::text_face(&doc, x + 14.0, base, sz, TEXT_DIM, Face::Body);
+        keys_top = fy + 32.0;
+    }
+    ui::key_hints(
+        &[("TAB", "insert"), ("ESC", "close")],
+        x + 14.0,
+        keys_top,
+        12.0,
+        16.0,
+        TEXT_FAINT,
+    );
 }
 
 /// Wavy underline from x0 to x1.
