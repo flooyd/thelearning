@@ -24,11 +24,11 @@ Target size: 8 to 15 puzzles per floor, plus 1 boss (3 to 5 stages). The
 difficulty curve is 1 to 2 at the start of a floor, 3 to 4 at the end, and 5
 for the boss.
 
-### Floor 1: The Cell (Ch 1–3) *(15 puzzles in 4 rooms + the Jailer, 3 stages, in a 5th)*
+### Floor 1: The Cell (Ch 1–3) *(16 puzzles in 4 rooms + the Jailer, 3 stages, in a 5th)*
 | Book | Topic | Puzzle ideas |
 |---|---|---|
 | 1.2 | Hello, World! | Print exactly a line ✅ |
-| 2 | Guessing game | Parse a number from a string, compare with `match` + `Ordering` (no `rand`: secret is a constant) ✅ |
+| 2 | Guessing game | Parse a number from a string, compare with `match` + `Ordering` (no `rand`: secret is a constant) ✅; the full game: `read_line` from stdin in a `loop`, `continue` on bad input, `break` on a win, with a stand-in `rand` as support code ✅ |
 | 3.1 | Variables, mutability, shadowing, consts | `mut` fix ✅, shadowing to change type ✅ |
 | 3.2 | Data types | Integer overflow (`saturating_add`) ✅, tuples + arrays (0-based indexes) ✅, `as` casts |
 | 3.3 | Functions | Expression vs statement return ✅, block expressions ✅ |
@@ -39,7 +39,7 @@ for the boss.
 Rooms (each door leads to the next): **The Holding Cell** (1.2–3.1:
 001 wake up, 004 guessing lock, 002 rusted lever, 005 shadow play) → **The
 Guard Room** (3.2–3.3: 006 cistern, 007 guard's note, 008 plank bridge, 003
-door code) → **The Counting House** (3.5: 009 torches, 010 echo, 011
+door code, 016 the guessing game) → **The Counting House** (3.5: 009 torches, 010 echo, 011
 FizzBuzz, 012 hoard ledger) → **The Warden's Stair** (DSA: 013 Fibonacci,
 014 primes, 015 GCD) → **The Jailer's Hall** (boss). The speed-checked DSA tests are tuned so the naive
 version takes over 10 s against the 5 s run limit (measured).
@@ -120,14 +120,24 @@ separate files (7.5 needs more than one file).
 
 **Unlocks:** `?` Dash.
 
-### Floor 6: The Hall of Forms (Ch 10)
+### Floor 6: The Hall of Forms (Ch 10) *(16 puzzles in 4 rooms + the Lifetime Lich, 3 stages, in a 5th)*
 | Book | Topic | Puzzle ideas |
 |---|---|---|
-| 10.1 | Generic fns, structs, enums | `largest<T: PartialOrd>` |
-| 10.2 | Traits, default methods, trait bounds, `impl Trait` | `Summary` trait; `Display` for a struct |
-| 10.3 | Lifetimes | `longest<'a>`; struct holding `&str`; elision rules |
-| **DSA** | *generic containers* | Generic `Stack<T>` and `Queue<T>` (two-stack queue); generic insertion sort; generic `binary_search<T: Ord>`; `Matrix` with `Add` trait |
-| **Boss** | **The Lifetime Lich** | Fix a parser that returns borrowed tokens |
+| 10.1 | Generic fns, structs, enums | `largest<T: PartialOrd>` ✅; `Mould<T, U>` ✅; `impl<T>` vs `impl Point<f64>` ✅ |
+| 10.2 | Traits, default methods, trait bounds, `impl Trait` | `Summary` trait ✅; default methods ✅; `Display` for a struct ✅; `T: Summary + Display` ✅ |
+| 10.3 | Lifetimes | `longest<'a>` ✅; struct holding `&str` ✅; returning a local (E0515) ✅; tie the output to one input only (elision) ✅ |
+| **DSA** | *generic containers* | Generic `Stack<T>` ✅ and `Queue<T>` (two-stack queue, amortized O(1)) ✅; generic insertion sort ✅; generic binary search `T: Ord` ✅; `Matrix` with `Add` ✅ |
+| **Boss** | **The Lifetime Lich** | A tokenizer whose tokens borrow `&mut self` instead of the text (E0499) ✅; `split_pair` tied to `line` only ✅; the grimoire: struct lifetimes, `Display` and a result that outlives its list ✅ |
+
+Rooms: **The Moulding Room** (10.1: 001 largest, 002 twin moulds, 003
+measuring rod, 004 generic stack) → **The Hall of Traits** (10.2: 005
+summary, 006 default inscription, 007 rune display, 008 herald) → **The
+Lifetime Crypt** (10.3: 009 longest, 010 excerpt, 011 fading echo, 012
+first choice) → **The Forge of Forms** (DSA: 013 queue, 014 sort, 015
+binary search, 016 matrix) → **The Lich's Sanctum** (boss). Ch 10 has no
+closures, iterator adaptors, match guards or `while let` (all later):
+hidden tests drain with `loop { match ... }`. The Book shows operator
+traits in ch 20; `Add` is here as "implement a std trait", like `Display`.
 
 ### Floor 7: The Proving Grounds (Ch 11–12)
 | Book | Topic | Puzzle ideas |
@@ -198,8 +208,8 @@ separate files (7.5 needs more than one file).
 | Need | First floor | Plan |
 |---|---|---|
 | `stdout` / `tests` / `compiles` checks | 1 | ✅ done |
-| Provide **stdin** / **args** to the program | 2 (guessing game), 7 | `stdin = "..."`, `args = [...]` fields in the check |
-| **Support code** (hidden helper modules, e.g. a fake `rand`, a mini executor) | 2, 10 | `support = """..."""` appended between player code and tests |
+| Provide **stdin** / **args** to the program | 1 (guessing game), 7 | ✅ `stdin = "..."`, `args = [...]` fields in the `stdout` check |
+| **Support code** (hidden helper modules, e.g. a fake `rand`, a mini executor) | 1, 10 | ✅ `support = """..."""` (top level) appended between player code and tests |
 | **Must-not-contain** rules (e.g. no `.clone()`, no `unwrap`) | 2, 5 | ✅ `forbid = ["clone("]`: comments, strings and spaces ignored |
 | **Mutation tests** (player writes tests against buggy impls) | 7 | ✅ `kind = "mutants"`: `subject` + `[[check.mutants]]` find/replace/desc; player tests must pass on the real code and fail on every mutant |
 | **Quiz** (multiple choice, predict output) | 1+ (bugs) | Separate `content/quizzes/` format, no compiler needed |

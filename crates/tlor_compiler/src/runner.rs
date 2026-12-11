@@ -42,9 +42,17 @@ pub fn rustc_version() -> Option<String> {
         .then(|| String::from_utf8_lossy(&out.stdout).trim().to_string())
 }
 
-/// Build the final source file: player code, then (optionally) hidden tests.
+/// Build the final source file: player code, then (optionally) support
+/// code, then hidden tests. Player code stays first so error lines match
+/// the editor.
 fn assemble(req: &RunRequest) -> String {
     let mut src = req.source.clone();
+    if let Some(support) = &req.support {
+        if !src.ends_with('\n') {
+            src.push('\n');
+        }
+        src.push_str(&format!("\n// --- support ---\n{support}\n"));
+    }
     if let Some(tests) = &req.tests {
         if !src.ends_with('\n') {
             src.push('\n');
@@ -73,18 +81,28 @@ fn wait_with_timeout(child: &mut Child, timeout: Duration) -> std::io::Result<Op
     }
 }
 
-/// Spawn `cmd` with stdout/stderr redirected to files in `dir`, wait with timeout.
+/// Spawn `cmd` with stdout/stderr redirected to files in `dir` (and stdin
+/// read from one, if given), wait with timeout.
 fn run_to_files(
     mut cmd: Command,
     dir: &Path,
     tag: &str,
     timeout: Duration,
+    stdin: Option<&str>,
 ) -> std::io::Result<(Option<ExitStatus>, String, String)> {
     let out_p = dir.join(format!("{tag}.stdout"));
     let err_p = dir.join(format!("{tag}.stderr"));
+    let input = match stdin {
+        Some(text) => {
+            let in_p = dir.join(format!("{tag}.stdin"));
+            fs::write(&in_p, text)?;
+            Stdio::from(File::open(&in_p)?)
+        }
+        None => Stdio::null(),
+    };
     let mut child = cmd
         .current_dir(dir)
-        .stdin(Stdio::null())
+        .stdin(input)
         .stdout(File::create(&out_p)?)
         .stderr(File::create(&err_p)?)
         .spawn()?;
@@ -133,15 +151,16 @@ fn run_inner(req: &RunRequest) -> std::io::Result<RunOutcome> {
         rustc.arg("--test");
     }
 
-    let (status, _out, err) = match run_to_files(rustc, dir.path(), "rustc", req.compile_timeout) {
-        Ok(r) => r,
-        Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
-            outcome.internal_error =
-                Some("`rustc` not found. Install Rust from https://rustup.rs".into());
-            return Ok(outcome);
-        }
-        Err(e) => return Err(e),
-    };
+    let (status, _out, err) =
+        match run_to_files(rustc, dir.path(), "rustc", req.compile_timeout, None) {
+            Ok(r) => r,
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => {
+                outcome.internal_error =
+                    Some("`rustc` not found. Install Rust from https://rustup.rs".into());
+                return Ok(outcome);
+            }
+            Err(e) => return Err(e),
+        };
     let player_lines = req.source.lines().count().max(1);
     outcome.diagnostics = diagnostics::parse(&err, player_lines);
     let Some(status) = status else {
@@ -156,8 +175,16 @@ fn run_inner(req: &RunRequest) -> std::io::Result<RunOutcome> {
     let mut run = Command::new(&bin);
     if req.tests.is_some() {
         run.arg("--test-threads=1");
+    } else {
+        run.args(&req.args);
     }
-    let (status, out, err) = run_to_files(run, dir.path(), "run", req.run_timeout)?;
+    let (status, out, err) = run_to_files(
+        run,
+        dir.path(),
+        "run",
+        req.run_timeout,
+        req.stdin.as_deref(),
+    )?;
     outcome.stdout = out;
     outcome.stderr = err;
     match status {
@@ -197,6 +224,54 @@ mod tests {
             parse_test_lines(out),
             vec![("a".into(), true), ("b".into(), false)]
         );
+    }
+
+    /// Needs a local `rustc`, like the content tests.
+    #[test]
+    fn stdin_args_and_support_reach_the_program() {
+        let src = r#"
+use std::io::Read;
+fn main() {
+    let mut input = String::new();
+    std::io::stdin().read_to_string(&mut input).unwrap();
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    println!("{} {} {}", input.trim(), args.join(","), helper::secret());
+}"#;
+        let req = RunRequest::new(src)
+            .with_stdin("hola\n")
+            .with_args(["a b", "c"])
+            .with_support("mod helper { pub fn secret() -> u32 { 7 } }");
+        let o = run_blocking(&req);
+        assert!(o.internal_error.is_none(), "{:?}", o.internal_error);
+        assert!(o.compiled && o.run_success, "{:?}", o.diagnostics);
+        assert_eq!(o.stdout.trim(), "hola a b,c 7");
+        // No stdin: reading gets end-of-file at once, never blocks.
+        let o = run_blocking(&RunRequest::new(src.replace("helper::secret()", "0")));
+        assert_eq!(o.stdout, "  0\n");
+    }
+
+    #[test]
+    fn support_errors_are_not_blamed_on_player_lines() {
+        let o = run_blocking(
+            &RunRequest::new("fn main() {}").with_support("fn broken() -> u32 { \"x\" }"),
+        );
+        assert!(!o.compiled);
+        assert!(o.diagnostics.iter().all(|d| d.line.is_none()));
+    }
+
+    #[test]
+    fn support_goes_between_player_code_and_tests() {
+        let src = assemble(
+            &RunRequest::new("fn main() {}")
+                .with_support("mod rand {}")
+                .with_tests("#[test] fn t() {}"),
+        );
+        let (p, s, t) = (
+            src.find("fn main").unwrap(),
+            src.find("mod rand").unwrap(),
+            src.find("mod __hidden_tests").unwrap(),
+        );
+        assert!(p == 0 && p < s && s < t);
     }
 
     #[test]

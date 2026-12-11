@@ -1,0 +1,62 @@
+id = "es04-008-la-semana"
+title = "La semana"
+title_en = "The week"
+floor = 4
+topic = "Days"
+xp = 25
+notes = """
+The week starts on Monday: **lunes, martes, miércoles, jueves, viernes, sábado, domingo**. No capital letters!
+
+*On* Monday is just **el lunes**: **el lunes voy a la escuela**. Every Monday, on Mondays: **los lunes**.
+
+**¿Qué día es hoy?** What day is today? **Hoy es viernes.**
+"""
+words = [
+    { es = "la semana", en = "the week" },
+    { es = "lunes", en = "Monday" },
+    { es = "martes", en = "Tuesday" },
+    { es = "miércoles", en = "Wednesday" },
+    { es = "jueves", en = "Thursday" },
+    { es = "viernes", en = "Friday" },
+    { es = "sábado", en = "Saturday" },
+    { es = "domingo", en = "Sunday" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**El sábado** means..."
+choices = ["on Saturday", "on Sunday", "on Thursday"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Today is Friday.**"
+answers = ["Hoy es viernes."]
+
+[[exercises]]
+kind = "fill"
+prompt = "On Monday I go to school."
+sentence = "El ___ voy a la escuela."
+answers = ["lunes"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What day is today?**"
+answers = ["¿Qué día es hoy?", "¿Qué día es?"]
+
+[[exercises]]
+kind = "choose"
+prompt = "Which day comes after **miércoles**?"
+choices = ["jueves", "martes", "viernes"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **On Sunday we go to the church.**"
+answers = ["El domingo vamos a la iglesia.", "Vamos a la iglesia el domingo."]
+explain = "No word for *on*: **el domingo** does it. And **vamos** says *we* by itself."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The market is open on Saturdays.**"
+words = ["El", "mercado", "está", "abierto", "los", "sábados."]

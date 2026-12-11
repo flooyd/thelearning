@@ -356,6 +356,8 @@ impl LessonScreen {
         audio::play(match (&v, &self.mode) {
             (Verdict::Right, Mode::Boss { boss, .. }) if boss.id == "es01-pinata" => Sfx::PinataHit,
             (Verdict::Right, Mode::Boss { boss, .. }) if boss.id == "es03-olla" => Sfx::Lid,
+            (Verdict::Right, Mode::Boss { boss, .. }) if boss.id == "es04-veleta" => Sfx::Creak,
+            (Verdict::Right, Mode::Boss { boss, .. }) if boss.id == "es05-despertador" => Sfx::Tick,
             (Verdict::Right, Mode::Boss { .. }) => Sfx::Clang,
             (Verdict::Right, _) => Sfx::Correcto,
             (Verdict::Accents { .. } | Verdict::Typo { .. }, _) => Sfx::Casi,

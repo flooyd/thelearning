@@ -1,0 +1,26 @@
+id = "trait-bounds"
+title = "Trait bounds and impl Trait"
+book = "10.2"
+summary = "Say what a generic type must be able to do."
+body = """
+`fn notify<T: Summary>(item: &T)` accepts any type that implements `Summary`, and nothing else. Several bounds join with `+`: `T: Summary + Display`.
+
+Long lists read better in a `where` clause after the signature: `where T: Display + Clone, U: Debug`.
+
+`&impl Summary` is shorthand for the same thing in argument position, and `-> impl Summary` returns "some type that implements it" without naming which.
+"""
+example = """
+use std::fmt::Display;
+
+fn shout<T>(item: T) -> String
+where
+    T: Display,
+{
+    format!("{item}!")
+}
+
+fn main() {
+    println!("{} {}", shout("hear ye"), shout(42));
+}
+"""
+doc_says = "Inside a generic fn you can only use what the bounds promise. No more, no less."

@@ -1,0 +1,21 @@
+# Floor 6: The Hall of Forms (Book ch. 10). Generics first.
+id = "f06-moulding-room"
+name = "The Moulding Room"
+next = "f06-hall-of-traits"
+map = """
+###^####<^#####^###
+#.................#
+#..a.....@.....b..#
+#.................#
+#...##.......##...#
+#.................#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f06-001-largest-form"
+b = "f06-002-twin-moulds"
+c = "f06-003-measuring-rod"
+d = "f06-004-generic-stack"

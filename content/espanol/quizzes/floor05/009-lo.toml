@@ -1,0 +1,9 @@
+id = "qes05-009-lo"
+floor = 5
+after = "es05-009-lo-veo"
+
+[exercise]
+kind = "fill"
+prompt = "The dog? Yes, I see it."
+sentence = "¿El perro? Sí, ___ veo."
+answers = ["lo"]

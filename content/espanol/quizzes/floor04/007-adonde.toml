@@ -1,0 +1,9 @@
+id = "qes04-007-adonde"
+floor = 4
+after = "es04-007-adonde"
+
+[exercise]
+kind = "choose"
+prompt = "Which question asks *where to*?"
+choices = ["¿Adónde vas?", "¿Dónde estás?", "¿De dónde eres?"]
+answer = 0

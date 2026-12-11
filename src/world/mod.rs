@@ -155,6 +155,14 @@ pub fn floor_intro_es(floor: u32) -> Option<(&'static str, &'static str)> {
             "La Cocina · The Kitchen",
             "**La Cocina**! Cooking, eating, telling the time, the whole family. Something in here smells amazing... and something is grumbling.",
         ),
+        4 => (
+            "El Pueblo · The Town",
+            "**El Pueblo**! Streets, buses, the days of the week and where everyone is going. Ask for directions... the weathervane up there looks dizzy.",
+        ),
+        5 => (
+            "La Posada · The Inn",
+            "**La Posada**! Mornings, yesterdays, who gave what to whom. Shh... somebody here is still asleep.",
+        ),
         _ => return None,
     })
 }
@@ -178,6 +186,10 @@ pub fn floor_intro(floor: u32) -> Option<(&'static str, &'static str)> {
         5 => (
             "The Fault Lines",
             "The **Fault Lines**. Down here things *fail*: bad input, missing values, cracks everywhere. Time to handle errors instead of crashing!",
+        ),
+        6 => (
+            "The Hall of Forms",
+            "The **Hall of Forms**: one shape, many types. Generics, traits and lifetimes, and something cold in the sanctum hoarding references...",
         ),
         _ => return None,
     })

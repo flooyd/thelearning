@@ -1,0 +1,28 @@
+id = "q06-003-impl-f64"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs", "methods"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Point<T> {
+    x: T,
+}
+
+impl Point<f64> {
+    fn half(&self) -> f64 {
+        self.x / 2.0
+    }
+}
+
+fn main() {
+    let p = Point { x: 'a' };
+    println!("{}", p.half());
+}
+'''
+choices = ["`half` exists only on `Point<f64>`, and this is a `Point<char>`", "`impl` blocks need `<T>`", "Methods can't divide"]
+answer = 0
+error_line = 13
+explanation = """
+`impl Point<f64>` adds methods to that one concrete type. A `Point<char>` has no `half` (E0599).
+"""

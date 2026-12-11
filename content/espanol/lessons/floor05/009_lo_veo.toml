@@ -1,0 +1,54 @@
+id = "es05-009-lo-veo"
+title = "Lo veo"
+title_en = "I see it"
+floor = 5
+topic = "Pronouns"
+xp = 25
+notes = """
+**Ver** is to see: **veo**, **ves**, **ve**.
+
+Don't name the thing twice: swap it for a little word **in front of the verb**. **Lo** for something masculine, **la** for feminine. **¿Ves el gato? Sí, lo veo.** **¿Ves la llave? Sí, la veo.**
+
+For more than one: **los** and **las**. They look like el, la, los, las, but they sit **before the verb**: **¿El pan? Lo compro.**
+"""
+words = [
+    { es = "ver", en = "to see" },
+    { es = "veo", en = "I see" },
+    { es = "ves", en = "you see" },
+    { es = "ve", en = "he sees, she sees" },
+    { es = "lo", en = "it, him" },
+    { es = "compro", en = "I buy" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿La llave? No la veo.** means..."
+choices = ["The key? I don't see it.", "The key? I don't see her.", "The key? It doesn't see me."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "The book? Yes, I see it."
+sentence = "¿El libro? Sí, ___ veo."
+answers = ["lo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you see the church?**"
+answers = ["¿Ves la iglesia?", "¿Tú ves la iglesia?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Answer in Spanish: **¿Compras el pan?** Yes, I'm buying it."
+answers = ["Sí, lo compro.", "Sí, yo lo compro."]
+
+[[exercises]]
+kind = "fill"
+prompt = "The oranges? I see them."
+sentence = "¿Las naranjas? ___ veo."
+answers = ["Las"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The cat? I don't see it.**"
+words = ["¿El", "gato?", "No", "lo", "veo."]

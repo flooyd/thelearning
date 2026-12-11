@@ -1,0 +1,29 @@
+id = "es05-102-despertador-ayer"
+title = "¿Qué hiciste?"
+title_en = "What did you do?"
+floor = 5
+topic = "Boss"
+xp = 40
+words = [
+    { es = "ayer", en = "yesterday" },
+    { es = "anoche", en = "last night" },
+    { es = "fui", en = "I went" },
+    { es = "compré", en = "I bought" },
+    { es = "comió", en = "he ate, she ate" },
+    { es = "hiciste", en = "you did" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Yesterday I went to the market and bought bread.**"
+answers = ["Ayer fui al mercado y compré pan.", "Ayer yo fui al mercado y compré pan."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Last night I cooked soup and my brother ate everything.**"
+answers = ["Anoche cociné sopa y mi hermano comió todo.", "Anoche cociné una sopa y mi hermano comió todo."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What did you do on the weekend?**"
+answers = ["¿Qué hiciste el fin de semana?"]

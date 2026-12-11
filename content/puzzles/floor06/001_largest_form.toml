@@ -1,0 +1,74 @@
+id = "f06-001-largest-form"
+title = "The Largest Form"
+floor = 6
+book = "10.1"
+concepts = ["generics"]
+difficulty = 2
+xp = 20
+prompt = """
+Two moulds do the same job: one finds the largest `i32`, the other the
+largest `char`. The forge-master wants **one** `largest` for both.
+
+The generic version is written, but it won't compile. Read the error and
+tell `T` what it must be able to do.
+"""
+starter = """
+fn largest<T>(list: &[T]) -> &T {
+    let mut largest = &list[0];
+    for item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{}", largest(&[34, 50, 25, 100, 65]));
+    println!("{}", largest(&['y', 'm', 'a', 'q']));
+}
+"""
+solution = """
+fn largest<T: PartialOrd>(list: &[T]) -> &T {
+    let mut largest = &list[0];
+    for item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{}", largest(&[34, 50, 25, 100, 65]));
+    println!("{}", largest(&['y', 'm', 'a', 'q']));
+}
+"""
+hints = [
+    "Error E0369: `>` can't be used on any type `T`. Some types have no order at all.",
+    "The compiler suggests a trait: the one behind `<`, `>`, `<=` and `>=`.",
+    "`fn largest<T: PartialOrd>(list: &[T]) -> &T`",
+]
+lesson = """
+A generic `T` can be *anything*, so the compiler only lets you do what
+works for everything. A **trait bound** like `T: PartialOrd` narrows it:
+only types that can be compared may be passed in, and then `>` is fine.
+One function, checked once, used for every type.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn numbers() {
+        assert_eq!(*largest(&[34, 50, 25, 100, 65]), 100);
+        assert_eq!(*largest(&[-3, -1, -7]), -1);
+        assert_eq!(*largest(&[9]), 9);
+    }
+
+    #[test]
+    fn chars_and_floats() {
+        assert_eq!(*largest(&['y', 'm', 'a', 'q']), 'y');
+        assert_eq!(*largest(&[1.5, 0.25, 2.75]), 2.75);
+    }
+'''

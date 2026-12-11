@@ -1,0 +1,54 @@
+id = "es04-006-en-camion"
+title = "En camión"
+title_en = "By bus"
+floor = 4
+topic = "Getting around"
+xp = 25
+notes = """
+In México the bus is **el camión** (in Spain that's a truck!), and a car is **el carro**. You go **en camión**, **en carro**... or **a pie**, on foot.
+
+**Caminar** is to walk: **camino**, **caminas**, **camina**. **Camino a la escuela**: I walk to school.
+
+The buses leave from **la estación**.
+"""
+words = [
+    { es = "el camión", en = "the bus", note = "in México; in Spain: el autobús" },
+    { es = "el carro", en = "the car" },
+    { es = "a pie", en = "on foot" },
+    { es = "caminar", en = "to walk" },
+    { es = "camino", en = "I walk" },
+    { es = "camina", en = "he walks, she walks" },
+    { es = "la estación", en = "the station" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "In México, **el camión** is..."
+choices = ["the bus", "the road", "the train"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I go by bus.**"
+answers = ["Voy en camión.", "Yo voy en camión."]
+
+[[exercises]]
+kind = "fill"
+prompt = "She walks to the park."
+sentence = "Ella ___ al parque."
+answers = ["camina"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Are you going by car?**"
+answers = ["¿Vas en carro?", "¿Tú vas en carro?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The station is far. Let's go on foot!**"
+answers = ["La estación está lejos. ¡Vamos a pie!"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Today I walk to school.**"
+words = ["Hoy", "camino", "a", "la", "escuela."]

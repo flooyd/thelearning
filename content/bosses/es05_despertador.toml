@@ -1,0 +1,26 @@
+# The Spanish track's floor 5 boss. Its stages are lessons
+# (content/espanol/lessons/floor05/1NN_*.toml); art: src/art/despertador.rs.
+id = "es05-despertador"
+name = "El Despertador Dormilón"
+floor = 5
+challenge = "Wake the Sleepy Alarm Clock"
+doc_warning = "Shh... that's **el Despertador Dormilón**, the posada's alarm clock. He overslept so badly he forgot what day it is. Tell him your morning, your yesterday, **in Spanish**, and maybe he'll finally ring!"
+doc_victory = "¡RIIING! He's awake! The whole posada is getting up, and look: he had the key to the front gate all along. ¡Buenos días, Lupita!"
+
+[[stages]]
+puzzle = "es05-101-despertador-manana"
+taunt = "Mmmf... five more minutes... What do people even DO in the morning? Tell me..."
+
+[[stages]]
+puzzle = "es05-102-despertador-ayer"
+taunt = "Aaah-yawn... Was yesterday... yesterday? What did you DO? I slept through it."
+
+[[stages]]
+puzzle = "es05-103-despertador-llave"
+taunt = "Something's missing... my key? Your key? What happened? ...zzz..."
+
+[lines]
+compile_error = ["Mmh? Say that again...", "Zzz... huh? ¿Qué?"]
+wrong = ["Zzzzz...", "Wrong o'clock!", "Tick... tock... no.", "That puts me back to sleep."]
+hit = ["Oh! A little awake.", "¡Tic, tac! I'm listening."]
+defeat = "¡RIIIIING! ¡Buenos días! ...What a dream I had. Thank you, Lupita."

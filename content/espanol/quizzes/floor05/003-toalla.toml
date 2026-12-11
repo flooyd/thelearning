@@ -1,0 +1,9 @@
+id = "qes05-003-toalla"
+floor = 5
+after = "es05-003-la-posada"
+
+[exercise]
+kind = "choose"
+prompt = "**¿Dónde está la toalla?** The bug is looking for..."
+choices = ["the towel", "the window", "the bed"]
+answer = 0

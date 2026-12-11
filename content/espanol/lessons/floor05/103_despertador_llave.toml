@@ -1,0 +1,29 @@
+id = "es05-103-despertador-llave"
+title = "¿Qué pasó?"
+title_en = "What happened?"
+floor = 5
+topic = "Boss"
+xp = 50
+words = [
+    { es = "¿qué pasó?", en = "what happened?" },
+    { es = "perdí", en = "I lost" },
+    { es = "encontré", en = "I found" },
+    { es = "veo", en = "I see" },
+    { es = "el cuarto", en = "the room" },
+    { es = "¡que descanses!", en = "rest well!" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What happened? I lost the key.**"
+answers = ["¿Qué pasó? Perdí la llave."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The key? I don't see it. It isn't in the room.**"
+answers = ["¿La llave? No la veo. No está en el cuarto."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I found it! Here it is. Good night, rest well!**"
+answers = ["¡La encontré! Aquí está. ¡Buenas noches, que descanses!", "¡La encontré! Aquí está. ¡Buenas noches! ¡Que descanses!"]

@@ -1,0 +1,98 @@
+id = "f06-005-summary-scroll"
+title = "The Summary Scroll"
+floor = 6
+book = "10.2"
+concepts = ["traits"]
+difficulty = 2
+xp = 20
+prompt = """
+Every relic in the Hall must be able to describe itself. The `Summary`
+trait says how: `fn summarize(&self) -> String`.
+
+Implement it for `Banner` (`"<motto>, flown by <house>"`) and for
+`Statue` (`"A statue of <hero>, <height> m tall"`).
+"""
+starter = """
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+struct Banner {
+    house: String,
+    motto: String,
+}
+
+struct Statue {
+    hero: String,
+    height: u32,
+}
+
+fn main() {
+    let b = Banner { house: String::from("Ferris"), motto: String::from("Fearless") };
+    let s = Statue { hero: String::from("Doc"), height: 3 };
+    println!("{}", b.summarize());
+    println!("{}", s.summarize());
+}
+"""
+solution = """
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+struct Banner {
+    house: String,
+    motto: String,
+}
+
+struct Statue {
+    hero: String,
+    height: u32,
+}
+
+impl Summary for Banner {
+    fn summarize(&self) -> String {
+        format!("{}, flown by {}", self.motto, self.house)
+    }
+}
+
+impl Summary for Statue {
+    fn summarize(&self) -> String {
+        format!("A statue of {}, {} m tall", self.hero, self.height)
+    }
+}
+
+fn main() {
+    let b = Banner { house: String::from("Ferris"), motto: String::from("Fearless") };
+    let s = Statue { hero: String::from("Doc"), height: 3 };
+    println!("{}", b.summarize());
+    println!("{}", s.summarize());
+}
+"""
+hints = [
+    "E0599: no method `summarize` on `Banner`. The trait exists, but nobody has implemented it yet.",
+    "`impl Summary for Banner { fn summarize(&self) -> String { ... } }`, and another block for `Statue`.",
+    "`format!(\"{}, flown by {}\", self.motto, self.house)`",
+]
+lesson = """
+A **trait** is a promise of behaviour: anything that implements
+`Summary` can `summarize`. Each type keeps its own data and writes its
+own version; code that only needs a summary won't care which it got.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn banners() {
+        let b = Banner { house: String::from("Ferris"), motto: String::from("Fearless") };
+        assert_eq!(b.summarize(), "Fearless, flown by Ferris");
+    }
+
+    #[test]
+    fn statues() {
+        let s = Statue { hero: String::from("Doc"), height: 3 };
+        assert_eq!(s.summarize(), "A statue of Doc, 3 m tall");
+        let t = Statue { hero: String::from("the Jailer"), height: 12 };
+        assert_eq!(t.summarize(), "A statue of the Jailer, 12 m tall");
+    }
+'''

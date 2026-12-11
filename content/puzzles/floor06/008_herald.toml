@@ -1,0 +1,115 @@
+id = "f06-008-herald"
+title = "The Herald"
+floor = 6
+book = "10.2"
+concepts = ["trait-bounds"]
+difficulty = 3
+xp = 25
+prompt = """
+The herald announces anything that can summarize itself **and** be
+displayed: `announce(&item)` returns `"Hear ye! <item>: <summary>"`.
+
+Its signature is missing a bound. Fix it (with `+`, or a `where` clause)
+so both `Relic` and `Scroll` can be announced.
+"""
+starter = """
+use std::fmt;
+
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+fn announce<T: Summary>(item: &T) -> String {
+    format!("Hear ye! {}: {}", item, item.summarize())
+}
+
+struct Relic(String);
+struct Scroll(u32);
+
+impl Summary for Relic {
+    fn summarize(&self) -> String {
+        String::from("very old")
+    }
+}
+impl fmt::Display for Relic {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "the {}", self.0)
+    }
+}
+impl Summary for Scroll {
+    fn summarize(&self) -> String {
+        format!("{} pages", self.0)
+    }
+}
+impl fmt::Display for Scroll {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "scroll #{}", self.0)
+    }
+}
+
+fn main() {
+    println!("{}", announce(&Relic(String::from("crown"))));
+    println!("{}", announce(&Scroll(12)));
+}
+"""
+solution = """
+use std::fmt;
+
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+fn announce<T: Summary + fmt::Display>(item: &T) -> String {
+    format!("Hear ye! {}: {}", item, item.summarize())
+}
+
+struct Relic(String);
+struct Scroll(u32);
+
+impl Summary for Relic {
+    fn summarize(&self) -> String {
+        String::from("very old")
+    }
+}
+impl fmt::Display for Relic {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "the {}", self.0)
+    }
+}
+impl Summary for Scroll {
+    fn summarize(&self) -> String {
+        format!("{} pages", self.0)
+    }
+}
+impl fmt::Display for Scroll {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "scroll #{}", self.0)
+    }
+}
+
+fn main() {
+    println!("{}", announce(&Relic(String::from("crown"))));
+    println!("{}", announce(&Scroll(12)));
+}
+"""
+hints = [
+    "E0277: `T` doesn't implement `std::fmt::Display`. The `{}` in `format!` needs it.",
+    "Several bounds are joined with `+`: `T: Summary + ...`.",
+    "`fn announce<T: Summary + fmt::Display>(item: &T) -> String`",
+]
+lesson = """
+Inside a generic function you may only use what the bounds promise.
+`T: Summary + Display` promises both, and every caller must keep that
+promise. When bounds get long, `where T: Summary + Display` after the
+signature says the same thing more readably.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn announces() {
+        assert_eq!(announce(&Relic(String::from("crown"))), "Hear ye! the crown: very old");
+        assert_eq!(announce(&Scroll(12)), "Hear ye! scroll #12: 12 pages");
+    }
+'''

@@ -1,0 +1,8 @@
+id = "qes05-007-fue"
+floor = 5
+after = "es05-007-fui"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **She went to the bank.**"
+answers = ["Ella fue al banco.", "Fue al banco."]

@@ -1,0 +1,141 @@
+id = "f06-004-generic-stack"
+title = "The Stack of Forms"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs", "stacks"]
+difficulty = 3
+xp = 30
+prompt = """
+On floor 4 you stacked `i32`s. Now build one `Stack<T>` for anything.
+
+`new()`, `push(item)`, `pop() -> Option<T>` (the last one pushed),
+`peek() -> Option<&T>` (look without taking), `len()` and `is_empty()`.
+Every one is O(1).
+"""
+starter = """
+struct Stack<T> {
+    items: Vec<T>,
+}
+
+impl<T> Stack<T> {
+    fn new() -> Stack<T> {
+        todo!()
+    }
+    fn push(&mut self, item: T) {
+        todo!()
+    }
+    fn pop(&mut self) -> Option<T> {
+        todo!()
+    }
+    fn peek(&self) -> Option<&T> {
+        todo!()
+    }
+    fn len(&self) -> usize {
+        todo!()
+    }
+    fn is_empty(&self) -> bool {
+        todo!()
+    }
+}
+
+fn main() {
+    let mut s = Stack::new();
+    s.push("torch");
+    s.push("key");
+    println!("{:?} {:?} {}", s.pop(), s.peek(), s.len());
+}
+"""
+solution = """
+struct Stack<T> {
+    items: Vec<T>,
+}
+
+impl<T> Stack<T> {
+    fn new() -> Stack<T> {
+        Stack { items: Vec::new() }
+    }
+    fn push(&mut self, item: T) {
+        self.items.push(item);
+    }
+    fn pop(&mut self) -> Option<T> {
+        self.items.pop()
+    }
+    fn peek(&self) -> Option<&T> {
+        if self.items.is_empty() {
+            None
+        } else {
+            Some(&self.items[self.items.len() - 1])
+        }
+    }
+    fn len(&self) -> usize {
+        self.items.len()
+    }
+    fn is_empty(&self) -> bool {
+        self.items.is_empty()
+    }
+}
+
+fn main() {
+    let mut s = Stack::new();
+    s.push("torch");
+    s.push("key");
+    println!("{:?} {:?} {}", s.pop(), s.peek(), s.len());
+}
+"""
+hints = [
+    "A `Vec<T>` already does most of it: the top of the stack is the end of the vector.",
+    "`Vec::pop` returns an `Option<T>` already. For `peek`, `last()` on a vector returns `Option<&T>` (or check `is_empty` and index the last element).",
+    "`fn peek(&self) -> Option<&T> { self.items.last() }`",
+]
+lesson = """
+The stack doesn't care what it holds, so `T` is never constrained: no
+bounds needed. `pop` gives the item away (`Option<T>`), `peek` only lends
+it (`Option<&T>`). Same container, any type, and the compiler still
+checks every use.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn last_in_first_out() {
+        let mut s = Stack::new();
+        assert!(s.is_empty());
+        assert_eq!(s.pop(), None);
+        assert_eq!(s.peek(), None);
+        s.push(1);
+        s.push(2);
+        s.push(3);
+        assert_eq!(s.len(), 3);
+        assert_eq!(s.peek(), Some(&3));
+        assert_eq!(s.pop(), Some(3));
+        assert_eq!(s.pop(), Some(2));
+        assert_eq!(s.len(), 1);
+        assert!(!s.is_empty());
+    }
+
+    #[test]
+    fn holds_any_type() {
+        let mut s = Stack::new();
+        s.push(String::from("rune"));
+        assert_eq!(s.peek(), Some(&String::from("rune")));
+        assert_eq!(s.pop(), Some(String::from("rune")));
+        assert!(s.is_empty());
+    }
+
+    #[test]
+    fn a_million_pushes() {
+        let mut s = Stack::new();
+        for i in 0..1_000_000u64 {
+            s.push(i);
+        }
+        let mut total = 0;
+        loop {
+            match s.pop() {
+                Some(x) => total += x,
+                None => break,
+            }
+        }
+        assert_eq!(total, 499_999_500_000);
+    }
+'''

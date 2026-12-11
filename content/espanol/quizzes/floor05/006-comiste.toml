@@ -1,0 +1,8 @@
+id = "qes05-006-comiste"
+floor = 5
+after = "es05-006-comi"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **What did you eat?**"
+answers = ["¿Qué comiste?", "¿Tú qué comiste?"]

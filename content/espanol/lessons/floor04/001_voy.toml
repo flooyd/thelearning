@@ -1,0 +1,55 @@
+id = "es04-001-voy"
+title = "Voy"
+title_en = "I go"
+floor = 4
+topic = "Going places"
+xp = 25
+notes = """
+**Ir** is to go, and it's irregular: **voy** (I go), **vas** (you go), **va** (he, she goes).
+
+Going *to* somewhere takes **a**: **voy a la plaza**. And **a + el** squeeze into one word, **al**: **voy al mercado**. Never "a el"!
+
+**Vamos** is *we go*, and also *let's go*. ¡Vamos, Lupita!
+"""
+words = [
+    { es = "ir", en = "to go" },
+    { es = "voy", en = "I go" },
+    { es = "vas", en = "you go" },
+    { es = "va", en = "he goes, she goes" },
+    { es = "al", en = "to the", note = "a + el" },
+    { es = "vamos", en = "we go; let's go" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Voy al mercado.** means..."
+choices = ["I go to the market.", "I'm at the market.", "She goes to the market."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I go to the square."
+sentence = "Yo ___ a la plaza."
+answers = ["voy"]
+
+[[exercises]]
+kind = "fill"
+prompt = "She goes to the market."
+sentence = "Ella va ___ mercado."
+answers = ["al"]
+explain = "**a + el = al**. With la, nothing changes: **a la plaza**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Are you going to the store?**"
+answers = ["¿Vas a la tienda?", "¿Tú vas a la tienda?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Let's go to the kitchen!**"
+answers = ["¡Vamos a la cocina!"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **My grandmother goes to the market today.**"
+words = ["Mi", "abuela", "va", "al", "mercado", "hoy."]

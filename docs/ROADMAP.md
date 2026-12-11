@@ -42,7 +42,7 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 - [x] Floor 1 boss: The Jailer, built on a data-driven boss framework (`content/bosses/`, stages in one terminal, boss reactions, health bar)
 - [x] Pause menu, settings (music/SFX volume, typing sounds on/off, code size)
 - [x] Output panel scrolling (long test failures are cut off)
-- [ ] Compiler features: `stdin`/`args` in checks, `support` code (`forbid` list: done in M4)
+- [x] Compiler features: `stdin`/`args` in checks, `support` code (`forbid` list: done in M4)
 
 ## M3: Bugs, Codex, Abilities
 - [x] Quiz format + roaming bug enemies (predict output / spot the error)
@@ -67,7 +67,9 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 - [x] Floor 2, el mercado: 12 lessons, 12 bug quizzes, La Báscula Regateadora, market tiles
 - [x] Floor 3, la cocina: 12 lessons, 12 bug quizzes, La Olla Gruñona, kitchen tiles
 - [x] Automated check that lessons only use words already taught
-- [ ] Floor 4 (el pueblo) and beyond
+- [x] Floor 4, el pueblo: 12 lessons, 12 bug quizzes, La Veleta Mareada, town tiles
+- [x] Floor 5, la posada: 12 lessons, 12 bug quizzes, El Despertador Dormilón, inn tiles
+- [ ] Floor 6 and beyond (imperfect, commands, comparisons, future)
 - [x] Sounds/music for the Spanish track (two 3/4 songs, nine acoustic SFX)
 - [x] Boss rematches; the map covers every floor, with room details and fast travel
 - [x] Ranks: an XP level bar in the HUD and titles per track (Rust / Spanish)
@@ -75,11 +77,53 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 - [ ] Optional server: local-model conversations, voice input
 
 ## M5+: Floors 6–13
-- [ ] One floor per milestone following CURRICULUM.md
+- [x] Floor 6: The Hall of Forms (Ch 10): 16 puzzles, 12 quizzes, 11 Codex pages, the Lifetime Lich, Forms tiles
+- [ ] Floors 7–13, one per milestone following CURRICULUM.md
 - [ ] Async support code (mini executor) for Ch 17
 - [ ] Finale + credits
 
 ## Log
+- 2026-12-11: Floor 6, the Hall of Forms (Book ch. 10). Generics (largest,
+  two-parameter structs, `impl<T>` vs `impl Point<f64>`, Stack<T>),
+  traits (Summary, default methods, Display, `+` bounds), lifetimes
+  (longest, a borrowing struct, E0515, tying the output to one input),
+  generic DSA (two-stack queue with a million-op test, insertion sort,
+  binary search with 200k lookups, Matrix + Add) and the Lifetime Lich:
+  a tokenizer whose elided `&mut self` lifetime locks every token
+  (E0499), `split_pair`, and a grimoire whose answer must outlive its
+  list. Fix-it errors are put in the player's `main`, not the hidden
+  tests, so they show in the editor. Traps: `forbid = ["sort("]` also
+  matched the player's own `insertion_sort(` (forbid `.sort(`); match
+  guards and `while let` are ch. 19, so they're out of ch. 10 hidden
+  tests and solutions. Forms theme: violet marble, fluted columns,
+  niches with the pure forms, spectral braziers. Book URLs for 10.1-10.3.
+- 2026-12-11: Compiler features: `stdin` and `args` on the `stdout` check,
+  puzzle-level `support` code, through `RunRequest`, the wire JSON (all
+  `#[serde(default)]`, so old clients and servers still talk) and the
+  runner (stdin from a file, never a pipe; args only for non-test runs;
+  support between the player's code and the tests). The server refuses
+  more than 32 args or a NUL in one. First user: f01-016 The Guessing
+  Game (Book 2's full game: three guesses and a typo on stdin, a stand-in
+  `mod rand` with a fixed secret as support). Hidden code's warnings
+  ("function `rng` is never used") used to show as the player's: warnings
+  past the player's last line, and rustc's "N warnings emitted", are now
+  dropped. `TLOR_STATION` now picks the terminal for every `terminal*`
+  dev scene. Content tests enforce stdin at book >= 2, args at >= 12.
+- 2026-12-11: Spanish floors 4 and 5, so the Spanish track matches the
+  Rust track's five floors. El Pueblo (ir and al/del, places, directions,
+  ir a + infinitive, el camión, question words, days, weather, tener que,
+  nosotros; boss La Veleta Mareada, a dizzy copper-rooster weathervane)
+  and La Posada (reflexives, routine, the first preterites, fui, hice/
+  tuve/estuve, lo/la, me/te/le with dar, ¿qué pasó?, dormir; boss El
+  Despertador Dormilón, a sleeping alarm clock who wakes up ringing).
+  Mexican usage throughout: el camión, el carro, la cuadra, derecho,
+  ¡que descanses! Verb forms are taught one by one (the taught-words
+  test doesn't derive them), so the preterite lessons list cociné/
+  cocinaste/cocinó etc. explicitly. New themes Pueblo and Posada; SFX
+  Creak/Bell and Tick/Alarm (Creak and Tick render ~5 dB quieter than
+  Clang, so they play at 0.75). Found while checking notes: `*emphasis*`
+  was drawn with its asterisks on floors 2-3 too; `ui::parse_rich` now
+  drops single-asterisk markers (there's no italic face).
 - 2026-12-08: M0 done. Found that macroquad reports a 640x360 logical screen
   at DPI scale 2 even with `high_dpi: false`. Fixed with a virtual-resolution
   camera (`view.rs`).

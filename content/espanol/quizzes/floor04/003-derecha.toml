@@ -1,0 +1,9 @@
+id = "qes04-003-derecha"
+floor = 4
+after = "es04-003-izquierda-derecha"
+
+[exercise]
+kind = "choose"
+prompt = "**A la derecha** means..."
+choices = ["on the right", "straight ahead", "on the left"]
+answer = 0

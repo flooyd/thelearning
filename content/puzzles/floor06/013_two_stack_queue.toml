@@ -1,0 +1,134 @@
+id = "f06-013-two-stack-queue"
+title = "The Two-Stack Queue"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs", "queues"]
+difficulty = 4
+xp = 35
+prompt = """
+Pilgrims queue for the Hall: first in, first out. Removing from the
+front of a `Vec` shifts everything, O(n) each time. Build `Queue<T>`
+from **two stacks**: push onto `inbox`; pop from `outbox`, and only when
+`outbox` is empty, move everything over from `inbox` (that reverses it).
+
+`push`, `pop -> Option<T>`, `len`. Amortized O(1): a million pilgrims.
+"""
+starter = """
+struct Queue<T> {
+    inbox: Vec<T>,
+    outbox: Vec<T>,
+}
+
+impl<T> Queue<T> {
+    fn new() -> Queue<T> {
+        Queue { inbox: Vec::new(), outbox: Vec::new() }
+    }
+    fn push(&mut self, item: T) {
+        todo!()
+    }
+    fn pop(&mut self) -> Option<T> {
+        todo!()
+    }
+    fn len(&self) -> usize {
+        todo!()
+    }
+}
+
+fn main() {
+    let mut q = Queue::new();
+    q.push("first");
+    q.push("second");
+    println!("{:?} {}", q.pop(), q.len());
+}
+"""
+solution = """
+struct Queue<T> {
+    inbox: Vec<T>,
+    outbox: Vec<T>,
+}
+
+impl<T> Queue<T> {
+    fn new() -> Queue<T> {
+        Queue { inbox: Vec::new(), outbox: Vec::new() }
+    }
+    fn push(&mut self, item: T) {
+        self.inbox.push(item);
+    }
+    fn pop(&mut self) -> Option<T> {
+        if self.outbox.is_empty() {
+            loop {
+                match self.inbox.pop() {
+                    Some(x) => self.outbox.push(x),
+                    None => break,
+                }
+            }
+        }
+        self.outbox.pop()
+    }
+    fn len(&self) -> usize {
+        self.inbox.len() + self.outbox.len()
+    }
+}
+
+fn main() {
+    let mut q = Queue::new();
+    q.push("first");
+    q.push("second");
+    println!("{:?} {}", q.pop(), q.len());
+}
+"""
+hints = [
+    "`push` is one line: onto `inbox`. `len` is the two lengths added.",
+    "In `pop`: if `outbox` is empty, pop everything off `inbox` and push it onto `outbox`. The oldest item ends up on top.",
+    "Then `self.outbox.pop()`. Never move items while `outbox` still has some, or the order breaks.",
+]
+lesson = """
+Each pilgrim is moved from `inbox` to `outbox` at most once, so a
+million pushes and pops cost about two million steps in total:
+**amortized O(1)**. Two simple stacks, one clever rule, and it works for
+any `T`.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn first_in_first_out() {
+        let mut q = Queue::new();
+        assert_eq!(q.pop(), None);
+        q.push(1);
+        q.push(2);
+        q.push(3);
+        assert_eq!(q.len(), 3);
+        assert_eq!(q.pop(), Some(1));
+        q.push(4);
+        assert_eq!(q.pop(), Some(2));
+        assert_eq!(q.pop(), Some(3));
+        assert_eq!(q.pop(), Some(4));
+        assert_eq!(q.pop(), None);
+        assert_eq!(q.len(), 0);
+    }
+
+    #[test]
+    fn holds_strings() {
+        let mut q = Queue::new();
+        q.push(String::from("ann"));
+        q.push(String::from("bo"));
+        assert_eq!(q.pop(), Some(String::from("ann")));
+        assert_eq!(q.len(), 1);
+    }
+
+    #[test]
+    fn a_million_pilgrims() {
+        let mut q = Queue::new();
+        let mut total: u64 = 0;
+        for i in 0..1_000_000u64 {
+            q.push(i);
+            if i % 2 == 1 {
+                total += q.pop().unwrap_or(0);
+            }
+        }
+        assert_eq!(q.len(), 500_000);
+        assert_eq!(total, 124_999_750_000);
+    }
+'''

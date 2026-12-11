@@ -1,0 +1,21 @@
+id = "q06-001-missing-bound"
+floor = 6
+book = "10.1"
+concepts = ["generics"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn bigger<T>(a: T, b: T) -> T {
+    if a > b { a } else { b }
+}
+
+fn main() {
+    println!("{}", bigger(3, 7));
+}
+'''
+choices = ["`T` might be a type that can't be compared: it needs `T: PartialOrd`", "Generic functions can't return `T`", "`3` and `7` are different types"]
+answer = 0
+error_line = 2
+explanation = """
+A bare `T` could be anything, and not everything has an order (E0369). The bound `T: PartialOrd` limits callers to comparable types.
+"""

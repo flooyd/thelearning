@@ -1,0 +1,105 @@
+id = "f01-016-guessing-game"
+title = "The Guessing Game"
+floor = 1
+book = "2"
+concepts = ["stdin", "match", "parse"]
+difficulty = 3
+xp = 25
+prompt = """
+The guard's dice game: guess the secret number (1 to 100) until you hit
+it. Someone will type `50`, `fifty`, `75` and `62`, one per line.
+
+Right now the game reads one guess and quits. Make it keep asking in a
+`loop`, skip lines that aren't numbers, and `break` on the right guess.
+It should print `Too small!`, `Too big!`, `You win!` (one per line).
+"""
+starter = """
+use rand::Rng;
+use std::cmp::Ordering;
+use std::io;
+
+fn main() {
+    let secret_number = rand::thread_rng().gen_range(1..=100);
+
+    let mut guess = String::new();
+    io::stdin()
+        .read_line(&mut guess)
+        .expect("Failed to read line");
+
+    let guess: u32 = guess.trim().parse().expect("Please type a number!");
+
+    match guess.cmp(&secret_number) {
+        Ordering::Less => println!("Too small!"),
+        Ordering::Greater => println!("Too big!"),
+        Ordering::Equal => println!("You win!"),
+    }
+}
+"""
+solution = """
+use rand::Rng;
+use std::cmp::Ordering;
+use std::io;
+
+fn main() {
+    let secret_number = rand::thread_rng().gen_range(1..=100);
+
+    loop {
+        let mut guess = String::new();
+        io::stdin()
+            .read_line(&mut guess)
+            .expect("Failed to read line");
+
+        let guess: u32 = match guess.trim().parse() {
+            Ok(num) => num,
+            Err(_) => continue,
+        };
+
+        match guess.cmp(&secret_number) {
+            Ordering::Less => println!("Too small!"),
+            Ordering::Greater => println!("Too big!"),
+            Ordering::Equal => {
+                println!("You win!");
+                break;
+            }
+        }
+    }
+}
+"""
+hints = [
+    "Wrap everything after `secret_number` in `loop { ... }`. Keep `let mut guess = String::new();` inside it: `read_line` adds to the end of the string, it doesn't replace it.",
+    "`parse` returns a `Result`. Instead of `.expect(...)`, `match` it: `Ok(num) => num,` and `Err(_) => continue,` to skip to the next guess.",
+    "The `Ordering::Equal` arm needs two things in a block: `{ println!(\"You win!\"); break; }`",
+]
+lesson = """
+Chapter 2's game. `read_line` adds to the string you lend it, so each
+round needs a fresh `String`. Matching on `parse` turns a crash into a
+choice: `continue` or `break`. (This `rand` is a stand-in: fixed secret.)
+"""
+support = """
+/// A stand-in for the `rand` crate: the dice are loaded (always 62).
+mod rand {
+    pub struct ThreadRng;
+    pub fn thread_rng() -> ThreadRng {
+        ThreadRng
+    }
+    pub fn rng() -> ThreadRng {
+        ThreadRng
+    }
+    pub trait Rng {
+        fn gen_range(&mut self, range: std::ops::RangeInclusive<u32>) -> u32;
+        fn random_range(&mut self, range: std::ops::RangeInclusive<u32>) -> u32 {
+            self.gen_range(range)
+        }
+    }
+    impl Rng for ThreadRng {
+        fn gen_range(&mut self, range: std::ops::RangeInclusive<u32>) -> u32 {
+            62.clamp(*range.start(), *range.end())
+        }
+    }
+}
+"""
+
+[check]
+kind = "stdout"
+stdin = "50\nfifty\n75\n62\n"
+expected = "Too small!\nToo big!\nYou win!"

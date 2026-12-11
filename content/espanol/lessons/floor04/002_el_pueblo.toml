@@ -1,0 +1,54 @@
+id = "es04-002-el-pueblo"
+title = "El pueblo"
+title_en = "The town"
+floor = 4
+topic = "Places in town"
+xp = 25
+notes = """
+A **pueblo** is a town or a village, and every pueblo in México has a heart: the plaza, with **la iglesia** (the church) on one side.
+
+Around it: **el parque**, **la escuela** (the school), **el banco**, **la farmacia**. Most of them look like English. Learn each one with its **el** or **la**.
+
+Careful in the park: **el banco** is also a bench!
+"""
+words = [
+    { es = "el pueblo", en = "the town, the village" },
+    { es = "la iglesia", en = "the church" },
+    { es = "el parque", en = "the park" },
+    { es = "la escuela", en = "the school" },
+    { es = "el banco", en = "the bank", note = "also: the bench" },
+    { es = "la farmacia", en = "the pharmacy" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La iglesia** is..."
+choices = ["the church", "the school", "the bank"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The school is closed.**"
+answers = ["La escuela está cerrada."]
+explain = "Closed right now is a state: **estar**, and cerrad**a** to match la escuela."
+
+[[exercises]]
+kind = "fill"
+prompt = "The church is in the square."
+sentence = "La ___ está en la plaza."
+answers = ["iglesia"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where is the pharmacy?**"
+answers = ["¿Dónde está la farmacia?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I'm going to the park.**"
+answers = ["Voy al parque.", "Yo voy al parque."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The bank is open today.**"
+words = ["El", "banco", "está", "abierto", "hoy."]

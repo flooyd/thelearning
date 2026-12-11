@@ -1,0 +1,53 @@
+id = "es05-008-hice"
+title = "Hice y tuve"
+title_en = "I did, I had"
+floor = 5
+topic = "Past tense"
+xp = 25
+notes = """
+A few everyday verbs have their own past, with no accents at all.
+
+**Hacer** gives **hice**, **hiciste**, **hizo** (with a z!). **¿Qué hiciste ayer?** What did you do yesterday?
+
+**Tener** gives **tuve**, **tuvo**, and **estar** gives **estuve**. **Estuve en la posada. Tuve que trabajar.** (Tener que works in the past too.)
+"""
+words = [
+    { es = "hice", en = "I did, I made" },
+    { es = "hiciste", en = "you did, you made" },
+    { es = "hizo", en = "he did, she made" },
+    { es = "tuve", en = "I had" },
+    { es = "tuvo", en = "he had, she had" },
+    { es = "estuve", en = "I was", note = "estar" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Qué hiciste ayer?** means..."
+choices = ["What did you do yesterday?", "What do you do?", "What did she make yesterday?"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "She made the soup."
+sentence = "Ella ___ la sopa."
+answers = ["hizo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Yesterday I was at the inn.**"
+answers = ["Ayer estuve en la posada.", "Estuve en la posada ayer.", "Ayer yo estuve en la posada."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I had to work on Saturday.**"
+answers = ["Tuve que trabajar el sábado.", "El sábado tuve que trabajar.", "Yo tuve que trabajar el sábado."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **He was hungry last night.** (he had hunger)"
+answers = ["Él tuvo hambre anoche.", "Tuvo hambre anoche.", "Anoche él tuvo hambre.", "Anoche tuvo hambre."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **I made dinner and then I went to the park.**"
+words = ["Hice", "la", "cena", "y", "luego", "fui", "al", "parque."]

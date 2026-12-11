@@ -1290,7 +1290,13 @@ fn output_view(p: &Puzzle, o: &RunOutcome, verdict: &Verdict) -> OutputView {
             } else {
                 ("$ cargo run", plain(o.stdout.trim_end(), TEXT))
             };
-            let mut lines = vec![(cmd.to_string(), TEXT_FAINT)];
+            let cmd = match &p.check {
+                Check::Stdout { args, .. } if !args.is_empty() && cmd == "$ cargo run" => {
+                    format!("{cmd} -- {}", args.join(" "))
+                }
+                _ => cmd.to_string(),
+            };
+            let mut lines = vec![(cmd, TEXT_FAINT)];
             lines.extend(out);
             OutputView::Solved { xp: p.xp, lines }
         }
@@ -1299,7 +1305,7 @@ fn output_view(p: &Puzzle, o: &RunOutcome, verdict: &Verdict) -> OutputView {
             lines: plain(m, TEXT_DIM),
         },
         Verdict::Fail(m) => {
-            if let Check::Stdout { expected } = &p.check
+            if let Check::Stdout { expected, .. } = &p.check
                 && o.run_success
                 && !o.timed_out
                 && !crate::puzzle::output_matches(expected, &o.stdout)

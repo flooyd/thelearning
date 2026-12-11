@@ -1,0 +1,87 @@
+id = "f06-014-sorting-forms"
+title = "Sorting the Forms"
+floor = 6
+book = "10.2"
+concepts = ["trait-bounds", "sorting"]
+difficulty = 3
+xp = 30
+prompt = """
+On floor 4 you sorted numbers. Now write **one** `insertion_sort` that
+sorts a mutable slice of anything that can be compared, in place,
+ascending: numbers, chars, `&str`s.
+
+Insertion sort: take each item and swap it left past every bigger one.
+Use `slice.swap(i, j)`. No `sort()`!
+"""
+starter = """
+fn insertion_sort<T: PartialOrd>(items: &mut [T]) {
+    todo!()
+}
+
+fn main() {
+    let mut runes = ['k', 'a', 'z', 'b'];
+    insertion_sort(&mut runes);
+    println!("{runes:?}");
+}
+"""
+solution = """
+fn insertion_sort<T: PartialOrd>(items: &mut [T]) {
+    for i in 1..items.len() {
+        let mut j = i;
+        while j > 0 && items[j - 1] > items[j] {
+            items.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+}
+
+fn main() {
+    let mut runes = ['k', 'a', 'z', 'b'];
+    insertion_sort(&mut runes);
+    println!("{runes:?}");
+}
+"""
+forbid = [".sort(", ".sort_by", ".sort_unstable"]
+hints = [
+    "Loop `i` from 1 to the end. Everything left of `i` is already sorted.",
+    "Walk `j` back from `i` while `items[j - 1] > items[j]`, swapping the two.",
+    "`while j > 0 && items[j - 1] > items[j] { items.swap(j - 1, j); j -= 1; }`",
+]
+lesson = """
+Swapping instead of copying means `T` never has to be `Copy` or
+`Clone`: the bound is just `PartialOrd`. Write the algorithm once, with
+the smallest promise it needs, and it sorts anything comparable.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn numbers() {
+        let mut v = [5, 2, 9, 1, 5, 6];
+        insertion_sort(&mut v);
+        assert_eq!(v, [1, 2, 5, 5, 6, 9]);
+        let mut e: [i32; 0] = [];
+        insertion_sort(&mut e);
+        let mut one = [7];
+        insertion_sort(&mut one);
+        assert_eq!(one, [7]);
+    }
+
+    #[test]
+    fn chars_and_strs() {
+        let mut c = ['k', 'a', 'z', 'b'];
+        insertion_sort(&mut c);
+        assert_eq!(c, ['a', 'b', 'k', 'z']);
+        let mut s = ["lich", "crab", "doc"];
+        insertion_sort(&mut s);
+        assert_eq!(s, ["crab", "doc", "lich"]);
+    }
+
+    #[test]
+    fn owned_strings_move() {
+        let mut v = vec![String::from("b"), String::from("a")];
+        insertion_sort(&mut v);
+        assert_eq!(v, vec![String::from("a"), String::from("b")]);
+    }
+'''

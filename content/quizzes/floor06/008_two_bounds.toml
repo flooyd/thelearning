@@ -1,0 +1,22 @@
+id = "q06-008-two-bounds"
+floor = 6
+book = "10.2"
+concepts = ["trait-bounds"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+use std::fmt::Display;
+
+fn twice<T: Display + PartialOrd>(a: T, b: T) -> String {
+    if a < b { format!("{a}<{b}") } else { format!("{b}<={a}") }
+}
+
+fn main() {
+    println!("{} {}", twice(2, 9), twice('z', 'c'));
+}
+'''
+choices = ["2<9 c<=z", "2<9 z<c", "9<2 c<=z"]
+answer = 0
+explanation = """
+Both bounds are used: `<` from `PartialOrd`, `{}` from `Display`. `'c'` comes before `'z'`, so the second call takes the else branch.
+"""

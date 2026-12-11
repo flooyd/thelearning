@@ -1,6 +1,7 @@
 id = "f05-unwrappers-den"
 name = "The Unwrapper's Den"
 boss = "f05-unwrapper"
+next = "f06-moulding-room"
 map = """
 ###^####<^#####^###
 #.................#

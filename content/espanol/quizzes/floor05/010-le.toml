@@ -1,0 +1,9 @@
+id = "qes05-010-le"
+floor = 5
+after = "es05-010-te-doy"
+
+[exercise]
+kind = "choose"
+prompt = "**Le doy la llave.** means..."
+choices = ["I give him the key.", "He gives me the key.", "I give you the key, my friend."]
+answer = 0

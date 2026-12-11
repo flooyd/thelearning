@@ -1,0 +1,9 @@
+id = "qes04-011-cuadras"
+floor = 4
+after = "es04-011-disculpe"
+
+[exercise]
+kind = "choose"
+prompt = "**Está a tres cuadras.** means..."
+choices = ["It's three blocks away.", "It's on the third street.", "It's at three o'clock."]
+answer = 0

@@ -61,6 +61,8 @@ lesson = """Why the answer works: 2-4 lines, links the idea to the Book."""
 [check]
 kind = "stdout"        # run main, compare trimmed stdout
 expected = "..."
+stdin = "50\nfifty\n"   # optional: what the player "types" (book >= 2)
+args = ["needle", "haystack.txt"]   # optional: command-line args (book >= 12.1)
 # or
 kind = "tests"         # hidden #[test] fns, appended in `mod __hidden_tests { use super::*; ... }`
 code = """
@@ -77,6 +79,11 @@ find = "== 0"            # replaced once inside `subject`
 replace = "!= 0"
 desc = "says odd numbers are even"   # shown if the player's tests miss it
 ```
+
+Optional, any kind but `mutants`: `support = """mod rand { ... }"""` (top
+level): hidden code compiled after the player's, e.g. a stand-in crate
+(`f01-016` fakes `rand` with a fixed secret) or a tiny executor. Its
+warnings are hidden; its errors are not, so keep it clean.
 
 Optional, any kind: `forbid = ["clone("]` (top level, before `[check]`).
 Rejects a solution containing the pattern, ignoring comments, strings and

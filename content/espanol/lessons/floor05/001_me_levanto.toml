@@ -1,0 +1,55 @@
+id = "es05-001-me-levanto"
+title = "Me levanto"
+title_en = "I get up"
+floor = 5
+topic = "Reflexive verbs"
+xp = 25
+notes = """
+Some verbs are things you do **to yourself**. **Levantarse** is *to get (yourself) up*: the **-se** on the end is the *self*.
+
+When you use it, the self moves to the front and changes with the person: **me levanto** (I get up), **te levantas** (you get up), **se levanta** (he, she gets up).
+
+**Me levanto temprano**: I get up early. **Te levantas tarde**: you get up late.
+"""
+words = [
+    { es = "levantarse", en = "to get up" },
+    { es = "me levanto", en = "I get up" },
+    { es = "te levantas", en = "you get up" },
+    { es = "se levanta", en = "he gets up, she gets up" },
+    { es = "temprano", en = "early" },
+    { es = "tarde", en = "late", note = "la tarde: the afternoon" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Se levanta tarde.** means..."
+choices = ["He gets up late.", "I get up late.", "He gets up early."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I get up early."
+sentence = "Me ___ temprano."
+answers = ["levanto"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you get up early?**"
+answers = ["¿Te levantas temprano?", "¿Tú te levantas temprano?"]
+
+[[exercises]]
+kind = "choose"
+prompt = "Which one is *I get up*?"
+choices = ["Me levanto.", "Te levanto.", "Yo levanto."]
+answer = 0
+explain = "The **me** goes with **yo**. **Yo levanto** is *I lift*, something else."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Lupita gets up at seven.**"
+answers = ["Lupita se levanta a las siete."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **On Sundays I get up late.**"
+words = ["Los", "domingos", "me", "levanto", "tarde."]

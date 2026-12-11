@@ -1,0 +1,27 @@
+id = "stdin"
+title = "Reading input: stdin"
+book = "2"
+summary = "Read a line the player types, and keep asking in a loop."
+body = """
+`io::stdin().read_line(&mut text)` waits for a line of typed input and puts it in `text`, newline included. It **adds to the end** of the string you lend it, so make a fresh `String::new()` for every line you read.
+
+`read_line` can fail, so it returns a result: `.expect("Failed to read line")` handles it the simple way.
+
+Typed text needs `trim()` before `parse()`. And `parse` can fail too: `match` on it to skip bad input instead of crashing. `Ok(num) => num` keeps the number, `Err(_) => continue` jumps to the next round of the `loop`.
+"""
+example = """
+use std::io;
+
+fn main() {
+    let mut text = String::new();
+    io::stdin()
+        .read_line(&mut text)
+        .expect("Failed to read line");
+    let n: u32 = match text.trim().parse() {
+        Ok(num) => num,
+        Err(_) => 0,
+    };
+    println!("You typed {n}");
+}
+"""
+doc_says = "New line, new String. read_line only ever adds."

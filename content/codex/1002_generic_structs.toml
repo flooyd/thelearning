@@ -1,0 +1,36 @@
+id = "generic-structs"
+title = "Generic structs and methods"
+book = "10.1"
+summary = "Structs, enums and their methods can take type parameters too."
+body = """
+`struct Point<T> { x: T, y: T }` holds two values of the **same** type. Need them different? Use two parameters: `Point<T, U>`. `Option<T>` and `Vec<T>` are generic in exactly this way.
+
+Methods for every `Point<T>` go in `impl<T> Point<T>`: the first `<T>` declares the parameter. Methods for one concrete type go in `impl Point<f64>`, and only that type gets them.
+
+Containers like a stack or a queue usually need no bounds at all: they just hold and hand back `T`s.
+"""
+example = """
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Point<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+
+impl Point<f64> {
+    fn length(&self) -> f64 {
+        (self.x * self.x + self.y * self.y).sqrt()
+    }
+}
+
+fn main() {
+    let p = Point { x: 3.0, y: 4.0 };
+    let c = Point { x: 'a', y: 'b' };
+    println!("{} {} {}", p.length(), c.x(), c.y);
+}
+"""
+doc_says = "`impl<T>` declares T; `impl Point<f64>` picks one. Spot the difference!"

@@ -1,0 +1,57 @@
+id = "es05-002-me-bano"
+title = "Me baño"
+title_en = "I take a shower"
+floor = 5
+topic = "Reflexive verbs"
+xp = 25
+notes = """
+More things you do to yourself: **me baño** (I bathe, I shower), **me lavo** (I wash), **me visto** (I get dressed). For you: **te bañas**; for him or her: **se lava**.
+
+Spanish says **the** for your own body, not *my*: **me lavo las manos**, I wash my hands. The **me** already tells whose hands!
+
+**Me lavo la cara. Me lavo los dientes.**
+"""
+words = [
+    { es = "me baño", en = "I bathe, I shower" },
+    { es = "te bañas", en = "you bathe, you shower" },
+    { es = "me lavo", en = "I wash" },
+    { es = "se lava", en = "he washes, she washes" },
+    { es = "me visto", en = "I get dressed" },
+    { es = "los dientes", en = "the teeth" },
+    { es = "la cara", en = "the face" },
+    { es = "las manos", en = "the hands", note = "la mano: feminine, though it ends in -o" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Me lavo la cara.** means..."
+choices = ["I wash my face.", "I wash the plate.", "I wash your face."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I brush (wash) my teeth."
+sentence = "Me lavo los ___."
+answers = ["dientes"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I shower and I get dressed.**"
+answers = ["Me baño y me visto.", "Yo me baño y me visto."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She washes her hands.**"
+answers = ["Ella se lava las manos.", "Se lava las manos."]
+explain = "**Las** manos, not **sus** manos: the **se** already says whose."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you shower in the morning?**"
+answers = ["¿Te bañas por la mañana?", "¿Tú te bañas por la mañana?", "¿Por la mañana te bañas?"]
+hint = "In the morning: **por la mañana**."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Today I get dressed early.**"
+words = ["Hoy", "me", "visto", "temprano."]

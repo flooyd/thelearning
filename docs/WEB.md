@@ -84,7 +84,8 @@ Gotchas found while porting:
 `tlor-server` runs **arbitrary code from anyone who can reach it**. Its own
 limits stop accidents, not attackers:
 
-- request body ≤ 256 KiB; `--jobs` concurrent compiles (more get HTTP 503)
+- request body ≤ 256 KiB (player code, tests, support code and stdin
+  together), at most 32 command-line args, none containing NUL; `--jobs` concurrent compiles (more get HTTP 503)
 - rustc 30 s and program 5 s timeouts (killed on expiry); output capped at 64 KiB
 - a fresh temp dir per run, deleted afterwards
 

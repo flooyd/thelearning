@@ -1,0 +1,55 @@
+id = "es05-010-te-doy"
+title = "Te doy"
+title_en = "I give you"
+floor = 5
+topic = "Pronouns"
+xp = 25
+notes = """
+**Dar** is to give: **doy**, **das**, **da**.
+
+*To whom* goes in front of the verb: **me** (to me), **te** (to you), **le** (to him, to her). **Te doy la llave**: I give you the key. **¿Me das la toalla?** Will you give me the towel?
+
+Spanish keeps the **le** even when it names the person: **le doy pan al perro**, I give bread to the dog.
+
+You've used this all along: **me gusta** means *it pleases me*.
+"""
+words = [
+    { es = "dar", en = "to give" },
+    { es = "doy", en = "I give" },
+    { es = "das", en = "you give" },
+    { es = "da", en = "he gives, she gives" },
+    { es = "le", en = "to him, to her" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Me das la toalla?** means..."
+choices = ["Will you give me the towel?", "I give you the towel.", "Do you have the towel?"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I give you the key."
+sentence = "___ doy la llave."
+answers = ["Te"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Will you give me the key?** (do you give me)"
+answers = ["¿Me das la llave?", "¿Tú me das la llave?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She gives me coffee.**"
+answers = ["Ella me da café.", "Me da café."]
+
+[[exercises]]
+kind = "fill"
+prompt = "I give him the book."
+sentence = "___ doy el libro."
+answers = ["Le"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **I give bread to the dog.**"
+words = ["Le", "doy", "pan", "al", "perro."]

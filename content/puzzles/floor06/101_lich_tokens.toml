@@ -1,0 +1,120 @@
+id = "f06-101-lich-tokens"
+title = "The Lich's Tokenizer"
+floor = 6
+book = "10.3"
+concepts = ["struct-lifetimes", "lifetime-elision"]
+difficulty = 4
+xp = 40
+prompt = """
+The Lich's tokenizer hands out words borrowed from its source text. But
+nobody can hold two tokens at once: each one borrows the **tokenizer**,
+mutably, instead of the text. `main` doesn't compile.
+
+Fix `next_token`'s signature so tokens borrow from the source (`'a`).
+"""
+starter = """
+struct Tokens<'a> {
+    src: &'a str,
+    pos: usize,
+}
+
+impl<'a> Tokens<'a> {
+    fn new(src: &'a str) -> Tokens<'a> {
+        Tokens { src, pos: 0 }
+    }
+
+    fn next_token(&mut self) -> Option<&str> {
+        let bytes = self.src.as_bytes();
+        while self.pos < bytes.len() && bytes[self.pos] == b' ' {
+            self.pos += 1;
+        }
+        if self.pos == bytes.len() {
+            return None;
+        }
+        let start = self.pos;
+        while self.pos < bytes.len() && bytes[self.pos] != b' ' {
+            self.pos += 1;
+        }
+        Some(&self.src[start..self.pos])
+    }
+}
+
+fn main() {
+    let mut t = Tokens::new("raise  the dead");
+    let first = t.next_token();
+    let second = t.next_token();
+    println!("{first:?} {second:?}");
+}
+"""
+solution = """
+struct Tokens<'a> {
+    src: &'a str,
+    pos: usize,
+}
+
+impl<'a> Tokens<'a> {
+    fn new(src: &'a str) -> Tokens<'a> {
+        Tokens { src, pos: 0 }
+    }
+
+    fn next_token(&mut self) -> Option<&'a str> {
+        let bytes = self.src.as_bytes();
+        while self.pos < bytes.len() && bytes[self.pos] == b' ' {
+            self.pos += 1;
+        }
+        if self.pos == bytes.len() {
+            return None;
+        }
+        let start = self.pos;
+        while self.pos < bytes.len() && bytes[self.pos] != b' ' {
+            self.pos += 1;
+        }
+        Some(&self.src[start..self.pos])
+    }
+}
+
+fn main() {
+    let mut t = Tokens::new("raise  the dead");
+    let first = t.next_token();
+    let second = t.next_token();
+    println!("{first:?} {second:?}");
+}
+"""
+hints = [
+    "E0499: `t` borrowed as mutable twice. With `&mut self` as the only reference input, elision gives the result `self`'s lifetime.",
+    "The tokens really come from `src`, which lives for `'a`, longer than any one call.",
+    "`fn next_token(&mut self) -> Option<&'a str>`",
+]
+lesson = """
+Elision guessed "the result borrows from `self`", which was safe but too
+strict: every token locked the whole tokenizer. Naming `'a` tells the
+truth: tokens borrow the **text**, so you can keep many, even after the
+tokenizer is gone.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn splits_on_spaces() {
+        let mut t = Tokens::new("  raise  the dead ");
+        assert_eq!(t.next_token(), Some("raise"));
+        assert_eq!(t.next_token(), Some("the"));
+        assert_eq!(t.next_token(), Some("dead"));
+        assert_eq!(t.next_token(), None);
+        assert_eq!(Tokens::new("").next_token(), None);
+    }
+
+    #[test]
+    fn tokens_outlive_the_tokenizer() {
+        let src = String::from("bone dust");
+        let (a, b);
+        {
+            let mut t = Tokens::new(&src);
+            a = t.next_token();
+            b = t.next_token();
+        }
+        assert_eq!(a, Some("bone"));
+        assert_eq!(b, Some("dust"));
+    }
+'''

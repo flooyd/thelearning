@@ -1,0 +1,9 @@
+id = "qes04-010-trabajar"
+floor = 4
+after = "es04-010-tengo-que"
+
+[exercise]
+kind = "fill"
+prompt = "I have to work."
+sentence = "Tengo que ___."
+answers = ["trabajar"]

@@ -1,0 +1,21 @@
+id = "q06-009-no-lifetime"
+floor = 6
+book = "10.3"
+concepts = ["lifetimes"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn shorter(x: &str, y: &str) -> &str {
+    if x.len() < y.len() { x } else { y }
+}
+
+fn main() {
+    println!("{}", shorter("ab", "abc"));
+}
+'''
+choices = ["With two reference inputs, Rust can't tell which one the result borrows from", "`&str` can't be returned from a function", "`len` needs `&mut`"]
+answer = 0
+error_line = 1
+explanation = """
+E0106: missing lifetime specifier. Write `fn shorter<'a>(x: &'a str, y: &'a str) -> &'a str` to say the result borrows from both.
+"""

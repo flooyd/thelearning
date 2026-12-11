@@ -1,0 +1,29 @@
+id = "es04-101-veleta-camino"
+title = "¿Cómo llego?"
+title_en = "How do I get there?"
+floor = 4
+topic = "Boss"
+xp = 40
+words = [
+    { es = "disculpe", en = "excuse me" },
+    { es = "sigue", en = "keep going" },
+    { es = "dobla", en = "turn" },
+    { es = "la cuadra", en = "the block" },
+    { es = "al lado de", en = "next to" },
+    { es = "enfrente de", en = "across from" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Excuse me, where is the church?**"
+answers = ["Disculpe, ¿dónde está la iglesia?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Keep going straight two blocks and turn right.**"
+answers = ["Sigue todo derecho dos cuadras y dobla a la derecha."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The pharmacy is next to the bank, across from the park.**"
+answers = ["La farmacia está al lado del banco, enfrente del parque."]

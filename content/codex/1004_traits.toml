@@ -1,0 +1,32 @@
+id = "traits"
+title = "Traits"
+book = "10.2"
+summary = "Shared behaviour: a set of methods a type promises to have."
+body = """
+A **trait** lists method signatures: `trait Summary { fn summarize(&self) -> String; }`. A type **implements** it with `impl Summary for Banner { ... }`, writing its own version of each method.
+
+Code can then rely on the behaviour without knowing the type. Standard traits work the same way: `Display` for `{}`, `PartialOrd` for `<`, `Add` for `+`.
+
+The rule: you may implement a trait for a type if either the trait or the type is yours. That keeps two crates from fighting over the same impl.
+"""
+example = """
+trait Summary {
+    fn summarize(&self) -> String;
+}
+
+struct Banner {
+    motto: String,
+}
+
+impl Summary for Banner {
+    fn summarize(&self) -> String {
+        format!("Banner: {}", self.motto)
+    }
+}
+
+fn main() {
+    let b = Banner { motto: String::from("Fearless") };
+    println!("{}", b.summarize());
+}
+"""
+doc_says = "A trait is a promise. The compiler makes sure every implementor keeps it."

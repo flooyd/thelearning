@@ -1,0 +1,29 @@
+id = "struct-lifetimes"
+title = "Structs that borrow"
+book = "10.3"
+summary = "A struct holding a reference needs a lifetime parameter."
+body = """
+`struct Excerpt<'a> { part: &'a str }` holds a slice of someone else's text without copying it. The `'a` says an `Excerpt` can't outlive that text.
+
+Every use names it: `impl<'a> Excerpt<'a>`, or `Excerpt<'_>` to let elision fill it in.
+
+Methods can return references with the struct's own `'a` (not `&self`'s), so what they hand out stays valid after the struct is gone. That's how zero-copy parsers work.
+"""
+example = """
+struct Excerpt<'a> {
+    part: &'a str,
+}
+
+impl<'a> Excerpt<'a> {
+    fn part(&self) -> &'a str {
+        self.part
+    }
+}
+
+fn main() {
+    let text = String::from("The crab escaped. Nobody knows how.");
+    let e = Excerpt { part: &text[..16] };
+    println!("{}", e.part());
+}
+"""
+doc_says = "A struct with a reference inside is on a leash: it can't outlive what it points to."

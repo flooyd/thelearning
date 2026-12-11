@@ -1,0 +1,86 @@
+id = "f06-016-matrix-of-power"
+title = "The Matrix of Power"
+floor = 6
+book = "10.2"
+concepts = ["traits", "operator-traits"]
+difficulty = 4
+xp = 35
+prompt = """
+Two 2x2 rune grids combine by adding each cell to the one in the same
+place. The sages want to write it as `a + b`.
+
+`+` is the trait `std::ops::Add`. Implement it for `Matrix`: set
+`type Output = Matrix;` and write `fn add(self, other: Matrix) -> Matrix`.
+"""
+starter = """
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Matrix {
+    cells: [[i64; 2]; 2],
+}
+
+fn main() {
+    let a = Matrix { cells: [[1, 2], [3, 4]] };
+    let b = Matrix { cells: [[10, 20], [30, 40]] };
+    println!("{:?}", a + b);
+}
+"""
+solution = """
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+struct Matrix {
+    cells: [[i64; 2]; 2],
+}
+
+impl Add for Matrix {
+    type Output = Matrix;
+
+    fn add(self, other: Matrix) -> Matrix {
+        let mut cells = [[0; 2]; 2];
+        for r in 0..2 {
+            for c in 0..2 {
+                cells[r][c] = self.cells[r][c] + other.cells[r][c];
+            }
+        }
+        Matrix { cells }
+    }
+}
+
+fn main() {
+    let a = Matrix { cells: [[1, 2], [3, 4]] };
+    let b = Matrix { cells: [[10, 20], [30, 40]] };
+    println!("{:?}", a + b);
+}
+"""
+hints = [
+    "E0369: `+` can't be applied to `Matrix`. Operators are traits: `a + b` means `Add::add(a, b)`.",
+    "`impl Add for Matrix { type Output = Matrix; fn add(self, other: Matrix) -> Matrix { ... } }`",
+    "Two nested `for` loops over `0..2`, adding `self.cells[r][c] + other.cells[r][c]` into a new array.",
+]
+lesson = """
+Operators in Rust are ordinary traits from `std::ops`. Implement `Add`
+and `+` just works, with the compiler checking the types on both sides.
+`type Output` names what `+` produces. (The Book returns to this in
+chapter 20, with operator overloading.)
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn adds_cell_by_cell() {
+        let a = Matrix { cells: [[1, 2], [3, 4]] };
+        let b = Matrix { cells: [[10, 20], [30, 40]] };
+        assert_eq!(a + b, Matrix { cells: [[11, 22], [33, 44]] });
+    }
+
+    #[test]
+    fn zero_and_negatives() {
+        let z = Matrix { cells: [[0, 0], [0, 0]] };
+        let m = Matrix { cells: [[-5, 7], [0, -1]] };
+        assert_eq!(m + z, m);
+        assert_eq!(m + m + m, Matrix { cells: [[-15, 21], [0, -3]] });
+    }
+'''

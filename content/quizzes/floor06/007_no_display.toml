@@ -1,0 +1,23 @@
+id = "q06-007-no-display"
+floor = 6
+book = "10.2"
+concepts = ["display"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+#[derive(Debug)]
+struct Gem {
+    carats: u32,
+}
+
+fn main() {
+    let g = Gem { carats: 3 };
+    println!("{g}");
+}
+'''
+choices = ["`{}` needs `Display`, which can't be derived: write it, or use `{:?}`", "`carats` must be `pub`", "`Debug` and `Display` can't both exist"]
+answer = 0
+error_line = 8
+explanation = """
+`#[derive(Debug)]` gives `{:?}` only. `{}` needs `impl fmt::Display for Gem` (E0277).
+"""

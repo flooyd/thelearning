@@ -49,10 +49,21 @@ pub enum Sfx {
     /// The lid sliding off and spinning to rest, faster and faster: the
     /// pot is won over.
     LidOff,
+    /// A rusty pivot squeaking round and a tap on iron: the weathervane
+    /// is hit.
+    Creak,
+    /// The church bell tolling twice: the weathervane points true.
+    Bell,
+    /// Tick, tock, and the hammer nudging a bell once: the alarm clock
+    /// is hit.
+    Tick,
+    /// The alarm going off: the hammer rattling between two bells: the
+    /// clock wakes up.
+    Alarm,
 }
 
 impl Sfx {
-    pub const ALL: [Sfx; 25] = [
+    pub const ALL: [Sfx; 29] = [
         Sfx::Key,
         Sfx::KeySpace,
         Sfx::KeyEnter,
@@ -78,13 +89,17 @@ impl Sfx {
         Sfx::Coins,
         Sfx::Lid,
         Sfx::LidOff,
+        Sfx::Creak,
+        Sfx::Bell,
+        Sfx::Tick,
+        Sfx::Alarm,
     ];
 
     /// How many random variants to pre-render.
     pub fn variants(self) -> u32 {
         match self {
             Sfx::Key => 5,
-            Sfx::CardFlip | Sfx::PinataHit | Sfx::Clang | Sfx::Lid => 3,
+            Sfx::CardFlip | Sfx::PinataHit | Sfx::Clang | Sfx::Lid | Sfx::Creak | Sfx::Tick => 3,
             _ => 1,
         }
     }
@@ -122,6 +137,25 @@ fn ceramic_tick(hz: f32, seed: u32) -> Vec<f32> {
         *s = (o[0].sine(hz) + 0.6 * o[1].sine(hz * 2.3) + 0.3 * o[2].sine(hz * 3.9))
             * (-t / 0.018).exp()
             + n.sample() * (-t / 0.002).exp() * 0.5;
+    }
+    b
+}
+
+/// A struck bell: inharmonic partials (ratio, gain, decay s) over `hz`,
+/// with a short metallic strike transient.
+fn bell(hz: f32, partials: &[(f32, f32, f32)], len: f32, seed: u32) -> Vec<f32> {
+    let mut b = buffer(len);
+    let mut oscs: Vec<Osc> = partials.iter().map(|_| Osc::default()).collect();
+    let mut n = Noise::new(seed);
+    for (i, s) in b.iter_mut().enumerate() {
+        let t = t_of(i);
+        *s = partials
+            .iter()
+            .zip(oscs.iter_mut())
+            .map(|(&(m, g, dec), o)| o.sine(hz * m) * g * (-t / dec).exp())
+            .sum::<f32>()
+            * (t / 0.002).min(1.0);
+        *s += n.sample() * (-t / 0.003).exp() * 0.25;
     }
     b
 }
@@ -385,6 +419,90 @@ pub fn render(sfx: Sfx, variant: u32) -> Vec<f32> {
                 );
                 at += gap;
                 gap = (gap * 0.86).max(0.012);
+                k += 1;
+            }
+            b
+        }
+        Sfx::Creak => {
+            // Stick-slip: a bandpassed buzz whose pitch and grain rate
+            // glide up and back as the pivot turns, then an iron tap.
+            let mut b = buffer(0.55);
+            let (mut o, mut f, mut n) = (Osc::default(), Svf::default(), Noise::new(17 + variant));
+            let base = 700.0 * (1.0 + 0.08 * variant as f32);
+            let mut phase = 0.0f32;
+            for (i, s) in b.iter_mut().enumerate() {
+                let t = t_of(i);
+                let glide = (t / 0.4 * std::f32::consts::PI).sin().max(0.0);
+                let rate = 40.0 + 50.0 * glide;
+                phase = (phase + rate / SRF).fract();
+                let grain = (-phase * 12.0).exp();
+                let x = o.saw(base * (1.0 + 0.5 * glide)) * 0.7 + n.sample() * 0.3;
+                *s = f.bp(x, base * 2.0 * (1.0 + 0.4 * glide), 3.0) * grain * ad(t, 0.02, 0.15);
+            }
+            let tap = bell(
+                1150.0,
+                &[(1.0, 0.6, 0.06), (2.7, 0.3, 0.03), (5.1, 0.15, 0.02)],
+                0.2,
+                5 + variant,
+            );
+            mix_in(&mut b, &tap, 0.0, 0.6);
+            b
+        }
+        Sfx::Bell => {
+            // A bronze church bell: hum, prime, minor third, fifth and
+            // nominal, long decays; struck twice.
+            let parts = [
+                (0.5, 0.45, 1.4),
+                (1.0, 0.6, 1.0),
+                (1.19, 0.35, 0.8),
+                (1.5, 0.25, 0.6),
+                (2.0, 0.3, 0.5),
+                (2.66, 0.12, 0.3),
+            ];
+            let mut b = buffer(1.8);
+            let toll = bell(392.0, &parts, 1.8, 9);
+            mix_in(&mut b, &toll, 0.0, 0.6);
+            mix_in(&mut b, &toll, 0.75, 0.45);
+            b
+        }
+        Sfx::Tick => {
+            // Tick, tock (a hollow wooden click each), then one small ding.
+            let mut b = buffer(0.6);
+            let pitch = 1.0 + 0.06 * variant as f32;
+            mix_in(
+                &mut b,
+                &ceramic_tick(2400.0 * pitch, 70 + variant),
+                0.0,
+                0.6,
+            );
+            mix_in(
+                &mut b,
+                &ceramic_tick(1700.0 * pitch, 80 + variant),
+                0.13,
+                0.6,
+            );
+            let ding = bell(
+                1320.0 * pitch,
+                &[(1.0, 0.5, 0.25), (2.4, 0.25, 0.12), (4.1, 0.1, 0.06)],
+                0.35,
+                3 + variant,
+            );
+            mix_in(&mut b, &ding, 0.26, 0.45);
+            b
+        }
+        Sfx::Alarm => {
+            // The hammer rattling between two bells, about 18 strikes a
+            // second, fading out as he settles.
+            let mut b = buffer(1.3);
+            let parts = [(1.0, 0.5, 0.12), (2.76, 0.3, 0.06), (5.4, 0.15, 0.03)];
+            let left = bell(1250.0, &parts, 0.2, 21);
+            let right = bell(1480.0, &parts, 0.2, 22);
+            let mut at = 0.0;
+            let mut k = 0;
+            while at < 1.05 {
+                let g = 0.5 * (1.0 - 0.6 * at);
+                mix_in(&mut b, if k % 2 == 0 { &left } else { &right }, at, g);
+                at += 1.0 / 18.0;
                 k += 1;
             }
             b

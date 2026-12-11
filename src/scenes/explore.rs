@@ -1412,11 +1412,14 @@ impl ExploreScene {
                 self.boss_beaten = true;
                 if self.spanish() {
                     // The piñata bursts; the scale spills its coins; the
-                    // pot's lid spins off.
+                    // pot's lid spins off; the church bell tolls; the
+                    // alarm clock goes off.
                     let id = self.room.boss.as_ref().map_or("", |b| b.boss_id.as_str());
                     audio::play(match id {
                         "es01-pinata" => Sfx::Candy,
                         "es03-olla" => Sfx::LidOff,
+                        "es04-veleta" => Sfx::Bell,
+                        "es05-despertador" => Sfx::Alarm,
                         _ => Sfx::Coins,
                     });
                 }

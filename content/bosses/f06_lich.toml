@@ -1,0 +1,25 @@
+# Floor 6's boss. Schema: src/boss.rs; art: src/art/lich.rs.
+id = "f06-lich"
+name = "The Lifetime Lich"
+floor = 6
+challenge = "Face the Lifetime Lich"
+doc_warning = "The **Lifetime Lich**. It hoards references and binds them to the wrong things, so nothing it hands out can be kept. Name the **right lifetimes** and its spells unravel!"
+doc_victory = "Every borrow points where it should, and nothing dangles. The Lich's phylactery is just... a well-typed struct now. The Hall of Forms is ours!"
+
+[[stages]]
+puzzle = "f06-101-lich-tokens"
+taunt = "Take a token, crab. Just ONE. My tokenizer holds the rest... forever."
+
+[[stages]]
+puzzle = "f06-102-lich-pairs"
+taunt = "Two references in, two out. Which came from where? Even I forget."
+
+[[stages]]
+puzzle = "f06-103-lich-grimoire"
+taunt = "My grimoire outlives every list you build. Can YOUR answers?"
+
+[lines]
+compile_error = ["Borrowed value does not live long enough. Like you.", "Missing lifetime specifier! Mine is eternal.", "E0106, E0499... music to my bones."]
+wrong = ["Your borrows crumble to dust.", "Wrong! The reference outlived its welcome.", "Dangling, dangling..."]
+hit = ["You named it... 'a?!", "My bindings... loosen..."]
+defeat = "My references... all valid... I cannot... dangle..."

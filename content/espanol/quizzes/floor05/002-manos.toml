@@ -1,0 +1,9 @@
+id = "qes05-002-manos"
+floor = 5
+after = "es05-002-me-bano"
+
+[exercise]
+kind = "choose"
+prompt = "**Me lavo las manos.** means..."
+choices = ["I wash my hands.", "I wash my face.", "I wash the plates."]
+answer = 0

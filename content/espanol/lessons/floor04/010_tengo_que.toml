@@ -1,0 +1,50 @@
+id = "es04-010-tengo-que"
+title = "Tengo que"
+title_en = "I have to"
+floor = 4
+topic = "Plans"
+xp = 25
+notes = """
+**Tener que** + an infinitive is *to have to*: **tengo que trabajar**, I have to work. **Tienes que estudiar**: you have to study.
+
+Line them up: **quiero ir** (I want to go), **voy a ir** (I'm going to go), **tengo que ir** (I have to go). Each time: a verb, then the infinitive.
+"""
+words = [
+    { es = "tengo que", en = "I have to" },
+    { es = "tienes que", en = "you have to" },
+    { es = "tiene que", en = "he has to, she has to" },
+    { es = "trabajar", en = "to work" },
+    { es = "estudiar", en = "to study" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Tengo que estudiar.** means..."
+choices = ["I have to study.", "I want to study.", "I'm going to study."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "You have to work tomorrow."
+sentence = "Tienes ___ trabajar mañana."
+answers = ["que"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I have to go to the bank.**"
+answers = ["Tengo que ir al banco.", "Yo tengo que ir al banco."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She has to study on Monday.**"
+answers = ["Ella tiene que estudiar el lunes.", "Tiene que estudiar el lunes.", "El lunes ella tiene que estudiar."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I want to go to the park.**"
+answers = ["Quiero ir al parque.", "Yo quiero ir al parque."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **My dad has to work on Saturday.**"
+words = ["Mi", "papá", "tiene", "que", "trabajar", "el", "sábado."]

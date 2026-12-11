@@ -1,0 +1,27 @@
+id = "generics"
+title = "Generic functions"
+book = "10.1"
+summary = "Write a function once, for many types."
+body = """
+A **type parameter** in angle brackets stands for "some type, chosen by the caller": `fn largest<T>(list: &[T]) -> &T`. The compiler makes a copy for every type you actually use, so generic code is as fast as hand-written code.
+
+Inside, you may only do what works for **every** possible `T`. Comparing with `>` doesn't (some types have no order), so you add a **bound**: `T: PartialOrd`.
+
+The error messages guide you: when an operation is missing, rustc names the trait that would allow it.
+"""
+example = """
+fn largest<T: PartialOrd>(list: &[T]) -> &T {
+    let mut largest = &list[0];
+    for item in list {
+        if item > largest {
+            largest = item;
+        }
+    }
+    largest
+}
+
+fn main() {
+    println!("{} {}", largest(&[3, 9, 2]), largest(&['a', 'z', 'q']));
+}
+"""
+doc_says = "Generic code costs nothing at run time: the compiler writes the copies for you."

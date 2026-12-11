@@ -1,0 +1,54 @@
+id = "es05-007-fui"
+title = "Fui"
+title_en = "I went"
+floor = 5
+topic = "Past tense"
+xp = 25
+notes = """
+**Ir** is irregular in the past too: **fui** (I went), **fuiste** (you went), **fue** (he, she went), **fuimos** (we went). **Ayer fui al mercado.**
+
+A surprise: **ser** has exactly the same past! **Fue** can be *she went* or *it was*: **la cena fue muy rica**, dinner was delicious. The rest of the sentence tells you which.
+
+**El fin de semana**: the weekend.
+"""
+words = [
+    { es = "fui", en = "I went; I was" },
+    { es = "fuiste", en = "you went; you were" },
+    { es = "fue", en = "he went, she went; it was" },
+    { es = "fuimos", en = "we went; we were" },
+    { es = "el fin de semana", en = "the weekend" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Adónde fuiste ayer?** means..."
+choices = ["Where did you go yesterday?", "Where are you going tomorrow?", "Where were you from?"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "Yesterday I went to the market."
+sentence = "Ayer ___ al mercado."
+answers = ["fui"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **We went to the park on the weekend.**"
+answers = ["Fuimos al parque el fin de semana.", "El fin de semana fuimos al parque.", "Nosotros fuimos al parque el fin de semana."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She went to the church on Sunday.**"
+answers = ["Ella fue a la iglesia el domingo.", "Fue a la iglesia el domingo.", "El domingo ella fue a la iglesia.", "El domingo fue a la iglesia."]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La cena fue muy rica.** means..."
+choices = ["Dinner was delicious.", "Dinner went somewhere delicious.", "Dinner is delicious."]
+answer = 0
+explain = "Here **fue** is from **ser**: *it was*."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Last night I went to the station by bus.**"
+words = ["Anoche", "fui", "a", "la", "estación", "en", "camión."]

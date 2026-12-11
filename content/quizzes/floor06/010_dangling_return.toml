@@ -1,0 +1,22 @@
+id = "q06-010-dangling-return"
+floor = 6
+book = "10.3"
+concepts = ["lifetimes", "dangling-references"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn make() -> &'static str {
+    let s = String::from("spell");
+    &s
+}
+
+fn main() {
+    println!("{}", make());
+}
+'''
+choices = ["`s` is dropped when `make` returns, so the reference would dangle", "`'static` is not a real lifetime", "`String::from` needs `mut`"]
+answer = 0
+error_line = 3
+explanation = """
+E0515: you can't return a reference to a local. No annotation extends a value's life; return the `String` itself.
+"""

@@ -1,0 +1,22 @@
+id = "q06-012-struct-ref"
+floor = 6
+book = "10.3"
+concepts = ["struct-lifetimes"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Label {
+    text: &str,
+}
+
+fn main() {
+    let l = Label { text: "relic" };
+    println!("{}", l.text);
+}
+'''
+choices = ["A struct holding a reference needs a lifetime: `Label<'a>` with `&'a str`", "Structs can only hold `String`, never `&str`", "`text` must be `pub`"]
+answer = 0
+error_line = 2
+explanation = """
+E0106: the struct must say how long its borrow lasts. `struct Label<'a> { text: &'a str }` ties a `Label` to the text it points into.
+"""

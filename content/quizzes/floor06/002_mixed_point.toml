@@ -1,0 +1,23 @@
+id = "q06-002-mixed-point"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+struct Pair<T> {
+    a: T,
+    b: T,
+}
+
+fn main() {
+    let p = Pair { a: 1, b: 'x' };
+    println!("{} {}", p.a, p.b);
+}
+'''
+choices = ["Both fields share one `T`, so they must be the same type", "Structs can't hold a `char`", "`Pair` needs `#[derive(Debug)]`"]
+answer = 0
+error_line = 7
+explanation = """
+`a: 1` makes `T` an integer, so `b` must be one too (E0308). For different types, give the struct two parameters: `Pair<T, U>`.
+"""

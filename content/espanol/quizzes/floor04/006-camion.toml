@@ -1,0 +1,8 @@
+id = "qes04-006-camion"
+floor = 4
+after = "es04-006-en-camion"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **I go by bus.**"
+answers = ["Voy en camión.", "Yo voy en camión."]

@@ -54,7 +54,7 @@ done
 | `quiz` | A bug's quiz in the Guard Room (or `TLOR_ROOM`); `TLOR_QUIZ=<id>` picks it. `quiz-right` / `quiz-wrong`: answered (squash, or the explanation and the error line marked) |
 | `pause` | Floor 1 with the pause menu open. `TLOR_CODE_SIZE=small\|medium\|large` (any scene) overrides the code-size setting; check terminals at Large |
 | `terminal-codex` | Terminal 1 open, then F3: Codex with only that puzzle's pages unlocked (locked rows) |
-| `terminal-hover` | Terminal `TLOR_STATION` (default 0) with the code-assist card pinned on the last occurrence of `TLOR_TEXT` (default `main`), references highlighted |
+| `terminal-hover` | Terminal `TLOR_STATION` (default 0; `TLOR_STATION` also picks the terminal for `terminal`, `terminal-error`, `terminal-tests` and `terminal-solved`) with the code-assist card pinned on the last occurrence of `TLOR_TEXT` (default `main`), references highlighted |
 | `terminal-complete` | ... with `TLOR_TEXT` typed on a new line in `main` and completion open (e.g. `let n = Pl`, or `s.` after a `let s = String::from("a");` line) |
 | `boss-beaten` / `boss-rematch` | The boss room with every stage won, hero by the boss (its Rematch pill); ... and the rematch's first stage open |
 | `study` | The "Read first" Book card for `TLOR_ROOM` (every other dev scene skips the card) |

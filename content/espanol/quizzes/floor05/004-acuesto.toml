@@ -1,0 +1,9 @@
+id = "qes05-004-acuesto"
+floor = 5
+after = "es05-004-primero-luego"
+
+[exercise]
+kind = "fill"
+prompt = "At night I go to bed."
+sentence = "Por la noche me ___."
+answers = ["acuesto"]

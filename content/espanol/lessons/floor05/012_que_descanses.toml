@@ -1,0 +1,53 @@
+id = "es05-012-que-descanses"
+title = "¡Que descanses!"
+title_en = "Rest well!"
+floor = 5
+topic = "The inn"
+xp = 25
+notes = """
+**Dormir** is to sleep, and its **o** stretches to **ue**: **duermo**, **duermes**, **duerme**. (Like **puedo** and **me acuesto**.)
+
+Sleepy? Like hunger, you **have** it: **tengo sueño**.
+
+At bedtime in México: **¡Buenas noches! ¡Que descanses!** Good night, rest well!
+"""
+words = [
+    { es = "dormir", en = "to sleep" },
+    { es = "duermo", en = "I sleep" },
+    { es = "duermes", en = "you sleep" },
+    { es = "duerme", en = "he sleeps, she sleeps" },
+    { es = "tengo sueño", en = "I'm sleepy", note = "el sueño: sleepiness; also a dream" },
+    { es = "¡que descanses!", en = "rest well!" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Tengo sueño.** means..."
+choices = ["I'm sleepy.", "I'm sleeping.", "I'm thirsty."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I sleep eight hours."
+sentence = "___ ocho horas."
+answers = ["Duermo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you sleep well?**"
+answers = ["¿Duermes bien?", "¿Tú duermes bien?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I'm sleepy and I'm going to sleep.**"
+answers = ["Tengo sueño y voy a dormir.", "Yo tengo sueño y voy a dormir."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Good night! Rest well!**"
+answers = ["¡Buenas noches! ¡Que descanses!"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The cat sleeps on the bed.**"
+words = ["El", "gato", "duerme", "en", "la", "cama."]

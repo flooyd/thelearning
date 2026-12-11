@@ -1,0 +1,55 @@
+id = "es05-005-ayer"
+title = "Ayer cociné"
+title_en = "Yesterday I cooked"
+floor = 5
+topic = "Past tense"
+xp = 25
+notes = """
+To tell what happened, Spanish uses the **pretérito**. For **-ar** verbs, drop the -ar and add **-é**, **-aste**, **-ó**: **cociné** (I cooked), **cocinaste** (you cooked), **cocinó** (he, she cooked).
+
+The accent is everything: **cocino** is *I cook*, **cocinó** is *she cooked*. Same letters, a different day!
+
+**Ayer** (yesterday) and **anoche** (last night) put you in the past: **ayer compré pan**.
+"""
+words = [
+    { es = "ayer", en = "yesterday" },
+    { es = "anoche", en = "last night" },
+    { es = "cociné", en = "I cooked" },
+    { es = "cocinaste", en = "you cooked" },
+    { es = "cocinó", en = "he cooked, she cooked" },
+    { es = "compré", en = "I bought" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Ayer cociné arroz.** means..."
+choices = ["Yesterday I cooked rice.", "Today I cook rice.", "Yesterday she cooked rice."]
+answer = 0
+
+[[exercises]]
+kind = "choose"
+prompt = "**Cocinó** means..."
+choices = ["he or she cooked", "I cook", "I cooked"]
+answer = 0
+explain = "The accent on the **ó** makes it the past, for él or ella."
+
+[[exercises]]
+kind = "fill"
+prompt = "Yesterday I bought bread."
+sentence = "Ayer ___ pan."
+answers = ["compré"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Did you cook last night?**"
+answers = ["¿Cocinaste anoche?", "¿Tú cocinaste anoche?", "¿Anoche cocinaste?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **My grandmother cooked the soup.**"
+answers = ["Mi abuela cocinó la sopa."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Last night I cooked rice and beans.**"
+words = ["Anoche", "cociné", "arroz", "y", "frijoles."]

@@ -1,5 +1,6 @@
 id = "es03-cocina"
 name = "La Cocina de la Abuela"
+next = "es04-calle"
 boss = "es03-olla"
 map = """
 ###^#####<^######^###

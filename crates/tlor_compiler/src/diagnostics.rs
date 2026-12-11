@@ -79,7 +79,16 @@ pub fn parse(stderr: &str, max_line: usize) -> Vec<Diagnostic> {
             if d.message.starts_with("aborting due to") {
                 return None;
             }
+            // "N warnings emitted" too; it would also count hidden code's.
+            if level == Level::Warning && d.spans.is_empty() && d.message.contains("emitted") {
+                return None;
+            }
             let primary = d.spans.iter().find(|s| s.is_primary);
+            // A warning in hidden code (support, tests) is nothing the
+            // player can act on. (Errors there still show: content bugs.)
+            if level == Level::Warning && primary.is_some_and(|s| s.line_start > max_line) {
+                return None;
+            }
             let (line, column, end_line, end_column) = match primary {
                 Some(s) if s.line_start <= max_line => (
                     Some(s.line_start),
@@ -124,5 +133,15 @@ mod tests {
         let d = parse(&format!("{a}\nnot json\n{b}"), 10);
         assert_eq!(d.len(), 1);
         assert_eq!(d[0].line, None);
+    }
+
+    #[test]
+    fn drops_warnings_from_hidden_code() {
+        let mine = r#"{"message":"unused variable","code":null,"level":"warning","spans":[{"line_start":3,"column_start":9,"is_primary":true}],"rendered":""}"#;
+        let hidden = r#"{"message":"function `rng` is never used","code":null,"level":"warning","spans":[{"line_start":40,"column_start":1,"is_primary":true}],"rendered":""}"#;
+        let summary = r#"{"message":"2 warnings emitted","code":null,"level":"warning","spans":[],"rendered":""}"#;
+        let d = parse(&format!("{mine}\n{hidden}\n{summary}"), 10);
+        assert_eq!(d.len(), 1);
+        assert_eq!(d[0].line, Some(3));
     }
 }

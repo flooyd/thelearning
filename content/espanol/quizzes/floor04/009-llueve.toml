@@ -1,0 +1,8 @@
+id = "qes04-009-llueve"
+floor = 4
+after = "es04-009-hace-calor"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **It's raining and it's cold.**"
+answers = ["Llueve y hace frío."]

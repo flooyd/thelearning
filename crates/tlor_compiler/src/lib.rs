@@ -36,6 +36,13 @@ pub struct RunRequest {
     /// Hidden test code (bodies of `#[test]` fns). When present the code is
     /// built with `rustc --test` and the test binary is run.
     pub tests: Option<String>,
+    /// Hidden helper code (e.g. a stand-in `mod rand`), placed after the
+    /// player's code and before the tests.
+    pub support: Option<String>,
+    /// Fed to the program's standard input (closed when it runs out).
+    pub stdin: Option<String>,
+    /// Command-line arguments for the program (not used with tests).
+    pub args: Vec<String>,
     /// Max time for `rustc` itself.
     pub compile_timeout: Duration,
     /// Max time for the produced binary.
@@ -47,6 +54,9 @@ impl RunRequest {
         Self {
             source: source.into(),
             tests: None,
+            support: None,
+            stdin: None,
+            args: Vec::new(),
             compile_timeout: COMPILE_TIMEOUT,
             run_timeout: RUN_TIMEOUT,
         }
@@ -57,11 +67,29 @@ impl RunRequest {
         self
     }
 
+    pub fn with_support(mut self, support: impl Into<String>) -> Self {
+        self.support = Some(support.into());
+        self
+    }
+
+    pub fn with_stdin(mut self, stdin: impl Into<String>) -> Self {
+        self.stdin = Some(stdin.into());
+        self
+    }
+
+    pub fn with_args<S: Into<String>>(mut self, args: impl IntoIterator<Item = S>) -> Self {
+        self.args = args.into_iter().map(Into::into).collect();
+        self
+    }
+
     /// The JSON body sent to `tlor-server` (timeouts stay server-side).
     pub fn to_wire(&self) -> WireRequest {
         WireRequest {
             source: self.source.clone(),
             tests: self.tests.clone(),
+            support: self.support.clone(),
+            stdin: self.stdin.clone(),
+            args: self.args.clone(),
         }
     }
 }
@@ -72,14 +100,39 @@ pub struct WireRequest {
     pub source: String,
     #[serde(default)]
     pub tests: Option<String>,
+    #[serde(default)]
+    pub support: Option<String>,
+    #[serde(default)]
+    pub stdin: Option<String>,
+    #[serde(default)]
+    pub args: Vec<String>,
 }
+
+/// Most command-line arguments a request may carry (the body size limit
+/// caps everything else).
+pub const MAX_ARGS: usize = 32;
 
 impl WireRequest {
     /// A request with the default (server-enforced) limits.
     pub fn into_request(self) -> RunRequest {
         let mut r = RunRequest::new(self.source);
         r.tests = self.tests;
+        r.support = self.support;
+        r.stdin = self.stdin;
+        r.args = self.args;
         r
+    }
+
+    /// Why the server should refuse this request, if it should.
+    pub fn problem(&self) -> Option<String> {
+        if self.args.len() > MAX_ARGS {
+            return Some(format!("too many arguments (max {MAX_ARGS})"));
+        }
+        let nul = |s: &str| s.contains('\0');
+        if self.args.iter().any(|a| nul(a)) {
+            return Some("arguments may not contain NUL".into());
+        }
+        None
     }
 }
 
@@ -159,6 +212,27 @@ mod tests {
             serde_json::from_str(r#"{"source":"fn main(){}","compile_timeout":9999}"#).unwrap();
         let r = w.into_request();
         assert_eq!(r.compile_timeout, COMPILE_TIMEOUT);
-        assert!(r.tests.is_none());
+        assert!(r.tests.is_none() && r.stdin.is_none() && r.args.is_empty());
+    }
+
+    #[test]
+    fn wire_request_carries_stdin_args_and_support() {
+        let r = RunRequest::new("fn main(){}")
+            .with_stdin("5\n")
+            .with_args(["a", "b"])
+            .with_support("mod rand {}");
+        let w: WireRequest =
+            serde_json::from_str(&serde_json::to_string(&r.to_wire()).unwrap()).unwrap();
+        assert!(w.problem().is_none());
+        let back = w.into_request();
+        assert_eq!(back.stdin.as_deref(), Some("5\n"));
+        assert_eq!(back.args, ["a", "b"]);
+        assert_eq!(back.support.as_deref(), Some("mod rand {}"));
+    }
+
+    #[test]
+    fn too_many_args_are_refused() {
+        let r = RunRequest::new("").with_args((0..=MAX_ARGS).map(|i| i.to_string()));
+        assert!(r.to_wire().problem().is_some());
     }
 }

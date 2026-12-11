@@ -1,0 +1,30 @@
+id = "es04-103-veleta-vamos"
+title = "¡Vamos!"
+title_en = "Let's go!"
+floor = 4
+topic = "Boss"
+xp = 50
+words = [
+    { es = "¿adónde?", en = "where to?" },
+    { es = "la estación", en = "the station" },
+    { es = "cerca", en = "near" },
+    { es = "lejos", en = "far" },
+    { es = "¿cuál?", en = "which?" },
+    { es = "vamos", en = "let's go" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where are you going? I'm going to the station.**"
+answers = ["¿Adónde vas? Voy a la estación.", "¿Adónde vas? Yo voy a la estación."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Is the station near? No, it's far. Let's go by bus!**"
+answers = ["¿La estación está cerca? No, está lejos. ¡Vamos en camión!", "¿Está cerca la estación? No, está lejos. ¡Vamos en camión!"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Which bus goes to the market?**"
+answers = ["¿Cuál camión va al mercado?", "¿Qué camión va al mercado?"]
+explain = "In México you'll hear both **¿cuál camión?** and **¿qué camión?**"

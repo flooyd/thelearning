@@ -47,10 +47,13 @@ src/
     pinata.rs        La Piñata Parlanchina (Spanish floor 1 boss)
     bascula.rs       La Báscula Regateadora (Spanish floor 2 boss)
     olla.rs          La Olla Gruñona (Spanish floor 3 boss): a grumpy clay pot
+    veleta.rs        La Veleta Mareada (Spanish floor 4 boss): a dizzy weathervane
+    despertador.rs   El Despertador Dormilón (Spanish floor 5 boss): a sleepy alarm clock
     unwrapper.rs     the Unwrapper (floor 5 boss): an unravelling mummy
+    lich.rs          the Lifetime Lich (floor 6 boss): a hovering crowned skeleton
     tiles.rs         floor/wall/terminal/torch drawing + glow lights; a Theme
-                     per floor (Cell, Vault, Forge, Archive; Hacienda and
-                     Mercado for Spanish), chalkboards
+                     per floor (Cell, Vault, Forge, Archive, Fault, Forms; Hacienda,
+                     Mercado, Cocina, Pueblo, Posada for Spanish), chalkboards
     particles.rs     sparks/confetti bursts, dust puffs, torch embers
   editor/
     buffer.rs        text model: cursor, selection, undo, indent, pairing (pure)

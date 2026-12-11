@@ -1,0 +1,9 @@
+id = "qes05-008-hizo"
+floor = 5
+after = "es05-008-hice"
+
+[exercise]
+kind = "choose"
+prompt = "**¿Qué hizo Lupita?** means..."
+choices = ["What did Lupita do?", "What does Lupita do?", "What did you do, Lupita?"]
+answer = 0

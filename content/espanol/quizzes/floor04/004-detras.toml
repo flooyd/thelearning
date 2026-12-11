@@ -1,0 +1,8 @@
+id = "qes04-004-detras"
+floor = 4
+after = "es04-004-al-lado"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **The bank is behind the church.**"
+answers = ["El banco está detrás de la iglesia."]

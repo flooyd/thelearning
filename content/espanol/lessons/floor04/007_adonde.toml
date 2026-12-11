@@ -1,0 +1,54 @@
+id = "es04-007-adonde"
+title = "¿Adónde vas?"
+title_en = "Where are you going?"
+floor = 4
+topic = "Questions"
+xp = 25
+notes = """
+**¿Dónde?** asks where something is. When you're going somewhere, ask **¿adónde?**, where to: **¿Adónde vas?**
+
+**¿De dónde?** asks where from: **¿De dónde eres?** **Soy de México.**
+
+**¿Cuál?** is which: **¿Cuál es tu casa?** And **¿cómo?**, how, works on its own too: **¿Cómo vas a la escuela?**
+
+Every question word wears an accent: **dónde, cuál, cómo**.
+"""
+words = [
+    { es = "¿adónde?", en = "where to?" },
+    { es = "¿de dónde eres?", en = "where are you from?" },
+    { es = "soy de", en = "I'm from" },
+    { es = "¿cuál?", en = "which?" },
+    { es = "¿cómo?", en = "how?" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Adónde vas?** means..."
+choices = ["Where are you going?", "Where are you?", "Where are you from?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where are you from?**"
+answers = ["¿De dónde eres?", "¿Tú de dónde eres?", "¿De dónde eres tú?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I'm from México.**"
+answers = ["Soy de México.", "Yo soy de México."]
+
+[[exercises]]
+kind = "fill"
+prompt = "Which one is your house?"
+sentence = "¿___ es tu casa?"
+answers = ["Cuál"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **How do you get to school?** (literally: how do you go)"
+answers = ["¿Cómo vas a la escuela?", "¿Tú cómo vas a la escuela?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Where is Lupita going tomorrow?**"
+words = ["¿Adónde", "va", "Lupita", "mañana?"]

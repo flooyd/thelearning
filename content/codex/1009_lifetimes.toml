@@ -1,0 +1,23 @@
+id = "lifetimes"
+title = "Lifetimes"
+book = "10.3"
+summary = "Annotations that tie how long returned references stay valid."
+body = """
+When a function returns a reference, the compiler must know **which input** it borrows from, to check the caller doesn't use it too long. With one reference input it can guess; with two it asks you.
+
+`fn longest<'a>(x: &'a str, y: &'a str) -> &'a str` says: the result is valid as long as **both** inputs are. `'a` is a generic parameter, like `T`, but for scopes.
+
+Lifetimes never make anything live longer. If a function creates a value, return the value itself (`String`), not a reference to it.
+"""
+example = """
+fn longest<'a>(x: &'a str, y: &'a str) -> &'a str {
+    if x.len() > y.len() { x } else { y }
+}
+
+fn main() {
+    let a = String::from("ignis");
+    let b = String::from("lux aeterna");
+    println!("{}", longest(&a, &b));
+}
+"""
+doc_says = "A lifetime is a promise you write and the compiler checks. It changes nothing at run time."

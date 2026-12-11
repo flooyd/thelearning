@@ -1,0 +1,9 @@
+id = "qes04-001-al"
+floor = 4
+after = "es04-001-voy"
+
+[exercise]
+kind = "fill"
+prompt = "She goes to the market."
+sentence = "Ella va ___ mercado."
+answers = ["al"]

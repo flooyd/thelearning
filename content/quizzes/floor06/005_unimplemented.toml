@@ -1,0 +1,25 @@
+id = "q06-005-unimplemented"
+floor = 6
+book = "10.2"
+concepts = ["traits"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+trait Speak {
+    fn speak(&self) -> String;
+}
+
+struct Crab;
+
+impl Speak for Crab {}
+
+fn main() {
+    println!("{}", Crab.speak());
+}
+'''
+choices = ["`impl Speak for Crab` doesn't write the required `speak` method", "Unit structs can't implement traits", "`speak` must be `pub`"]
+answer = 0
+error_line = 7
+explanation = """
+`speak` has no default body, so every implementor must provide one (E0046). Empty `impl` blocks only work when every method has a default.
+"""

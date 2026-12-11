@@ -1,0 +1,9 @@
+id = "qes05-005-cocino"
+floor = 5
+after = "es05-005-ayer"
+
+[exercise]
+kind = "choose"
+prompt = "Which one means *she cooked*?"
+choices = ["cocinó", "cocino", "cociné"]
+answer = 0

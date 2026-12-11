@@ -1,0 +1,9 @@
+id = "qes04-002-escuela"
+floor = 4
+after = "es04-002-el-pueblo"
+
+[exercise]
+kind = "choose"
+prompt = "**¿Dónde está la escuela?** The bug is looking for..."
+choices = ["the school", "the church", "the bank"]
+answer = 0

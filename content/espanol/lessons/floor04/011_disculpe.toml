@@ -1,0 +1,55 @@
+id = "es04-011-disculpe"
+title = "Disculpe"
+title_en = "Excuse me"
+floor = 4
+topic = "Directions"
+xp = 25
+notes = """
+Lost? Stop someone politely: **disculpe** (excuse me). Then ask: **¿cómo llego a la iglesia?** How do I get to the church?
+
+The answer: **sigue todo derecho** (keep going straight), **dobla a la derecha** (turn right). In México distances come in **cuadras**, blocks: **a dos cuadras**, two blocks away.
+
+**La primera calle** is the first street; the second is **la segunda**.
+"""
+words = [
+    { es = "disculpe", en = "excuse me" },
+    { es = "¿cómo llego a...?", en = "how do I get to...?" },
+    { es = "sigue", en = "keep going, carry on" },
+    { es = "dobla", en = "turn" },
+    { es = "la cuadra", en = "the block" },
+    { es = "la primera", en = "the first" },
+    { es = "la segunda", en = "the second" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Dobla a la izquierda.** means..."
+choices = ["Turn left.", "Keep going left.", "It's on the left."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Excuse me, how do I get to the station?**"
+answers = ["Disculpe, ¿cómo llego a la estación?"]
+
+[[exercises]]
+kind = "fill"
+prompt = "Keep going straight."
+sentence = "___ todo derecho."
+answers = ["Sigue"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Turn right at the first street.**"
+answers = ["Dobla a la derecha en la primera calle."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The bank is two blocks away.**"
+answers = ["El banco está a dos cuadras."]
+explain = "Distance from here takes **a**: **a dos cuadras**."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Keep going two blocks and turn left.**"
+words = ["Sigue", "dos", "cuadras", "y", "dobla", "a", "la", "izquierda."]

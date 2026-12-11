@@ -1,0 +1,9 @@
+id = "qes04-008-domingo"
+floor = 4
+after = "es04-008-la-semana"
+
+[exercise]
+kind = "choose"
+prompt = "**Domingo** is..."
+choices = ["Sunday", "Saturday", "Monday"]
+answer = 0

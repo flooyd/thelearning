@@ -2,7 +2,10 @@
 //! shape list bosses are built from, and `draw_boss`, which picks the art
 //! by boss id.
 
-use super::{bascula, borrow_checker, grand_index, jailer, olla, pinata, shape_golem, unwrapper};
+use super::{
+    bascula, borrow_checker, despertador, grand_index, jailer, lich, olla, pinata, shape_golem,
+    unwrapper, veleta,
+};
 use crate::ui::rrect;
 use macroquad::prelude::*;
 
@@ -83,9 +86,12 @@ pub fn draw_boss(id: &str, feet: Vec2, s: f32, p: &BossPose) {
         "f03-shape-golem" => shape_golem::draw_shape_golem(feet, s, p),
         "f04-grand-index" => grand_index::draw_grand_index(feet, s, p),
         "f05-unwrapper" => unwrapper::draw_unwrapper(feet, s, p),
+        "f06-lich" => lich::draw_lich(feet, s, p),
         "es01-pinata" => pinata::draw_pinata(feet, s, p),
         "es02-bascula" => bascula::draw_bascula(feet, s, p),
         "es03-olla" => olla::draw_olla(feet, s, p),
+        "es04-veleta" => veleta::draw_veleta(feet, s, p),
+        "es05-despertador" => despertador::draw_despertador(feet, s, p),
         _ => jailer::draw_jailer(feet, s, p),
     }
 }

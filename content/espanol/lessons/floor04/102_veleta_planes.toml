@@ -1,0 +1,29 @@
+id = "es04-102-veleta-planes"
+title = "¿Qué tiempo hace?"
+title_en = "What's the weather like?"
+floor = 4
+topic = "Boss"
+xp = 40
+words = [
+    { es = "¿qué tiempo hace?", en = "what's the weather like?" },
+    { es = "hace sol", en = "it's sunny" },
+    { es = "voy a", en = "I'm going to" },
+    { es = "tengo que", en = "I have to" },
+    { es = "el camión", en = "the bus" },
+    { es = "sábado", en = "Saturday" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What's the weather like? It's sunny and it's hot.**"
+answers = ["¿Qué tiempo hace? Hace sol y hace calor.", "¿Qué tiempo hace? Hace sol y calor."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **On Saturday we're going to go to the park by bus.**"
+answers = ["El sábado vamos a ir al parque en camión.", "Vamos a ir al parque en camión el sábado."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Tomorrow I have to work, but on Sunday I'm going to cook.**"
+answers = ["Mañana tengo que trabajar, pero el domingo voy a cocinar.", "Mañana yo tengo que trabajar, pero el domingo voy a cocinar."]

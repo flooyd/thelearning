@@ -21,6 +21,14 @@ since their ids can't collide.
 - **La Báscula Regateadora** (`art/bascula.rs`): floor 2's boss, a brass
   market scale that haggles. She has fake weights, a price-tag hat, fruit in
   one pan and coins in the other.
+- **La Olla Gruñona** (`art/olla.rs`): floor 3's boss, a grumpy clay pot
+  who only feeds people who ask in Spanish.
+- **La Veleta Mareada** (`art/veleta.rs`): floor 4's boss, the bell
+  tower's copper-rooster weathervane, spun dizzy by the wind; she sends
+  everyone the wrong way until Lupita gives her directions.
+- **El Despertador Dormilón** (`art/despertador.rs`): floor 5's boss, the
+  inn's twin-bell alarm clock, fast asleep. He wakes up (ringing) once
+  Lupita tells him her morning and her yesterday.
 
 ## How a floor works
 
@@ -63,14 +71,19 @@ at 5 is mastered.
 | 1 La Entrada | the hacienda | greetings, por favor/gracias, ¿cómo estás?, me llamo; numbers 1–10, ¿cuántos?, sí/no; el/la, un/una, colours, ser | La Piñata Parlanchina: introduce yourself, describe things, say goodbye, all as full sentences |
 | 2 El Mercado | the market (cobbles, awnings, fruit crates) | estar and places, ser vs estar, question words; fruit (los/las), food, quiero/necesito, gustar; 11–20, tens to 100, ¿cuánto cuesta?, shopping phrases | La Báscula Regateadora: ask where things are, say what you like and want, haggle over a price |
 | 3 La Cocina | the kitchen (checkered tiles, talavera backsplash, copper pots, chile ristras) | kitchen things, tener (hambre/sed), -ar verbs (cocinar), ingredients, tastes with estar, hacer, -er verbs (comer/beber), meals, quantities, the time (son las, a las), family (mi/tu), table phrases | La Olla Gruñona: ask for a place setting when hungry, describe a recipe, say when dinner is and who makes it |
-| 4 (planned) | el pueblo | questions, directions, ir a + inf | |
-| 5+ (planned) | | preterite, reflexives, object pronouns | |
+| 4 El Pueblo | the town (cantera flagstones, painted houses, iron grilles, papel picado) | ir (voy, al), places in town, directions (izquierda/derecha/derecho, cerca/lejos, del), al lado de/enfrente de/detrás de/entre, ir a + infinitive, getting around (el camión), ¿adónde?/¿de dónde?/¿cuál?, days of the week, weather (hace calor, llueve), tener que, nosotros | La Veleta Mareada: ask for and give directions, say the weather and your plans, where you're going and how |
+| 5 La Posada | the inn (petate floor, añil walls, wooden vigas, sarapes) | reflexives (me levanto, me baño, me acuesto), the inn, routine (primero, luego), preterite -ar and -er (cociné, comí), fui, hice/tuve/estuve, lo/la (direct objects), me/te/le + dar, ¿qué pasó? (nadie, alguien), dormir and ¡que descanses! | El Despertador Dormilón: tell your morning routine, what you did yesterday, and find the lost key |
+| 6+ (planned) | | imperfect, commands, comparisons, future | |
 
 Difficulty follows the Rust floors: each floor is about 12 stations plus a
 boss whose rounds need everything the floor taught.
 
 Each lesson may only use words from earlier lessons (both floors) and its
-own word list. Floor 1 never taught **los/las** or **son**, so floor 2
+own word list. `*emphasis*` in notes and prompts has no italic face: the markers are
+dropped and the words read as plain text. Spanish always goes in
+**bold**.
+
+Floor 1 never taught **los/las** or **son**, so floor 2
 introduces los/las in *Frutas* and avoids **son**; floor 3 teaches **son**
 with the time. A test checks this (`spanish::untaught_words`): each
 exercise's first answer, the filled-in sentence and the words to order may
@@ -103,6 +116,8 @@ checked. Verb forms aren't derived: teach **cocina** as well as
   - `PinataHit` and `Candy`: the piñata is hit, then bursts.
   - `Clang` and `Coins`: the scale is hit, then beaten.
   - `Lid` and `LidOff`: the pot is hit (a clay knock and a rattle), then won over (her lid spins down).
+  - `Creak` and `Bell`: the weathervane is hit (a rusty pivot squeak and an iron tap), then points true (the church bell tolls twice).
+  - `Tick` and `Alarm`: the alarm clock is hit (tick, tock, one ding), then wakes up (the hammer rattling between his bells).
 
 ## Content
 

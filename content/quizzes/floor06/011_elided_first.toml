@@ -1,0 +1,24 @@
+id = "q06-011-elided-first"
+floor = 6
+book = "10.3"
+concepts = ["lifetime-elision"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn first(s: &str) -> &str {
+    match s.find(' ') {
+        Some(i) => &s[..i],
+        None => s,
+    }
+}
+
+fn main() {
+    print!("[{}]", first("bone dust"));
+    println!("[{}]", first("skull"));
+}
+'''
+choices = ["[bone][skull]", "[bone dust][skull]", "[bone][]"]
+answer = 0
+explanation = """
+One reference in, one out: elision ties them, no `'a` needed. With no space, `find` is `None` and the whole word comes back.
+"""

@@ -1,0 +1,72 @@
+id = "f06-012-first-choice"
+title = "The First Choice"
+floor = 6
+book = "10.3"
+concepts = ["lifetimes", "lifetime-elision"]
+difficulty = 4
+xp = 30
+prompt = """
+`choose(door, warning)` always returns the door, but prints the warning
+first. `main` keeps the door's name after the warning is gone, and the
+borrow checker objects: the signature ties the result to **both**.
+
+Fix the signature only, so the result borrows from `door` alone.
+"""
+starter = """
+fn choose<'a>(door: &'a str, warning: &'a str) -> &'a str {
+    println!("({warning})");
+    door
+}
+
+fn main() {
+    let door = String::from("north gate");
+    let chosen;
+    {
+        let warning = String::from("beware the lich");
+        chosen = choose(&door, &warning);
+    }
+    println!("{chosen}");
+}
+"""
+solution = """
+fn choose<'a>(door: &'a str, warning: &str) -> &'a str {
+    println!("({warning})");
+    door
+}
+
+fn main() {
+    let door = String::from("north gate");
+    let chosen;
+    {
+        let warning = String::from("beware the lich");
+        chosen = choose(&door, &warning);
+    }
+    println!("{chosen}");
+}
+"""
+hints = [
+    "E0597: `warning` does not live long enough. Why does the result care about `warning` at all?",
+    "Only references that the result can borrow from need `'a`. The other one can have its own lifetime, which you don't even have to name.",
+    "`fn choose<'a>(door: &'a str, warning: &str) -> &'a str`",
+]
+lesson = """
+Lifetimes are about relationships. Tie the output only to the inputs it
+can really come from, and callers get more freedom. Here `warning` gets
+a fresh, unnamed lifetime of its own (elision), unrelated to the result.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn returns_the_door() {
+        assert_eq!(choose("east", "x"), "east");
+        let door = String::from("west");
+        let r;
+        {
+            let w = String::from("short-lived");
+            r = choose(&door, &w);
+        }
+        assert_eq!(r, "west");
+    }
+'''

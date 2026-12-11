@@ -1,0 +1,29 @@
+id = "es05-101-despertador-manana"
+title = "Por la mañana"
+title_en = "In the morning"
+floor = 5
+topic = "Boss"
+xp = 40
+words = [
+    { es = "me levanto", en = "I get up" },
+    { es = "me baño", en = "I shower" },
+    { es = "me visto", en = "I get dressed" },
+    { es = "me lavo", en = "I wash" },
+    { es = "me acuesto", en = "I go to bed" },
+    { es = "primero", en = "first" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I get up at seven, I shower and I get dressed.**"
+answers = ["Me levanto a las siete, me baño y me visto.", "Yo me levanto a las siete, me baño y me visto."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **First I wash my face, then I have breakfast.**"
+answers = ["Primero me lavo la cara, luego desayuno.", "Primero me lavo la cara y luego desayuno."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **At night I go to bed early.**"
+answers = ["Por la noche me acuesto temprano.", "Me acuesto temprano por la noche."]

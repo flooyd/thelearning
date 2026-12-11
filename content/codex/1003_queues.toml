@@ -1,0 +1,25 @@
+id = "queues"
+title = "Queues: first in, first out"
+book = "10.1"
+summary = "A queue from two stacks, with amortized O(1) operations."
+body = """
+A **queue** serves items in arrival order. Removing from the front of a `Vec` shifts every other item: O(n) per removal.
+
+The two-stack trick: push new items onto an **inbox**. To pop, take from an **outbox**; only when it's empty, pop everything from the inbox onto it, which reverses the order so the oldest item is on top.
+
+Each item moves at most once, so n operations cost O(n) in total: **amortized O(1)**. (The standard library's `VecDeque` is a ring buffer that does the same job.)
+"""
+example = """
+fn main() {
+    let mut inbox = vec![1, 2, 3];
+    let mut outbox = Vec::new();
+    loop {
+        match inbox.pop() {
+            Some(x) => outbox.push(x),
+            None => break,
+        }
+    }
+    println!("{:?}", outbox.pop());
+}
+"""
+doc_says = "Amortized means: some pops are slow, but on average every one is cheap."

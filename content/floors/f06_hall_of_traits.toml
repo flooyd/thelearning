@@ -1,0 +1,21 @@
+id = "f06-hall-of-traits"
+name = "The Hall of Traits"
+next = "f06-lifetime-crypt"
+map = """
+###^####<^#####^###
+#.................#
+#..a.....@.....b..#
+#.................#
+#..#...#...#...#..#
+#........!........#
+#..#...#...#...#..#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f06-005-summary-scroll"
+b = "f06-006-default-inscription"
+c = "f06-007-rune-display"
+d = "f06-008-herald"

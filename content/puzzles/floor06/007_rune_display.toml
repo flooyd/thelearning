@@ -1,0 +1,73 @@
+id = "f06-007-rune-display"
+title = "The Rune Display"
+floor = 6
+book = "10.2"
+concepts = ["traits", "display"]
+difficulty = 3
+xp = 25
+prompt = """
+`{:?}` shows a `Rune` like a debugger would. The Hall wants it the way a
+reader would: `{}` should print `fire rune (power 3)`.
+
+Implement `std::fmt::Display` for `Rune`, so `println!("{rune}")` and
+`rune.to_string()` both work.
+"""
+starter = """
+use std::fmt;
+
+#[derive(Debug)]
+struct Rune {
+    element: String,
+    power: u8,
+}
+
+fn main() {
+    let rune = Rune { element: String::from("fire"), power: 3 };
+    println!("{rune:?}");
+    println!("{rune}");
+}
+"""
+solution = """
+use std::fmt;
+
+#[derive(Debug)]
+struct Rune {
+    element: String,
+    power: u8,
+}
+
+impl fmt::Display for Rune {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} rune (power {})", self.element, self.power)
+    }
+}
+
+fn main() {
+    let rune = Rune { element: String::from("fire"), power: 3 };
+    println!("{rune:?}");
+    println!("{rune}");
+}
+"""
+hints = [
+    "E0277: `Rune` doesn't implement `std::fmt::Display`. `Debug` can be derived; `Display` you write yourself.",
+    "The trait has one method: `fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result`.",
+    "Inside: `write!(f, \"{} rune (power {})\", self.element, self.power)`.",
+]
+lesson = """
+`Display` is just a trait from the standard library, and implementing it
+plugs your type into `{}`, `format!` and `to_string()` everywhere. Rust
+won't derive it because only you know how your type should read to a
+human; `Debug` is for programmers and can be generated.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn displays() {
+        let r = Rune { element: String::from("fire"), power: 3 };
+        assert_eq!(format!("{r}"), "fire rune (power 3)");
+        let w = Rune { element: String::from("water"), power: 10 };
+        assert_eq!(w.to_string(), "water rune (power 10)");
+    }
+'''

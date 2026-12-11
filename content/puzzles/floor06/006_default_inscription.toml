@@ -1,0 +1,103 @@
+id = "f06-006-default-inscription"
+title = "The Default Inscription"
+floor = 6
+book = "10.2"
+concepts = ["traits", "default-methods"]
+difficulty = 3
+xp = 25
+prompt = """
+Most plaques read `"(Read more from <author>...)"`, but every plaque
+must at least say who wrote it.
+
+Give `Plaque` a **default** `inscription` that uses `author()`. Then
+`Tablet` only implements `author` (`"@" + scribe`), while `Epitaph`
+overrides `inscription` to return `"Here lies <name>"`.
+"""
+starter = """
+trait Plaque {
+    fn author(&self) -> String;
+    fn inscription(&self) -> String;
+}
+
+struct Tablet {
+    scribe: String,
+}
+
+struct Epitaph {
+    name: String,
+}
+
+fn main() {
+    let t = Tablet { scribe: String::from("doc") };
+    let e = Epitaph { name: String::from("the Jailer") };
+    println!("{}", t.inscription());
+    println!("{} / {}", e.inscription(), e.author());
+}
+"""
+solution = """
+trait Plaque {
+    fn author(&self) -> String;
+    fn inscription(&self) -> String {
+        format!("(Read more from {}...)", self.author())
+    }
+}
+
+struct Tablet {
+    scribe: String,
+}
+
+struct Epitaph {
+    name: String,
+}
+
+impl Plaque for Tablet {
+    fn author(&self) -> String {
+        format!("@{}", self.scribe)
+    }
+}
+
+impl Plaque for Epitaph {
+    fn author(&self) -> String {
+        String::from("unknown")
+    }
+    fn inscription(&self) -> String {
+        format!("Here lies {}", self.name)
+    }
+}
+
+fn main() {
+    let t = Tablet { scribe: String::from("doc") };
+    let e = Epitaph { name: String::from("the Jailer") };
+    println!("{}", t.inscription());
+    println!("{} / {}", e.inscription(), e.author());
+}
+"""
+hints = [
+    "A trait method can have a body: then it's the default, and implementors may skip it.",
+    "In the trait: `fn inscription(&self) -> String { format!(\"(Read more from {}...)\", self.author()) }`. A default may call the trait's other methods.",
+    "`impl Plaque for Tablet` only needs `author`. `impl Plaque for Epitaph` needs `author` (any text) and its own `inscription`.",
+]
+lesson = """
+A **default method** is written once in the trait and shared by every
+type that doesn't override it. It can call the required methods, so a
+type implements one small piece (`author`) and gets the rest for free.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn tablets_use_the_default() {
+        let t = Tablet { scribe: String::from("doc") };
+        assert_eq!(t.author(), "@doc");
+        assert_eq!(t.inscription(), "(Read more from @doc...)");
+        let u = Tablet { scribe: String::from("ferris") };
+        assert_eq!(u.inscription(), "(Read more from @ferris...)");
+    }
+
+    #[test]
+    fn epitaphs_override_it() {
+        let e = Epitaph { name: String::from("the Jailer") };
+        assert_eq!(e.inscription(), "Here lies the Jailer");
+    }
+'''

@@ -1,0 +1,154 @@
+id = "f06-103-lich-grimoire"
+title = "The Lich's Grimoire"
+floor = 6
+book = "10.3"
+concepts = ["struct-lifetimes", "display", "lifetimes"]
+difficulty = 5
+xp = 60
+prompt = """
+The grimoire is lines of `key=value`. Fix `Entry` so it borrows from the
+text, then write (`split_pair` is done for you):
+
+- `parse_entries(src)`: an `Entry` per line that has an `=`;
+- `longest_value(entries)`: first longest value; it must outlive the list;
+- `Display` for `Entry`: `"key = value"`.
+"""
+starter = """
+use std::fmt;
+
+struct Entry {
+    key: &str,
+    value: &str,
+}
+
+fn split_pair<'a>(line: &'a str, sep: &str) -> Option<(&'a str, &'a str)> {
+    let i = line.find(sep)?;
+    Some((line[..i].trim(), line[i + sep.len()..].trim()))
+}
+
+fn parse_entries(src: &str) -> Vec<Entry> {
+    todo!()
+}
+
+fn longest_value(entries: &[Entry]) -> Option<&str> {
+    todo!()
+}
+
+fn main() {
+    let src = String::from("name=Lich\\nmotto = undying forever\\nsmudge");
+    let best;
+    {
+        let entries = parse_entries(&src);
+        for e in &entries {
+            println!("{e}");
+        }
+        best = longest_value(&entries);
+    }
+    println!("{best:?}");
+}
+"""
+solution = """
+use std::fmt;
+
+struct Entry<'a> {
+    key: &'a str,
+    value: &'a str,
+}
+
+impl fmt::Display for Entry<'_> {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} = {}", self.key, self.value)
+    }
+}
+
+fn split_pair<'a>(line: &'a str, sep: &str) -> Option<(&'a str, &'a str)> {
+    let i = line.find(sep)?;
+    Some((line[..i].trim(), line[i + sep.len()..].trim()))
+}
+
+fn parse_entries(src: &str) -> Vec<Entry<'_>> {
+    let mut entries = Vec::new();
+    for line in src.lines() {
+        if let Some((key, value)) = split_pair(line, "=") {
+            entries.push(Entry { key, value });
+        }
+    }
+    entries
+}
+
+fn longest_value<'a>(entries: &[Entry<'a>]) -> Option<&'a str> {
+    let mut best: Option<&'a str> = None;
+    for e in entries {
+        let better = match best {
+            Some(b) => e.value.len() > b.len(),
+            None => true,
+        };
+        if better {
+            best = Some(e.value);
+        }
+    }
+    best
+}
+
+fn main() {
+    let src = String::from("name=Lich\\nmotto = undying forever\\nsmudge");
+    let best;
+    {
+        let entries = parse_entries(&src);
+        for e in &entries {
+            println!("{e}");
+        }
+        best = longest_value(&entries);
+    }
+    println!("{best:?}");
+}
+"""
+hints = [
+    "Start with `struct Entry<'a> { key: &'a str, value: &'a str }`. Then `parse_entries` returns `Vec<Entry<'_>>` (or name `'a`), borrowing from `src`.",
+    "`longest_value` borrows the slice only briefly, but the value lives as long as the text: `fn longest_value<'a>(entries: &[Entry<'a>]) -> Option<&'a str>`.",
+    "Display: `impl fmt::Display for Entry<'_> { fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result { write!(f, \"{} = {}\", self.key, self.value) } }`. On a tie, keep the first.",
+]
+lesson = """
+Two lifetimes were in play: the short borrow of the list and the long
+borrow of the text. Elision picks the short one; you named the long one,
+so the answer survives the list. Generic code, a trait, and lifetimes
+together: the whole Hall of Forms in one grimoire.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn parses_entries() {
+        let e = parse_entries("name=Lich\nmotto = undying forever\nsmudge\n=empty key");
+        assert_eq!(e.len(), 3);
+        assert_eq!((e[0].key, e[0].value), ("name", "Lich"));
+        assert_eq!((e[1].key, e[1].value), ("motto", "undying forever"));
+        assert_eq!((e[2].key, e[2].value), ("", "empty key"));
+        assert_eq!(parse_entries("").len(), 0);
+    }
+
+    #[test]
+    fn displays_entries() {
+        let e = parse_entries("a=1");
+        assert_eq!(e[0].to_string(), "a = 1");
+    }
+
+    #[test]
+    fn longest_value_first_on_ties() {
+        let e = parse_entries("a=xx\nb=yyy\nc=zzz");
+        assert_eq!(longest_value(&e), Some("yyy"));
+        assert_eq!(longest_value(&[]), None);
+    }
+
+    #[test]
+    fn value_outlives_the_list() {
+        let src = String::from("k=short\nj=much longer");
+        let best;
+        {
+            let entries = parse_entries(&src);
+            best = longest_value(&entries);
+        }
+        assert_eq!(best, Some("much longer"));
+    }
+'''

@@ -1,0 +1,31 @@
+id = "display"
+title = "Display: printing with {}"
+book = "10.2"
+summary = "Implement fmt::Display to choose how your type reads to people."
+body = """
+`{:?}` uses `Debug`, which `#[derive(Debug)]` writes for you. `{}` uses `Display`, which you write yourself, because only you know how your type should read.
+
+The trait has one method: `fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result`. Inside, `write!(f, ...)` works like `format!`.
+
+Implement it once and your type works with `{}`, `format!`, `println!` and `.to_string()`.
+"""
+example = """
+use std::fmt;
+
+struct Rune {
+    element: String,
+    power: u8,
+}
+
+impl fmt::Display for Rune {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{} rune (power {})", self.element, self.power)
+    }
+}
+
+fn main() {
+    let r = Rune { element: String::from("fire"), power: 3 };
+    println!("{r}");
+}
+"""
+doc_says = "Debug is for you. Display is for your players."

@@ -1,0 +1,24 @@
+id = "q06-004-stack-peek"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs", "stacks"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+struct Stack<T> {
+    items: Vec<T>,
+}
+
+fn main() {
+    let mut s = Stack { items: Vec::new() };
+    s.items.push("a");
+    s.items.push("b");
+    let top = s.items.pop();
+    println!("{:?} {}", top, s.items.len());
+}
+'''
+choices = ["Some(\"b\") 1", "Some(\"a\") 1", "\"b\" 2"]
+answer = 0
+explanation = """
+`pop` takes the **last** item pushed and returns it in an `Option`. One item is left.
+"""

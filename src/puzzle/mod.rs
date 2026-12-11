@@ -12,8 +12,16 @@ use std::path::{Path, PathBuf};
 pub enum Check {
     /// It just has to compile (classic "fix the borrow error" puzzles).
     Compiles,
-    /// Compile, run `main`, compare trimmed stdout to `expected`.
-    Stdout { expected: String },
+    /// Compile, run `main`, compare trimmed stdout to `expected`. The run
+    /// can be given `stdin` (what the player "types"; Book 2 onward) and
+    /// command-line `args` (Book 12.1 onward).
+    Stdout {
+        expected: String,
+        #[serde(default)]
+        stdin: Option<String>,
+        #[serde(default)]
+        args: Vec<String>,
+    },
     /// Compile with hidden `#[test]` fns appended; all must pass.
     Tests { code: String },
     /// The player writes the tests. `subject` (a function given in the
@@ -66,6 +74,10 @@ pub struct Puzzle {
     /// e.g. `["clone("]` for "fix it without cloning".
     #[serde(default)]
     pub forbid: Vec<String>,
+    /// Hidden code compiled after the player's (e.g. a stand-in `mod rand`
+    /// with a fixed secret, or a tiny executor). Not with `mutants`.
+    #[serde(default)]
+    pub support: Option<String>,
     /// Progressive hints, cheapest first.
     #[serde(default)]
     pub hints: Vec<String>,
@@ -81,13 +93,22 @@ fn default_xp() -> u32 {
 
 impl Puzzle {
     pub fn request(&self, source: &str) -> RunRequest {
-        match &self.check {
+        let req = match &self.check {
             Check::Tests { code } => RunRequest::new(source).with_tests(code.clone()),
             Check::Mutants { subject, mutants } => {
                 // Test mode with no hidden tests: the player's own run.
-                RunRequest::new(mutant_source(source, subject, mutants)).with_tests("")
+                return RunRequest::new(mutant_source(source, subject, mutants)).with_tests("");
             }
-            _ => RunRequest::new(source),
+            Check::Stdout { stdin, args, .. } => {
+                let mut r = RunRequest::new(source).with_args(args.iter().cloned());
+                r.stdin = stdin.clone();
+                r
+            }
+            Check::Compiles => RunRequest::new(source),
+        };
+        match &self.support {
+            Some(s) => req.with_support(s.clone()),
+            None => req,
         }
     }
 
@@ -141,14 +162,20 @@ impl Puzzle {
         match &self.check {
             Check::Compiles => Verdict::Pass,
             Check::Mutants { subject, mutants } => grade_mutants(source, subject, mutants, o),
-            Check::Stdout { expected } => {
+            Check::Stdout {
+                expected, stdin, ..
+            } => {
+                let typed = stdin
+                    .as_deref()
+                    .map(|s| format!(" (typed: {})", s.trim_end().replace('\n', " / ")))
+                    .unwrap_or_default();
                 if !o.run_success {
-                    Verdict::Fail("Program panicked or exited with an error.".into())
+                    Verdict::Fail(format!("Program panicked or exited with an error{typed}."))
                 } else if output_matches(expected, &o.stdout) {
                     Verdict::Pass
                 } else {
                     Verdict::Fail(format!(
-                        "Expected output:\n{}\nGot:\n{}",
+                        "Expected output{typed}:\n{}\nGot:\n{}",
                         expected.trim(),
                         o.stdout.trim()
                     ))

@@ -1,0 +1,53 @@
+id = "es04-005-voy-a"
+title = "Voy a comer"
+title_en = "I'm going to eat"
+floor = 4
+topic = "Plans"
+xp = 25
+notes = """
+Going to *do* something? **Ir a** + the verb as the dictionary gives it (the infinitive, ending in -ar, -er or -ir): **voy a comer**, I'm going to eat. **Vas a cocinar**: you're going to cook.
+
+It's the easy way to talk about the future: **mañana voy a comprar pan**. Tomorrow I'm going to buy bread.
+
+**Mañana** is tomorrow, and **la mañana** is the morning.
+"""
+words = [
+    { es = "voy a", en = "I'm going to" },
+    { es = "vas a", en = "you're going to" },
+    { es = "va a", en = "he's going to, she's going to" },
+    { es = "mañana", en = "tomorrow", note = "la mañana: the morning" },
+    { es = "comprar", en = "to buy" },
+    { es = "visitar", en = "to visit" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Voy a comer.** means..."
+choices = ["I'm going to eat.", "I eat.", "I'm going to the meal."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "Tomorrow I'm going to buy bread."
+sentence = "Mañana voy a ___ pan."
+answers = ["comprar"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Are you going to cook today?**"
+answers = ["¿Vas a cocinar hoy?", "¿Tú vas a cocinar hoy?", "¿Hoy vas a cocinar?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She is going to visit the church.**"
+answers = ["Ella va a visitar la iglesia.", "Va a visitar la iglesia."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Tomorrow I'm going to visit the market.**"
+answers = ["Mañana voy a visitar el mercado.", "Mañana yo voy a visitar el mercado.", "Voy a visitar el mercado mañana."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **My brother is going to buy cheese.**"
+words = ["Mi", "hermano", "va", "a", "comprar", "queso."]

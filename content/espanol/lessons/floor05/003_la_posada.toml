@@ -1,0 +1,51 @@
+id = "es05-003-la-posada"
+title = "La posada"
+title_en = "The inn"
+floor = 5
+topic = "The inn"
+xp = 25
+notes = """
+A **posada** is an inn. (At Christmas, **las posadas** are nine nights of parties, knocking door to door asking for a place to stay!)
+
+Your **cuarto** (room) has **una cama** (a bed) and **una ventana** (a window). **El baño** is the bathroom, the same word as *the bath*. Need to dry off? Ask for **una toalla**.
+"""
+words = [
+    { es = "la posada", en = "the inn" },
+    { es = "el cuarto", en = "the room, the bedroom" },
+    { es = "la cama", en = "the bed" },
+    { es = "el baño", en = "the bathroom" },
+    { es = "la ventana", en = "the window" },
+    { es = "la toalla", en = "the towel" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**El cuarto tiene una cama.** means..."
+choices = ["The room has a bed.", "The bathroom has a bed.", "The room is a bed."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where is the bathroom?**"
+answers = ["¿Dónde está el baño?"]
+
+[[exercises]]
+kind = "fill"
+prompt = "The towel is in the bathroom."
+sentence = "La ___ está en el baño."
+answers = ["toalla"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I need a towel, please.**"
+answers = ["Necesito una toalla, por favor.", "Yo necesito una toalla, por favor."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The window is open.**"
+answers = ["La ventana está abierta."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The room is next to the bathroom.**"
+words = ["El", "cuarto", "está", "al", "lado", "del", "baño."]

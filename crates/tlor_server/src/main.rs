@@ -128,6 +128,9 @@ impl App {
                         b"expected {\"source\": ...}".to_vec(),
                     );
                 };
+                if let Some(why) = wire.problem() {
+                    return self.respond(req, 400, "text/plain", why.into_bytes());
+                }
                 // Claim a job slot, or tell the client to retry.
                 if self.active.fetch_add(1, Ordering::SeqCst) >= self.cfg.jobs {
                     self.active.fetch_sub(1, Ordering::SeqCst);

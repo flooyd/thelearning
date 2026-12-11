@@ -1,0 +1,53 @@
+id = "es04-004-al-lado"
+title = "Al lado de"
+title_en = "Next to"
+floor = 4
+topic = "Directions"
+xp = 25
+notes = """
+Where exactly? Three handy phrases all end in **de**: **al lado de** (next to), **enfrente de** (across from), **detrás de** (behind). And de + el is still **del**: **detrás del banco**.
+
+**Entre** (between) needs no de: **entre la iglesia y el banco**.
+
+On the corner: **en la esquina**.
+"""
+words = [
+    { es = "al lado de", en = "next to" },
+    { es = "enfrente de", en = "across from, opposite" },
+    { es = "detrás de", en = "behind" },
+    { es = "entre", en = "between" },
+    { es = "la esquina", en = "the corner" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La farmacia está al lado del banco.** means..."
+choices = ["The pharmacy is next to the bank.", "The pharmacy is behind the bank.", "The pharmacy is across from the bank."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "The park is behind the church."
+sentence = "El parque está ___ de la iglesia."
+answers = ["detrás"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The school is across from the park.**"
+answers = ["La escuela está enfrente del parque."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The store is on the corner.**"
+answers = ["La tienda está en la esquina."]
+
+[[exercises]]
+kind = "fill"
+prompt = "The bank is between the store and the church."
+sentence = "El banco está ___ la tienda y la iglesia."
+answers = ["entre"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The cat is next to the door.**"
+words = ["El", "gato", "está", "al", "lado", "de", "la", "puerta."]

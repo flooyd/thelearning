@@ -1,0 +1,23 @@
+# Spanish track, floor 5: la posada. Stations are lessons
+# (content/espanol/lessons/floor05/).
+id = "es05-recepcion"
+name = "La Recepción"
+next = "es05-pasillo"
+map = """
+###^#####<^######^###
+#...................#
+#..a......@......b..#
+#...................#
+#....###########....#
+#...................#
+#..!.............!..#
+#..c.............d..#
+#...................#
+##########D##########
+"""
+
+[terminals]
+a = "es05-001-me-levanto"
+b = "es05-002-me-bano"
+c = "es05-003-la-posada"
+d = "es05-004-primero-luego"

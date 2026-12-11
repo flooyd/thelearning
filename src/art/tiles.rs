@@ -47,12 +47,22 @@ pub enum Style {
     /// Floor 5: slate flagstones with glowing crystal veins, walls of rock
     /// strata, crystal lamps.
     Fault,
+    /// Floor 6: violet marble with pale veins, fluted columns and niches
+    /// holding the pure forms, spectral braziers.
+    Forms,
     /// Spanish floor 1: terracotta tiles, adobe walls with a talavera band
     /// and papel picado, tin lanterns.
     Hacienda,
     /// Spanish floor 2, el mercado: cobbles, teal plaster walls under
     /// striped awnings with crates of fruit, tin lanterns.
     Mercado,
+    /// Spanish floor 4, el pueblo: pink cantera flagstones, houses painted
+    /// rosa, ochre and teal with iron window grilles and geraniums, papel
+    /// picado strung across.
+    Pueblo,
+    /// Spanish floor 5, la posada: a woven petate floor, añil walls under
+    /// dark wooden vigas, numbered room doors and sarapes.
+    Posada,
 }
 
 pub const CELL: Theme = Theme {
@@ -127,6 +137,18 @@ pub const COCINA: Theme = Theme {
     style: Style::Cocina,
 };
 
+pub const FORMS: Theme = Theme {
+    floor_a: FORMS_FLOOR_A,
+    floor_b: FORMS_FLOOR_B,
+    grout: FORMS_GROUT,
+    wall_top: FORMS_WALL_TOP,
+    wall_face: FORMS_WALL_FACE,
+    wall_shadow: FORMS_WALL_SHADOW,
+    stain: FORMS_VEIN,
+    light: SPECTRAL,
+    style: Style::Forms,
+};
+
 pub const HACIENDA: Theme = Theme {
     floor_a: HACIENDA_FLOOR_A,
     floor_b: HACIENDA_FLOOR_B,
@@ -137,6 +159,30 @@ pub const HACIENDA: Theme = Theme {
     stain: TALAVERA_BLUE,
     light: CANDLE,
     style: Style::Hacienda,
+};
+
+pub const PUEBLO: Theme = Theme {
+    floor_a: PUEBLO_FLOOR_A,
+    floor_b: PUEBLO_FLOOR_B,
+    grout: PUEBLO_GROUT,
+    wall_top: PUEBLO_WALL_TOP,
+    wall_face: PUEBLO_OCRE,
+    wall_shadow: PUEBLO_WALL_SHADOW,
+    stain: PUEBLO_ROSA,
+    light: CANDLE,
+    style: Style::Pueblo,
+};
+
+pub const POSADA: Theme = Theme {
+    floor_a: POSADA_FLOOR_A,
+    floor_b: POSADA_FLOOR_B,
+    grout: POSADA_GROUT,
+    wall_top: POSADA_WALL_TOP,
+    wall_face: POSADA_WALL_FACE,
+    wall_shadow: POSADA_WALL_SHADOW,
+    stain: THREAD_ORANGE,
+    light: CANDLE,
+    style: Style::Posada,
 };
 
 pub const MERCADO: Theme = Theme {
@@ -156,6 +202,8 @@ pub fn theme_for(spanish: bool, floor: u32) -> &'static Theme {
     match (spanish, floor) {
         (true, 2) => &MERCADO,
         (true, 3) => &COCINA,
+        (true, 4) => &PUEBLO,
+        (true, 5) => &POSADA,
         (true, _) => &HACIENDA,
         _ => theme(floor),
     }
@@ -168,6 +216,7 @@ pub fn theme(floor: u32) -> &'static Theme {
         3 => &FORGE,
         4 => &ARCHIVE,
         5 => &FAULT,
+        6 => &FORMS,
         _ => &CELL,
     }
 }
@@ -207,8 +256,20 @@ pub fn draw_floor(x: f32, y: f32, size: f32, gx: i32, gy: i32, th: &Theme) {
         draw_fault_floor(x, y, size, gx, gy, th);
         return;
     }
+    if th.style == Style::Forms {
+        draw_forms_floor(x, y, size, gx, gy, th);
+        return;
+    }
     if th.style == Style::Cocina {
         draw_cocina_floor(x, y, size, gx, gy, th);
+        return;
+    }
+    if th.style == Style::Pueblo {
+        draw_pueblo_floor(x, y, size, gx, gy, th);
+        return;
+    }
+    if th.style == Style::Posada {
+        draw_posada_floor(x, y, size, gx, gy, th);
         return;
     }
     // Occasional cracks and rust stains.
@@ -472,8 +533,20 @@ pub fn draw_wall(x: f32, y: f32, size: f32, gx: i32, gy: i32, open_below: bool, 
         draw_fault_wall(x, y, size, gx, gy, open_below, th);
         return;
     }
+    if th.style == Style::Forms {
+        draw_forms_wall(x, y, size, gx, gy, open_below, th);
+        return;
+    }
     if th.style == Style::Cocina {
         draw_cocina_wall(x, y, size, gx, gy, open_below, th);
+        return;
+    }
+    if th.style == Style::Pueblo {
+        draw_pueblo_wall(x, y, size, gx, gy, open_below, th);
+        return;
+    }
+    if th.style == Style::Posada {
+        draw_posada_wall(x, y, size, gx, gy, open_below, th);
         return;
     }
     draw_rectangle(x, y, size, size, th.wall_top);
@@ -935,12 +1008,19 @@ pub fn draw_torch(x: f32, y: f32, size: f32, time: f32, gx: i32, th: &Theme) {
         draw_candles(x, y, size, time, gx, th);
         return;
     }
-    if matches!(th.style, Style::Hacienda | Style::Mercado | Style::Cocina) {
+    if matches!(
+        th.style,
+        Style::Hacienda | Style::Mercado | Style::Cocina | Style::Pueblo | Style::Posada
+    ) {
         draw_tin_lantern(x, y, size, time, gx);
         return;
     }
     if th.style == Style::Fault {
         draw_crystal_lamp(x, y, size, time, gx);
+        return;
+    }
+    if th.style == Style::Forms {
+        draw_brazier(x, y, size, time, gx);
         return;
     }
     let c = vec2(x + size * 0.5, y + size * 0.55);
@@ -1024,9 +1104,13 @@ pub fn draw_torch_light(x: f32, y: f32, size: f32, time: f32, gx: i32, th: &Them
         Style::Forge => (flick * 1.3, 0.4),
         // Candles: small, soft, a gentle waver.
         Style::Archive => (flick * 0.5, 0.3),
-        Style::Hacienda | Style::Mercado | Style::Cocina => (flick * 0.4, 0.32),
+        Style::Hacienda | Style::Mercado | Style::Cocina | Style::Pueblo | Style::Posada => {
+            (flick * 0.4, 0.32)
+        }
         // Crystals don't flicker: they pulse, slowly.
         Style::Fault => ((time * 1.7 + gx as f32).sin() * 0.6, 0.3),
+        // Spectral fire: cold, slow and wavering.
+        Style::Forms => ((time * 3.1 + gx as f32).sin() * 0.5, 0.28),
     };
     draw_glow(c, size * (2.2 + 0.08 * flick), th.light, power);
 }
@@ -1678,4 +1762,449 @@ fn draw_cocina_wall(x: f32, y: f32, size: f32, gx: i32, gy: i32, open_below: boo
         }
     }
     draw_rectangle(x, y + size - g * 1.5, size, g * 1.5, th.wall_shadow);
+}
+
+/// Town square: pink cantera flagstones (the grout frame is drawn), some
+/// split into two slabs, with a worn sheen and now and then a fallen
+/// petal from the geraniums.
+fn draw_pueblo_floor(x: f32, y: f32, size: f32, gx: i32, gy: i32, th: &Theme) {
+    let g = (size * 0.04).max(1.0);
+    let r = hash01(gx, gy, 1);
+    if r < 0.25 {
+        // A seam splits the tile into two slabs.
+        let k = 0.35 + 0.3 * hash01(gx, gy, 2);
+        if r < 0.12 {
+            draw_line(x + size * k, y, x + size * k, y + size, g, th.grout);
+        } else {
+            draw_line(x, y + size * k, x + size, y + size * k, g, th.grout);
+        }
+    }
+    draw_ellipse(
+        x + size * (0.3 + 0.4 * hash01(gx, gy, 3)),
+        y + size * (0.3 + 0.4 * hash01(gx, gy, 4)),
+        size * 0.18,
+        size * 0.1,
+        0.0,
+        with_alpha(BONE, 0.04),
+    );
+    if hash01(gx, gy, 5) > 0.94 {
+        let c = vec2(
+            x + size * (0.25 + 0.5 * hash01(gx, gy, 6)),
+            y + size * (0.25 + 0.5 * hash01(gx, gy, 7)),
+        );
+        draw_circle(c.x, c.y, size * 0.035, with_alpha(CHILE_RED, 0.7));
+    }
+}
+
+/// A row of town houses: a painted parapet on top (rosa, ochre or teal,
+/// changing every few tiles, with a pale cornice); the face is the house
+/// front with an iron-grilled window and a pot of geraniums, or a wooden
+/// door, and papel picado strung along the top.
+fn draw_pueblo_wall(x: f32, y: f32, size: f32, gx: i32, gy: i32, open_below: bool, th: &Theme) {
+    let paint = [PUEBLO_ROSA, PUEBLO_OCRE, PUEBLO_TEAL][(gx / 3).rem_euclid(3) as usize];
+    let g = (size * 0.04).max(1.0);
+    // Flat roof edge: clay tiles behind a painted parapet.
+    draw_rectangle(x, y, size, size, PUEBLO_ROOF_DARK);
+    for k in 0..4 {
+        let cx = x + (k as f32 + 0.5) * size / 4.0;
+        draw_circle(cx, y + size * 0.22, size / 8.0, th.wall_top);
+    }
+    draw_rectangle(x, y + size * 0.42, size, size * 0.58, paint);
+    draw_rectangle(x, y + size * 0.42, size, g * 1.5, with_alpha(BONE, 0.5));
+    if !open_below {
+        return;
+    }
+    let face_h = size * 0.55;
+    let fy = y + size - face_h;
+    draw_rectangle(x, fy, size, face_h, paint);
+    draw_rectangle(x, fy, size, g, with_alpha(BONE, 0.35));
+    let h = hash01(gx, gy, 9);
+    if h < 0.3 {
+        // A wooden door under a painted arch.
+        let w = size * 0.5;
+        let dx = x + (size - w) / 2.0;
+        draw_circle(dx + w / 2.0, fy + face_h * 0.4, w / 2.0, th.wall_shadow);
+        draw_rectangle(dx, fy + face_h * 0.4, w, face_h * 0.6, th.wall_shadow);
+        draw_circle(dx + w / 2.0, fy + face_h * 0.42, w / 2.0 - g, WOOD_DARK);
+        draw_rectangle(
+            dx + g,
+            fy + face_h * 0.42,
+            w - 2.0 * g,
+            face_h * 0.58,
+            WOOD_DARK,
+        );
+        draw_line(
+            dx + w / 2.0,
+            fy + face_h * 0.3,
+            dx + w / 2.0,
+            fy + face_h,
+            g,
+            WOOD,
+        );
+    } else if h < 0.75 {
+        // A window with an iron grille and geraniums on the sill.
+        let w = size * 0.46;
+        let wx = x + (size - w) / 2.0;
+        let wy = fy + face_h * 0.22;
+        let wh = face_h * 0.5;
+        draw_rectangle(
+            wx - g,
+            wy - g,
+            w + 2.0 * g,
+            wh + 2.0 * g,
+            with_alpha(BONE, 0.6),
+        );
+        draw_rectangle(wx, wy, w, wh, th.wall_shadow);
+        for k in 1..4 {
+            let bx = wx + w * k as f32 / 4.0;
+            draw_line(bx, wy, bx, wy + wh, g * 0.8, IRON_BLACK);
+        }
+        draw_line(
+            wx,
+            wy + wh * 0.5,
+            wx + w,
+            wy + wh * 0.5,
+            g * 0.8,
+            IRON_BLACK,
+        );
+        let sill = wy + wh + g;
+        draw_rectangle(wx - g, sill, w + 2.0 * g, size * 0.08, CLAY);
+        for k in 0..3 {
+            let c = vec2(wx + w * (0.2 + 0.3 * k as f32), sill - size * 0.03);
+            draw_circle(c.x, c.y, size * 0.05, ES_GREEN_DEEP);
+            draw_circle(c.x, c.y - size * 0.03, size * 0.035, CHILE_RED);
+        }
+    }
+    // Papel picado: a string of little cut-paper flags.
+    if gy % 2 == 0 {
+        let flags = [
+            THREAD_PINK,
+            THREAD_YELLOW,
+            ES_GREEN,
+            THREAD_BLUE,
+            THREAD_ORANGE,
+        ];
+        let sag = |t: f32| fy + size * 0.06 + (t * std::f32::consts::PI).sin() * size * 0.05;
+        draw_line(x, sag(0.0), x + size, sag(1.0), 1.0, with_alpha(BONE, 0.4));
+        for k in 0..3 {
+            let t = (k as f32 + 0.5) / 3.0;
+            let fx = x + size * t;
+            let c = flags[(gx * 3 + k).rem_euclid(5) as usize];
+            let top = sag(t);
+            draw_rectangle(fx - size * 0.09, top, size * 0.18, size * 0.14, c);
+            draw_triangle(
+                vec2(fx - size * 0.09, top + size * 0.14),
+                vec2(fx + size * 0.09, top + size * 0.14),
+                vec2(fx, top + size * 0.09),
+                paint,
+            );
+            draw_circle(fx, top + size * 0.06, size * 0.025, paint);
+        }
+    }
+    draw_rectangle(x, y + size - g * 1.5, size, g * 1.5, th.wall_shadow);
+}
+
+/// Inn floor: a woven palm petate (the grout frame is drawn), strands
+/// running across and down in alternating squares; a sarape rug here
+/// and there.
+fn draw_posada_floor(x: f32, y: f32, size: f32, gx: i32, gy: i32, _th: &Theme) {
+    let n = 4;
+    let c = size / n as f32;
+    for i in 0..n {
+        for j in 0..n {
+            let cx = x + i as f32 * c;
+            let cy = y + j as f32 * c;
+            let across = (i + j + gx + gy) % 2 == 0;
+            for k in 1..3 {
+                let o = c * k as f32 / 3.0;
+                if across {
+                    draw_line(
+                        cx + 1.0,
+                        cy + o,
+                        cx + c - 1.0,
+                        cy + o,
+                        1.0,
+                        with_alpha(STRAW_DARK, 0.16),
+                    );
+                } else {
+                    draw_line(
+                        cx + o,
+                        cy + 1.0,
+                        cx + o,
+                        cy + c - 1.0,
+                        1.0,
+                        with_alpha(STRAW_DARK, 0.16),
+                    );
+                }
+            }
+        }
+    }
+    if hash01(gx, gy, 3) > 0.95 {
+        // A folded sarape: bright stripes.
+        let stripes = [
+            THREAD_PINK,
+            THREAD_ORANGE,
+            THREAD_YELLOW,
+            ES_GREEN,
+            THREAD_BLUE,
+        ];
+        let h = size * 0.1;
+        for (k, col) in stripes.iter().enumerate() {
+            draw_rectangle(
+                x + size * 0.15,
+                y + size * 0.25 + k as f32 * h,
+                size * 0.7,
+                h,
+                with_alpha(*col, 0.75),
+            );
+        }
+        // Fringes on both short ends.
+        for k in 0..6 {
+            let fy = y + size * 0.27 + k as f32 * size * 0.09;
+            for (x0, x1) in [(0.15, 0.09), (0.85, 0.91)] {
+                draw_line(
+                    x + size * x0,
+                    fy,
+                    x + size * x1,
+                    fy,
+                    1.0,
+                    with_alpha(BONE, 0.5),
+                );
+            }
+        }
+    }
+}
+
+/// Inn wall: a dark wooden viga (beam) on top, its end showing every few
+/// tiles; the face is añil-blue plaster over a terracotta stripe, with a
+/// numbered room door or a sarape hung on a peg.
+fn draw_posada_wall(x: f32, y: f32, size: f32, gx: i32, gy: i32, open_below: bool, th: &Theme) {
+    let g = (size * 0.04).max(1.0);
+    draw_rectangle(x, y, size, size, th.wall_top);
+    // Wood grain.
+    for k in 0..3 {
+        let ly = y + size * (0.2 + 0.25 * k as f32) + size * 0.05 * hash01(gx, gy, 20 + k);
+        draw_line(x, ly, x + size, ly, 1.0, with_alpha(WOOD_DARK, 0.7));
+    }
+    if gx.rem_euclid(4) == 0 {
+        let c = vec2(x + size * 0.5, y + size * 0.45);
+        draw_circle(c.x, c.y, size * 0.2, WOOD_DARK);
+        draw_circle(c.x, c.y, size * 0.12, WOOD);
+        draw_circle(c.x, c.y, size * 0.05, WOOD_DARK);
+    }
+    if !open_below {
+        return;
+    }
+    let face_h = size * 0.55;
+    let fy = y + size - face_h;
+    draw_rectangle(x, fy, size, face_h, th.wall_face);
+    draw_rectangle(x, fy + face_h * 0.78, size, face_h * 0.22, CLAY_DARK);
+    draw_rectangle(x, fy + face_h * 0.78, size, g * 0.8, CLAY);
+    let h = hash01(gx, gy, 9);
+    if h < 0.28 {
+        // A room door with a brass number plate.
+        let w = size * 0.52;
+        let dx = x + (size - w) / 2.0;
+        draw_rectangle(
+            dx - g,
+            fy + face_h * 0.08,
+            w + 2.0 * g,
+            face_h * 0.92,
+            WOOD_DARK,
+        );
+        draw_rectangle(dx, fy + face_h * 0.1, w, face_h * 0.9, WOOD);
+        for k in 1..3 {
+            let px = dx + w * k as f32 / 3.0;
+            draw_line(px, fy + face_h * 0.1, px, fy + face_h, 1.0, WOOD_DARK);
+        }
+        draw_circle(dx + w / 2.0, fy + face_h * 0.3, size * 0.05, VAULT_BRASS);
+        draw_circle(dx + w * 0.82, fy + face_h * 0.6, size * 0.03, VAULT_BRASS);
+    } else if h > 0.8 {
+        // A sarape hung from a peg.
+        let stripes = [
+            THREAD_PINK,
+            THREAD_ORANGE,
+            THREAD_YELLOW,
+            ES_GREEN,
+            THREAD_BLUE,
+            BONE,
+        ];
+        let w = size * 0.4;
+        let sx = x + (size - w) / 2.0;
+        let sh = face_h * 0.11;
+        draw_circle(x + size / 2.0, fy + face_h * 0.06, size * 0.03, WOOD_DARK);
+        for (k, col) in stripes.iter().enumerate() {
+            draw_rectangle(sx, fy + face_h * 0.08 + k as f32 * sh, w, sh, *col);
+        }
+        for k in 0..5 {
+            let tx = sx + w * (k as f32 + 0.5) / 5.0;
+            let ty = fy + face_h * 0.08 + 6.0 * sh;
+            draw_line(tx, ty, tx, ty + size * 0.05, 1.0, BONE);
+        }
+    }
+    draw_rectangle(x, y + size - g * 1.5, size, g * 1.5, th.wall_shadow);
+}
+
+/// Hall of Forms floor: polished marble (the grout frame is drawn) with a
+/// pale vein wandering across some tiles and a soft reflection.
+fn draw_forms_floor(x: f32, y: f32, size: f32, gx: i32, gy: i32, th: &Theme) {
+    let g = (size * 0.04).max(1.0);
+    // Polish: a faint diagonal sheen.
+    draw_triangle(
+        vec2(x + g, y + g),
+        vec2(x + size * 0.55, y + g),
+        vec2(x + g, y + size * 0.55),
+        with_alpha(th.stain, 0.035),
+    );
+    if hash01(gx, gy, 1) < 0.18 {
+        // A vein: one long, gently bending stroke corner to corner.
+        let y0 = y + size * (0.1 + 0.3 * hash01(gx, gy, 2));
+        let y1 = y + size * (0.6 + 0.3 * hash01(gx, gy, 3));
+        let mid = vec2(
+            x + size * 0.5,
+            (y0 + y1) / 2.0 + size * 0.12 * (hash01(gx, gy, 4) - 0.5),
+        );
+        draw_line(x + g, y0, mid.x, mid.y, 1.0, with_alpha(th.stain, 0.13));
+        draw_line(
+            mid.x,
+            mid.y,
+            x + size - g,
+            y1,
+            1.0,
+            with_alpha(th.stain, 0.13),
+        );
+    }
+}
+
+/// Hall of Forms wall: dressed marble blocks on top; the face is a run of
+/// fluted columns, and every few tiles a niche holding one of the pure
+/// forms: a sphere, a cube or a pyramid.
+fn draw_forms_wall(x: f32, y: f32, size: f32, gx: i32, gy: i32, open_below: bool, th: &Theme) {
+    draw_rectangle(x, y, size, size, th.wall_top);
+    let g = (size * 0.04).max(1.0);
+    let off = if gy % 2 == 0 { 0.0 } else { size * 0.5 };
+    draw_line(x, y + size * 0.5, x + size, y + size * 0.5, g, th.wall_face);
+    draw_line(x + off, y, x + off, y + size * 0.5, g, th.wall_face);
+    if hash01(gx, gy, 7) > 0.7 {
+        let vx = x + size * hash01(gx, gy, 8);
+        draw_line(
+            vx,
+            y,
+            vx + size * 0.2,
+            y + size * 0.45,
+            1.0,
+            with_alpha(th.stain, 0.25),
+        );
+    }
+    if !open_below {
+        return;
+    }
+    let face_h = size * 0.55;
+    let fy = y + size - face_h;
+    draw_rectangle(x, fy, size, face_h, th.wall_face);
+    // Capital and base mouldings.
+    draw_rectangle(x, fy, size, g * 1.5, with_alpha(th.stain, 0.35));
+    draw_rectangle(
+        x,
+        y + size - g * 3.0,
+        size,
+        g * 1.5,
+        with_alpha(th.stain, 0.2),
+    );
+    if gx.rem_euclid(4) == 2 {
+        // A niche with a pure form on a little plinth.
+        let w = size * 0.56;
+        let nx = x + (size - w) / 2.0;
+        let ny = fy + face_h * 0.14;
+        let nh = face_h * 0.74;
+        draw_circle(nx + w / 2.0, ny + w / 2.0, w / 2.0, th.wall_shadow);
+        draw_rectangle(nx, ny + w / 2.0, w, nh - w / 2.0, th.wall_shadow);
+        let c = vec2(nx + w / 2.0, ny + nh - size * 0.13);
+        draw_rectangle(
+            c.x - size * 0.12,
+            ny + nh - size * 0.05,
+            size * 0.24,
+            size * 0.05,
+            th.wall_top,
+        );
+        let r = size * 0.09;
+        match (gx / 4).rem_euclid(3) {
+            0 => {
+                draw_circle(c.x, c.y, r, FORMS_SHAPE);
+                draw_circle(
+                    c.x - r * 0.35,
+                    c.y - r * 0.35,
+                    r * 0.3,
+                    with_alpha(BONE, 0.6),
+                );
+            }
+            1 => {
+                draw_rectangle(c.x - r, c.y - r, r * 2.0, r * 2.0, FORMS_SHAPE);
+                draw_triangle(
+                    vec2(c.x - r, c.y - r),
+                    vec2(c.x + r, c.y - r),
+                    vec2(c.x - r * 0.5, c.y - r * 1.5),
+                    th.stain,
+                );
+            }
+            _ => draw_triangle(
+                vec2(c.x - r * 1.1, c.y + r),
+                vec2(c.x + r * 1.1, c.y + r),
+                vec2(c.x, c.y - r * 1.2),
+                FORMS_SHAPE,
+            ),
+        }
+    } else {
+        // Fluted column: shaded channels.
+        for k in 0..4 {
+            let fx = x + size * (0.2 + 0.2 * k as f32);
+            draw_line(
+                fx,
+                fy + g * 2.0,
+                fx,
+                y + size - g * 3.5,
+                g,
+                with_alpha(th.wall_shadow, 0.55),
+            );
+            draw_line(
+                fx + g,
+                fy + g * 2.0,
+                fx + g,
+                y + size - g * 3.5,
+                1.0,
+                with_alpha(th.stain, 0.15),
+            );
+        }
+    }
+    draw_rectangle(x, y + size - g * 1.5, size, g * 1.5, th.wall_shadow);
+}
+
+/// A bronze brazier on a wall bracket with cold spectral flames.
+fn draw_brazier(x: f32, y: f32, size: f32, time: f32, gx: i32) {
+    let c = vec2(x + size * 0.5, y + size * 0.62);
+    draw_rectangle(
+        c.x - size * 0.03,
+        c.y,
+        size * 0.06,
+        size * 0.26,
+        LICH_ROBE_DARK,
+    );
+    draw_triangle(
+        vec2(c.x - size * 0.2, c.y - size * 0.02),
+        vec2(c.x + size * 0.2, c.y - size * 0.02),
+        vec2(c.x, c.y + size * 0.12),
+        LICH_GOLD,
+    );
+    for k in 0..3 {
+        let ph = time * (5.0 + k as f32) + gx as f32 * 1.7 + k as f32 * 2.1;
+        let h = size * (0.18 + 0.05 * ph.sin());
+        let fx = c.x + size * (k as f32 - 1.0) * 0.08;
+        draw_triangle(
+            vec2(fx - size * 0.06, c.y - size * 0.02),
+            vec2(fx + size * 0.06, c.y - size * 0.02),
+            vec2(fx + size * 0.02 * (ph * 1.3).sin(), c.y - size * 0.02 - h),
+            with_alpha(SPECTRAL, 0.85),
+        );
+    }
+    draw_circle(c.x, c.y - size * 0.06, size * 0.05, with_alpha(BONE, 0.7));
 }

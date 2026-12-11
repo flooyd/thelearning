@@ -1,0 +1,8 @@
+id = "qes04-012-tenemos"
+floor = 4
+after = "es04-012-nosotros"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **We have a cat.**"
+answers = ["Tenemos un gato.", "Nosotros tenemos un gato."]

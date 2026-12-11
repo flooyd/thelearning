@@ -1,0 +1,78 @@
+id = "f06-003-measuring-rod"
+title = "The Measuring Rod"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs", "methods"]
+difficulty = 3
+xp = 25
+prompt = """
+`Point<T>` marks spots on the hall floor. Give it two methods:
+
+- `x(&self) -> &T`, for **every** `Point<T>`;
+- `distance_from_origin(&self) -> f64`, only for `Point<f64>`
+  (the square root of x*x + y*y; `f64` has `.sqrt()`).
+"""
+starter = """
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+fn main() {
+    let p = Point { x: 3.0, y: 4.0 };
+    let q = Point { x: 'a', y: 'b' };
+    println!("{} {}", p.distance_from_origin(), q.x());
+}
+"""
+solution = """
+struct Point<T> {
+    x: T,
+    y: T,
+}
+
+impl<T> Point<T> {
+    fn x(&self) -> &T {
+        &self.x
+    }
+}
+
+impl Point<f64> {
+    fn distance_from_origin(&self) -> f64 {
+        (self.x * self.x + self.y * self.y).sqrt()
+    }
+}
+
+fn main() {
+    let p = Point { x: 3.0, y: 4.0 };
+    let q = Point { x: 'a', y: 'b' };
+    println!("{} {}", p.distance_from_origin(), q.x());
+}
+"""
+hints = [
+    "Methods for every `Point<T>` go in `impl<T> Point<T> { ... }`: the `<T>` after `impl` declares the parameter.",
+    "Methods for one concrete type go in `impl Point<f64> { ... }`, with no `<T>` after `impl`.",
+    "`(self.x * self.x + self.y * self.y).sqrt()`",
+]
+lesson = """
+`impl<T> Point<T>` works for any `T`. `impl Point<f64>` adds methods only
+when `T` is `f64`: a `Point<char>` has no distance, because squaring a
+char means nothing. The compiler knows exactly which methods each
+concrete type has.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn x_for_any_point() {
+        assert_eq!(*Point { x: 7, y: 1 }.x(), 7);
+        assert_eq!(*Point { x: 'q', y: 'r' }.x(), 'q');
+    }
+
+    #[test]
+    fn distance_for_f64() {
+        assert_eq!(Point { x: 3.0, y: 4.0 }.distance_from_origin(), 5.0);
+        assert_eq!(Point { x: 0.0, y: 0.0 }.distance_from_origin(), 0.0);
+        assert_eq!(Point { x: -6.0, y: 8.0 }.distance_from_origin(), 10.0);
+    }
+'''

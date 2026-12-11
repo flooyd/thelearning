@@ -280,7 +280,8 @@ pub enum Run {
 }
 
 /// Split a line into runs. `` `code` `` and `**bold**` are recognised;
-/// unmatched markers stay literal text.
+/// `*emphasis*` drops its markers (there is no italic face: the words read
+/// as plain text). Unmatched markers stay literal text.
 pub fn parse_rich(line: &str) -> Vec<Run> {
     let mut runs = Vec::new();
     let mut buf = String::new();
@@ -309,11 +310,32 @@ pub fn parse_rich(line: &str) -> Vec<Run> {
             rest = &rest[2..];
             continue;
         }
+        if c == '*'
+            && let Some(inner) = emphasis(rest)
+        {
+            buf.push_str(inner);
+            rest = &rest[inner.len() + 2..];
+            continue;
+        }
         buf.push(c);
         rest = &rest[c.len_utf8()..];
     }
     flush(&mut buf, bold, &mut runs);
     runs
+}
+
+/// `rest` starts with `*`: the text of a `*word or words*` span, if it is
+/// one (no `**`, no spaces just inside the markers, no code in it).
+fn emphasis(rest: &str) -> Option<&str> {
+    let body = rest.strip_prefix('*')?;
+    if body.starts_with(['*', ' ']) {
+        return None;
+    }
+    let end = body.find('*')?;
+    let inner = &body[..end];
+    let after = &body[end + 1..];
+    (!inner.is_empty() && !inner.ends_with(' ') && !inner.contains('`') && !after.starts_with('*'))
+        .then_some(inner)
 }
 
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -592,6 +614,11 @@ mod tests {
     fn rich_unmatched_markers_are_literal() {
         assert_eq!(parse_rich("a ` b"), vec![text("a ` b", false)]);
         assert_eq!(parse_rich("x ** y"), vec![text("x ** y", false)]);
+        assert_eq!(parse_rich("a * b * c"), vec![text("a * b * c", false)]);
+        assert_eq!(
+            parse_rich("how it is *right now*: **estar**"),
+            vec![text("how it is right now: ", false), text("estar", true)]
+        );
         assert_eq!(parse_rich("`&str`"), vec![Run::Code("&str".into())]);
     }
 

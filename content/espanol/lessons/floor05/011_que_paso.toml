@@ -1,0 +1,54 @@
+id = "es05-011-que-paso"
+title = "¿Qué pasó?"
+title_en = "What happened?"
+floor = 5
+topic = "Past tense"
+xp = 25
+notes = """
+**¿Qué pasó?** What happened? (**Pasar**, to happen, is an -ar verb: **pasó**.)
+
+**Perdí la llave**: I lost the key. **Encontré la llave**: I found the key. Or, with lo and la: **¡la encontré!**
+
+Nobody is **nadie**; somebody is **alguien**. Spanish happily doubles its no: **no hay nadie**, there's nobody (word for word: there isn't nobody). **No pasó nada**: nothing happened.
+"""
+words = [
+    { es = "¿qué pasó?", en = "what happened?" },
+    { es = "perdí", en = "I lost" },
+    { es = "perdiste", en = "you lost" },
+    { es = "encontré", en = "I found" },
+    { es = "nadie", en = "nobody" },
+    { es = "alguien", en = "somebody" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**No hay nadie.** means..."
+choices = ["There's nobody.", "There's somebody.", "There's nothing."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "I lost the key."
+sentence = "___ la llave."
+answers = ["Perdí"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What happened?**"
+answers = ["¿Qué pasó?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Nothing happened.**"
+answers = ["No pasó nada."]
+explain = "Two nos: **no** pasó **nada**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Did you lose the key? No, I found it!**"
+answers = ["¿Perdiste la llave? No, ¡la encontré!", "¿Tú perdiste la llave? No, ¡la encontré!"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **There's somebody at the door.**"
+words = ["Hay", "alguien", "en", "la", "puerta."]

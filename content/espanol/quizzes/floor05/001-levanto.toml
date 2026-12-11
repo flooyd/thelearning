@@ -1,0 +1,8 @@
+id = "qes05-001-levanto"
+floor = 5
+after = "es05-001-me-levanto"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **I get up early.**"
+answers = ["Me levanto temprano.", "Yo me levanto temprano."]

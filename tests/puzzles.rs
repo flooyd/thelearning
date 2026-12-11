@@ -7,7 +7,7 @@
 use std::collections::HashSet;
 use std::path::Path;
 use the_learning_of_rust::compiler::{run_blocking, rustc_version};
-use the_learning_of_rust::puzzle::{Verdict, load_dir};
+use the_learning_of_rust::puzzle::{Check, Verdict, load_dir};
 
 #[test]
 fn all_puzzles_are_valid() {
@@ -39,6 +39,19 @@ fn all_puzzles_are_valid() {
                 "{}: book = {:?} is not a Rust Book section like \"4.2\"",
                 p.id, p.book
             ));
+        }
+        // Curriculum order for run inputs: reading stdin is Book 2,
+        // command-line args are Book 12.1.
+        if let Check::Stdout { stdin, args, .. } = &p.check {
+            if stdin.is_some() && chapter.is_some_and(|c| c < 2) {
+                failures.push(format!("{}: stdin needs book >= 2", p.id));
+            }
+            if !args.is_empty() && chapter.is_some_and(|c| c < 12) {
+                failures.push(format!("{}: args need book >= 12.1", p.id));
+            }
+        }
+        if p.support.is_some() && matches!(p.check, Check::Mutants { .. }) {
+            failures.push(format!("{}: support code can't be used with mutants", p.id));
         }
         if filter.as_deref().is_some_and(|f| !p.id.starts_with(f)) {
             continue;

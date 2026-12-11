@@ -1,0 +1,41 @@
+id = "q06-006-default-used"
+floor = 6
+book = "10.2"
+concepts = ["default-methods"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+trait Greet {
+    fn name(&self) -> String;
+    fn hello(&self) -> String {
+        format!("Hello, {}!", self.name())
+    }
+}
+
+struct Doc;
+struct Ferris;
+
+impl Greet for Doc {
+    fn name(&self) -> String {
+        String::from("Doc")
+    }
+}
+
+impl Greet for Ferris {
+    fn name(&self) -> String {
+        String::from("Ferris")
+    }
+    fn hello(&self) -> String {
+        String::from("Snap snap!")
+    }
+}
+
+fn main() {
+    println!("{} {}", Doc.hello(), Ferris.hello());
+}
+'''
+choices = ["Hello, Doc! Snap snap!", "Hello, Doc! Hello, Ferris!", "Snap snap! Snap snap!"]
+answer = 0
+explanation = """
+`Doc` uses the default `hello`, which calls its `name`. `Ferris` overrides `hello`, so the default is never used for it.
+"""

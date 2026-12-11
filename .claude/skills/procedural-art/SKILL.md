@@ -88,9 +88,16 @@ too and take the theme for their stone parts. Themes so far:
   seams; keep seams under ~6% of tiles or the floor gets busy), Archive
   (4: walnut boards that run on across tiles, with no grout frame or they
   read as brick; bookshelf wall faces, candle sconces), Fault (5: slate
-  with crystal veins, strata walls, crystal lamps).
+  with crystal veins, strata walls, crystal lamps), Forms (6: violet
+  marble with rare pale veins (keep them under ~20% of tiles and faint,
+  or they read as cracks), fluted columns, niches with a sphere, cube or
+  pyramid every 4 tiles, spectral braziers).
 - Spanish: Hacienda (floor 1), Mercado (2: cobbles, awnings, fruit
-  crates), Cocina (3: checkered tiles, talavera, copper pots). Spanish
+  crates), Cocina (3: checkered tiles, talavera, copper pots), Pueblo (4:
+  cantera flagstones, house fronts painted rosa/ochre/teal changing every
+  3 tiles, iron-grilled windows with geraniums, papel picado), Posada (5:
+  woven petate floor with the odd sarape rug, añil walls under wooden
+  vigas, room doors). Spanish
   rooms draw terminals as chalkboards (`draw_chalkboard`, plus its glow in
   the lights pass).
 
@@ -110,8 +117,11 @@ Bosses are ~2 tiles tall at scale 1 (1.3x in rooms, 0.9x as the terminal
 mascot at (104, 648)), so check both screenshots.
 
 Bosses so far: `jailer.rs`, `borrow_checker.rs`, `shape_golem.rs`,
-`grand_index.rs`, `unwrapper.rs` (Rust floors 1-5) and `pinata.rs`,
-`bascula.rs`, `olla.rs` (Spanish floors 1-3). Read the nearest one before
+`grand_index.rs`, `unwrapper.rs`, `lich.rs` (Rust floors 1-6) and `pinata.rs`,
+`bascula.rs`, `olla.rs`, `veleta.rs`, `despertador.rs` (Spanish floors
+1-5). `veleta.rs` shows a trick for a flat thing turning in 3D: scale x
+by `cos(heading)`, but pushed toward ±1 (`|c|^0.25`, min 0.3) so it stays
+readable and only squeezes briefly as it flips. Read the nearest one before
 drawing a new boss; two are described below as worked examples.
 
 ## The Spanish cast

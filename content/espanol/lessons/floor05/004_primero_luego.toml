@@ -1,0 +1,56 @@
+id = "es05-004-primero-luego"
+title = "Primero, luego"
+title_en = "First, then"
+floor = 5
+topic = "Routine"
+xp = 25
+notes = """
+Tell your day in order: **primero** (first), **luego** (then; you know it from **hasta luego**), **después** (after).
+
+**Por la mañana**: in the morning. **Por la noche**: at night.
+
+And at night, **acostarse**, to go to bed: **me acuesto**, **se acuesta**. The **o** stretches to **ue**, like **puedo**.
+
+A trick: **desayuno** is breakfast, and it also means *I have breakfast*. Same as **cocina**!
+"""
+words = [
+    { es = "primero", en = "first" },
+    { es = "luego", en = "then, later" },
+    { es = "por la mañana", en = "in the morning" },
+    { es = "por la noche", en = "at night" },
+    { es = "me acuesto", en = "I go to bed" },
+    { es = "se acuesta", en = "he goes to bed, she goes to bed" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Por la noche me acuesto.** means..."
+choices = ["At night I go to bed.", "In the morning I get up.", "At night I get dressed."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "First I get up, then I shower."
+sentence = "Primero me levanto, ___ me baño."
+answers = ["luego"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **At night I go to bed at ten.**"
+answers = ["Por la noche me acuesto a las diez.", "Me acuesto a las diez por la noche."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **He goes to bed late.**"
+answers = ["Él se acuesta tarde.", "Se acuesta tarde."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **In the morning I have breakfast.**"
+answers = ["Por la mañana desayuno.", "Desayuno por la mañana.", "Por la mañana yo desayuno."]
+explain = "**Desayuno**: breakfast, and also *I have breakfast*."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **First I get up and then I get dressed.**"
+words = ["Primero", "me", "levanto", "y", "luego", "me", "visto."]

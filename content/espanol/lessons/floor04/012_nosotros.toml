@@ -1,0 +1,52 @@
+id = "es04-012-nosotros"
+title = "Nosotros"
+title_en = "We"
+floor = 4
+topic = "Verbs"
+xp = 25
+notes = """
+**Nosotros** is we (**nosotras** if everyone is a woman or a girl). Its verbs end in **-mos**: **vamos**, **estamos**, **tenemos**, **queremos**, **cocinamos**.
+
+**Ser** gives **somos**: **somos de México**.
+
+Like yo and tú, you can leave nosotros out: **vamos al parque** already says *we*.
+"""
+words = [
+    { es = "nosotros", en = "we", note = "nosotras: all women" },
+    { es = "estamos", en = "we are", note = "estar" },
+    { es = "somos", en = "we are", note = "ser" },
+    { es = "tenemos", en = "we have" },
+    { es = "queremos", en = "we want" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Tenemos hambre.** means..."
+choices = ["We're hungry.", "They're hungry.", "I'm hungry."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "We are in the square."
+sentence = "___ en la plaza."
+answers = ["Estamos"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **We want to go to the park.**"
+answers = ["Queremos ir al parque.", "Nosotros queremos ir al parque.", "Nosotras queremos ir al parque."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **We are from México.**"
+answers = ["Somos de México.", "Nosotros somos de México.", "Nosotras somos de México."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **We have to work today.**"
+answers = ["Tenemos que trabajar hoy.", "Hoy tenemos que trabajar.", "Nosotros tenemos que trabajar hoy."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Tomorrow we're going to cook rice.**"
+words = ["Mañana", "vamos", "a", "cocinar", "arroz."]

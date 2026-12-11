@@ -1,0 +1,63 @@
+id = "f06-002-twin-moulds"
+title = "The Twin Moulds"
+floor = 6
+book = "10.1"
+concepts = ["generic-structs"]
+difficulty = 2
+xp = 20
+prompt = """
+Each mould has a width and a depth. The smiths measure width in whole
+`i32` units and depth in `f64` thumbs, but `Mould<T>` insists both are
+the **same** type.
+
+Let the two fields have their own types, so `main` compiles.
+"""
+starter = """
+#[derive(Debug)]
+struct Mould<T> {
+    width: T,
+    depth: T,
+}
+
+fn main() {
+    let ok = Mould { width: 5, depth: 10 };
+    let mixed = Mould { width: 5, depth: 4.5 };
+    println!("{ok:?} {mixed:?}");
+}
+"""
+solution = """
+#[derive(Debug)]
+struct Mould<T, U> {
+    width: T,
+    depth: U,
+}
+
+fn main() {
+    let ok = Mould { width: 5, depth: 10 };
+    let mixed = Mould { width: 5, depth: 4.5 };
+    println!("{ok:?} {mixed:?}");
+}
+"""
+hints = [
+    "E0308: once `width` makes `T` an integer, `depth` must be one too.",
+    "A struct can take more than one type parameter: `<T, U>`.",
+    "`struct Mould<T, U> { width: T, depth: U }`",
+]
+lesson = """
+Each type parameter is one type, chosen per value. `Mould<T>` says
+"both fields match"; `Mould<T, U>` lets them differ. Use as many as the
+data needs, but if you need lots, the type probably wants splitting.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn mixed_types() {
+        let m = Mould { width: 5, depth: 4.5 };
+        assert_eq!(m.width, 5);
+        assert_eq!(m.depth, 4.5);
+        let t = Mould { width: 'a', depth: true };
+        assert!(t.depth && t.width == 'a');
+    }
+'''

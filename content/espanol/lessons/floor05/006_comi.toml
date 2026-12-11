@@ -1,0 +1,53 @@
+id = "es05-006-comi"
+title = "Comí"
+title_en = "I ate"
+floor = 5
+topic = "Past tense"
+xp = 25
+notes = """
+**-er** and **-ir** verbs share one set of past endings: **-í**, **-iste**, **-ió**.
+
+**Comí** (I ate), **comiste** (you ate), **comió** (he, she ate). **Bebí**, **bebiste**, **bebió**.
+
+Again the accent does the work: **como** (I eat), **comió** (she ate).
+"""
+words = [
+    { es = "comí", en = "I ate" },
+    { es = "comiste", en = "you ate" },
+    { es = "comió", en = "he ate, she ate" },
+    { es = "bebí", en = "I drank" },
+    { es = "bebiste", en = "you drank" },
+    { es = "bebió", en = "he drank, she drank" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Qué comiste ayer?** means..."
+choices = ["What did you eat yesterday?", "What are you eating today?", "What did she eat yesterday?"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "Yesterday I ate tortillas."
+sentence = "Ayer ___ tortillas."
+answers = ["comí"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She drank coffee last night.**"
+answers = ["Ella bebió café anoche.", "Anoche ella bebió café.", "Bebió café anoche."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Did you drink water?**"
+answers = ["¿Bebiste agua?", "¿Tú bebiste agua?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **My brother ate everything.**"
+answers = ["Mi hermano comió todo."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Yesterday I ate soup and drank milk.**"
+words = ["Ayer", "comí", "sopa", "y", "bebí", "leche."]

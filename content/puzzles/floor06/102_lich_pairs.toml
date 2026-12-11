@@ -1,0 +1,84 @@
+id = "f06-102-lich-pairs"
+title = "The Lich's Phylactery"
+floor = 6
+book = "10.3"
+concepts = ["lifetimes", "lifetime-elision", "parsing"]
+difficulty = 4
+xp = 40
+prompt = """
+The phylactery stores spells as `"name=incantation"`. `split_pair(line,
+sep)` returns both sides (trimmed), borrowed from `line`, or `None` if
+there's no `sep`. Write the body, and give it a signature that lets the
+pair outlive `sep` (`main` drops the separator early).
+"""
+starter = """
+fn split_pair(line: &str, sep: &str) -> Option<(&str, &str)> {
+    todo!()
+}
+
+fn main() {
+    let line = String::from(" bolt = crackle snap ");
+    let pair;
+    {
+        let sep = String::from("=");
+        pair = split_pair(&line, &sep);
+    }
+    println!("{pair:?}");
+}
+"""
+solution = """
+fn split_pair<'a>(line: &'a str, sep: &str) -> Option<(&'a str, &'a str)> {
+    let i = line.find(sep)?;
+    Some((line[..i].trim(), line[i + sep.len()..].trim()))
+}
+
+fn main() {
+    let line = String::from(" bolt = crackle snap ");
+    let pair;
+    {
+        let sep = String::from("=");
+        pair = split_pair(&line, &sep);
+    }
+    println!("{pair:?}");
+}
+"""
+hints = [
+    "E0106: two reference inputs, so elision can't guess which one the pair borrows from. It's `line`, only.",
+    "`fn split_pair<'a>(line: &'a str, sep: &str) -> Option<(&'a str, &'a str)>`. Don't put `'a` on `sep`, or `main` breaks.",
+    "`let i = line.find(sep)?;` then `line[..i].trim()` and `line[i + sep.len()..].trim()`.",
+]
+lesson = """
+A tuple of references needs a lifetime for each, and here both come from
+`line`. `sep` is only looked at, never returned, so it gets its own
+lifetime and the caller may drop it whenever. Tight lifetimes are free
+for the caller.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn splits_and_trims() {
+        assert_eq!(split_pair(" bolt = crackle snap ", "="), Some(("bolt", "crackle snap")));
+        assert_eq!(split_pair("a::b", "::"), Some(("a", "b")));
+        assert_eq!(split_pair("=x", "="), Some(("", "x")));
+        assert_eq!(split_pair("k=v=w", "="), Some(("k", "v=w")));
+    }
+
+    #[test]
+    fn missing_separator() {
+        assert_eq!(split_pair("no pair here", "="), None);
+        assert_eq!(split_pair("", "="), None);
+    }
+
+    #[test]
+    fn pair_outlives_separator() {
+        let line = String::from("x=1");
+        let p;
+        {
+            let sep = String::from("=");
+            p = split_pair(&line, &sep);
+        }
+        assert_eq!(p, Some(("x", "1")));
+    }
+'''

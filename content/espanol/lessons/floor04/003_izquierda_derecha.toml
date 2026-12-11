@@ -1,0 +1,56 @@
+id = "es04-003-izquierda-derecha"
+title = "¿A la izquierda?"
+title_en = "Left or right?"
+floor = 4
+topic = "Directions"
+xp = 25
+notes = """
+**A la izquierda**: on the left, or to the left. **A la derecha**: on the right.
+
+Careful: **derecho**, with an o, is *straight ahead*. **Todo derecho**: straight on.
+
+**Cerca** is near and **lejos** is far. Near *something*? Add **de**: **cerca de la plaza**. And **de + el** squeeze into **del**, just like al: **cerca del parque**.
+"""
+words = [
+    { es = "a la izquierda", en = "on the left, to the left" },
+    { es = "a la derecha", en = "on the right, to the right" },
+    { es = "todo derecho", en = "straight ahead" },
+    { es = "cerca", en = "near" },
+    { es = "lejos", en = "far" },
+    { es = "del", en = "of the, from the", note = "de + el" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La farmacia está a la derecha.** means..."
+choices = ["The pharmacy is on the right.", "The pharmacy is straight ahead.", "The pharmacy is on the left."]
+answer = 0
+
+[[exercises]]
+kind = "choose"
+prompt = "**Todo derecho** means..."
+choices = ["straight ahead", "to the right", "far away"]
+answer = 0
+explain = "**Derecha** is right; **derecho** is straight."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The church is on the left.**"
+answers = ["La iglesia está a la izquierda."]
+
+[[exercises]]
+kind = "fill"
+prompt = "The school is near the park."
+sentence = "La escuela está cerca ___ parque."
+answers = ["del"]
+explain = "**de + el = del**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Is the bank far?**"
+answers = ["¿El banco está lejos?", "¿Está lejos el banco?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The market is near the square.**"
+words = ["El", "mercado", "está", "cerca", "de", "la", "plaza."]

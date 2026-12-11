@@ -1,0 +1,26 @@
+# The Spanish track's floor 4 boss. Its stages are lessons
+# (content/espanol/lessons/floor04/1NN_*.toml); art: src/art/veleta.rs.
+id = "es04-veleta"
+name = "La Veleta Mareada"
+floor = 4
+challenge = "Steady the Dizzy Weathervane"
+doc_warning = "Look up, Lupita: **la Veleta Mareada**, the dizzy weathervane on the bell tower. The wind spun her so long she sends everyone the wrong way. Give her **directions in Spanish** and she'll point true again!"
+doc_victory = "¡Bravo! She's stopped spinning. North is north again, and the whole pueblo can find its way home. ¡Vamos, Lupita!"
+
+[[stages]]
+puzzle = "es04-101-veleta-camino"
+taunt = "The church? Left! No, right! No... Which way IS it? Tell me, if you know so much!"
+
+[[stages]]
+puzzle = "es04-102-veleta-planes"
+taunt = "Wind, sun, rain... I feel it ALL. What's the weather, and where are you going in it?"
+
+[[stages]]
+puzzle = "es04-103-veleta-vamos"
+taunt = "Everyone's going somewhere. Where are YOU going? And how? Quick, before I spin!"
+
+[lines]
+compile_error = ["¿Qué? The wind took that one.", "That's not north, mija."]
+wrong = ["¡Ay, I'm dizzy!", "Wrong way! Wrong way!", "That points nowhere.", "Round and round we go..."]
+hit = ["Oh! North... ish.", "¡Eso! The wind is calming."]
+defeat = "Ahh... I can see the whole pueblo. Thank you, Lupita. ¡Buen camino!"

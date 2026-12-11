@@ -1,0 +1,29 @@
+id = "lifetime-elision"
+title = "Lifetime elision"
+book = "10.3"
+summary = "The rules that let you leave most lifetimes out."
+body = """
+Most of the time you write no lifetimes, because rustc applies three **elision rules**: every reference input gets its own lifetime; if there is exactly one, outputs get it; in a method with `&self`, outputs get `self`'s.
+
+The guess is always safe, but it can be **too strict**: a method on a tokenizer may hand out words from the text, yet elision ties them to `&mut self`, so you can't keep two at once.
+
+Then name the real source. Only tie an output to the inputs it can come from; give the rest no name at all.
+"""
+example = """
+fn first_word(s: &str) -> &str {
+    match s.find(' ') {
+        Some(i) => &s[..i],
+        None => s,
+    }
+}
+
+fn pick<'a>(door: &'a str, warning: &str) -> &'a str {
+    println!("({warning})");
+    door
+}
+
+fn main() {
+    println!("{} {}", first_word("bone dust"), pick("north", "beware"));
+}
+"""
+doc_says = "Elision guesses safely, not always wisely. When it's too strict, say what you mean."

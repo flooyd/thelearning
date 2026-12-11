@@ -1,0 +1,29 @@
+id = "operator-traits"
+title = "Operators are traits"
+book = "10.2"
+summary = "Implement std::ops::Add and your type works with +."
+body = """
+`a + b` is shorthand for `Add::add(a, b)`, from the trait `std::ops::Add`. The same goes for `-` (`Sub`), `*` (`Mul`), `==` (`PartialEq`) and `<` (`PartialOrd`).
+
+`Add` has an **associated type**, `type Output`, naming what the sum produces, and one method: `fn add(self, other: Self) -> Self::Output`.
+
+`add` takes `self` by value, so deriving `Clone, Copy` on small types keeps `a` usable after `a + b`. The Book covers operator overloading fully in chapter 20.
+"""
+example = """
+use std::ops::Add;
+
+#[derive(Debug, Clone, Copy)]
+struct Coins(u32);
+
+impl Add for Coins {
+    type Output = Coins;
+    fn add(self, other: Coins) -> Coins {
+        Coins(self.0 + other.0)
+    }
+}
+
+fn main() {
+    println!("{:?}", Coins(3) + Coins(4));
+}
+"""
+doc_says = "If `+` won't compile on your type, it's just a missing `impl Add`."

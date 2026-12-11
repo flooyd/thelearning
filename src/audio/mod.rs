@@ -302,6 +302,10 @@ pub fn play(s: Sfx) {
                 Sfx::Fanfare | Sfx::Candy | Sfx::Coins => 0.6,
                 Sfx::Clang | Sfx::Lid => 0.5,
                 Sfx::LidOff => 0.55,
+                // Sparse transients: rendered ~5 dB quieter than Clang.
+                Sfx::Creak | Sfx::Tick => 0.75,
+                Sfx::Bell => 0.42,
+                Sfx::Alarm => 0.5,
                 _ => 0.55,
             };
             play_sound(

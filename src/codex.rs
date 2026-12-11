@@ -52,7 +52,7 @@ pub fn book_key(book: &str) -> Vec<u32> {
 pub const BOOK_URL: &str = "https://doc.rust-lang.org/book/";
 
 /// Book sections the game uses: (section, page slug, the Book's title).
-const SECTIONS: [(&str, &str, &str); 29] = [
+const SECTIONS: [(&str, &str, &str); 32] = [
     ("1.1", "ch01-01-installation", "Installation"),
     ("1.2", "ch01-02-hello-world", "Hello, World!"),
     ("1.3", "ch01-03-hello-cargo", "Hello, Cargo!"),
@@ -145,6 +145,13 @@ const SECTIONS: [(&str, &str, &str); 29] = [
         "9.3",
         "ch09-03-to-panic-or-not-to-panic",
         "To panic! or Not to panic!",
+    ),
+    ("10.1", "ch10-01-syntax", "Generic Data Types"),
+    ("10.2", "ch10-02-traits", "Traits: Defining Shared Behavior"),
+    (
+        "10.3",
+        "ch10-03-lifetime-syntax",
+        "Validating References with Lifetimes",
     ),
 ];
 

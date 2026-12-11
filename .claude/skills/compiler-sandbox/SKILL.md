@@ -79,8 +79,16 @@ compile) and `mutants` (`mutant_source` wraps the player's code as `mod
 __real` on line 1, so error lines still match the editor, plus `mod __mN`
 copies; `grade_mutants` judges per module; `present` strips the copies'
 diagnostics, test results and panics before the terminal shows them).
-Grading needs the submitted source: `grade(src, outcome)`. Still planned:
-`stdin`/`args` and `support` code.
+Grading needs the submitted source: `grade(src, outcome)`.
+
+Also done: `stdin`/`args` (fields of the `stdout` check; the runner writes
+stdin to a file in the temp dir and passes args only to non-test runs)
+and puzzle-level `support` code (`assemble` puts it after the player's
+code, before the hidden tests). `WireRequest::problem` refuses over
+`MAX_ARGS` args or a NUL in one; the body limit caps the rest. Warnings
+whose span is past the player's code (support, tests) are dropped in
+`diagnostics::parse`: the player can't fix them. `tests/puzzles.rs`
+enforces curriculum order: stdin needs book >= 2, args book >= 12.
 
 ## Debugging
 

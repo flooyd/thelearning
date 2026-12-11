@@ -149,6 +149,26 @@ pub const FAULT_DUST: Color = hex(0x5E5750);
 /// Crystal light, and the deep blue inside the crystals.
 pub const FAULT_CRYSTAL: Color = hex(0x8FDCFF);
 pub const FAULT_CRYSTAL_DEEP: Color = hex(0x3A78C2);
+// Floor 6: the Hall of Forms. Violet-grey marble with pale veins, fluted
+// columns and niches holding the pure shapes (sphere, cube, pyramid),
+// lit by spectral braziers.
+pub const FORMS_FLOOR_A: Color = hex(0x3A3547);
+pub const FORMS_FLOOR_B: Color = hex(0x332F40);
+pub const FORMS_GROUT: Color = hex(0x1A1722);
+pub const FORMS_WALL_TOP: Color = hex(0x57506A);
+pub const FORMS_WALL_FACE: Color = hex(0x48425A);
+pub const FORMS_WALL_SHADOW: Color = hex(0x141119);
+pub const FORMS_VEIN: Color = hex(0xB9B0D6);
+pub const FORMS_SHAPE: Color = hex(0xD8D2EA);
+/// Spectral fire: braziers in the Hall and the Lich's eyes.
+pub const SPECTRAL: Color = hex(0x9CF0C8);
+/// The Lifetime Lich: tattered robes, old bone, his ink.
+pub const LICH_ROBE: Color = hex(0x2F4A48);
+pub const LICH_ROBE_DARK: Color = hex(0x1C2D2C);
+pub const LICH_BONE: Color = hex(0xE3DCC4);
+pub const LICH_BONE_SHADE: Color = hex(0xA89F86);
+pub const LICH_GOLD: Color = hex(0xC9A54A);
+pub const LICH_INK: Color = hex(0x0E1414);
 /// The Unwrapper: a mummy of yellowed bandage around an amber glow.
 pub const WRAP_LINEN: Color = hex(0xD9C9A3);
 pub const WRAP_LINEN_SHADE: Color = hex(0xA8956C);
@@ -208,6 +228,35 @@ pub const CHILE_RED: Color = hex(0xC8322B);
 pub const CLAY: Color = hex(0xA8572F);
 pub const CLAY_DARK: Color = hex(0x6E3218);
 pub const CLAY_INK: Color = hex(0x2A130A);
+// Spanish floor 4, el pueblo: pink cantera flagstones, houses painted in
+// rosa, ochre and teal, clay roof tiles, papel picado.
+pub const PUEBLO_FLOOR_A: Color = hex(0x5A4549);
+pub const PUEBLO_FLOOR_B: Color = hex(0x523F43);
+pub const PUEBLO_GROUT: Color = hex(0x2C2024);
+pub const PUEBLO_WALL_TOP: Color = hex(0x8C4A33);
+pub const PUEBLO_ROOF_DARK: Color = hex(0x5C2C1E);
+pub const PUEBLO_ROSA: Color = hex(0x8E3F55);
+pub const PUEBLO_OCRE: Color = hex(0x9C7232);
+pub const PUEBLO_TEAL: Color = hex(0x2F6670);
+pub const PUEBLO_WALL_SHADOW: Color = hex(0x1C1416);
+/// Wrought iron: window grilles, the weathervane.
+pub const IRON_BLACK: Color = hex(0x26242B);
+/// La Veleta Mareada: weathered copper (verdigris) and her ink.
+pub const VELETA_COPPER: Color = hex(0x4FA38E);
+pub const VELETA_COPPER_DARK: Color = hex(0x2C6B5C);
+pub const VELETA_INK: Color = hex(0x121417);
+// Spanish floor 5, la posada: a woven petate floor, añil (indigo) walls
+// under dark wooden vigas, room doors and sarapes.
+pub const POSADA_FLOOR_A: Color = hex(0x4A3B28);
+pub const POSADA_FLOOR_B: Color = hex(0x453726);
+pub const POSADA_GROUT: Color = hex(0x2A2116);
+pub const POSADA_WALL_TOP: Color = hex(0x4A372A);
+pub const POSADA_WALL_FACE: Color = hex(0x2F3C6B);
+pub const POSADA_WALL_SHADOW: Color = hex(0x14182A);
+/// El Despertador Dormilón: red enamel and his ink.
+pub const CLOCK_RED: Color = hex(0xB63B30);
+pub const CLOCK_RED_DARK: Color = hex(0x6E1E1A);
+pub const CLOCK_INK: Color = hex(0x22100E);
 pub const CHALKBOARD: Color = hex(0x223C2E);
 pub const WOOD: Color = hex(0x7A4E2C);
 pub const WOOD_DARK: Color = hex(0x4E301B);

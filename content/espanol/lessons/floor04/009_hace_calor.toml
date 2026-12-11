@@ -1,0 +1,54 @@
+id = "es04-009-hace-calor"
+title = "Hace calor"
+title_en = "It's hot"
+floor = 4
+topic = "Weather"
+xp = 25
+notes = """
+Weather uses **hacer**: **hace calor** (it's hot; word for word, *it makes heat*), **hace frío**, **hace sol**. **¿Qué tiempo hace?** What's the weather like?
+
+Rain gets its own verb: **llueve**, it's raining.
+
+Careful: when *you* feel hot, you **have** heat, like hunger: **tengo calor**. **Hace calor** is the day; **tengo calor** is you.
+"""
+words = [
+    { es = "¿qué tiempo hace?", en = "what's the weather like?", note = "el tiempo: the weather; also time" },
+    { es = "hace calor", en = "it's hot" },
+    { es = "hace frío", en = "it's cold" },
+    { es = "hace sol", en = "it's sunny" },
+    { es = "llueve", en = "it's raining, it rains" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Hace frío.** means..."
+choices = ["It's cold.", "The soup is cold.", "I'm cold."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What's the weather like?**"
+answers = ["¿Qué tiempo hace?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **It's hot today.**"
+answers = ["Hoy hace calor.", "Hace calor hoy."]
+
+[[exercises]]
+kind = "fill"
+prompt = "It's sunny in the square."
+sentence = "Hace ___ en la plaza."
+answers = ["sol"]
+
+[[exercises]]
+kind = "choose"
+prompt = "Lupita feels hot. She says..."
+choices = ["Tengo calor.", "Hago calor.", "Soy calor."]
+answer = 0
+explain = "A person **has** heat: **tengo calor**. The day **makes** it: **hace calor**."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **It's raining, but it isn't cold.**"
+words = ["Llueve,", "pero", "no", "hace", "frío."]

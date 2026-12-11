@@ -1,0 +1,55 @@
+id = "f06-011-fading-echo"
+title = "The Fading Echo"
+floor = 6
+book = "10.3"
+concepts = ["lifetimes", "dangling-references"]
+difficulty = 3
+xp = 25
+prompt = """
+`echo(word)` builds `"<word>... <word>..."` and tries to return a
+reference to it. But the `String` it builds dies when `echo` returns, so
+the reference would point at nothing. No lifetime can fix that.
+
+Return something that **owns** its text instead.
+"""
+starter = """
+fn echo<'a>(word: &'a str) -> &'a str {
+    let result = format!("{word}... {word}...");
+    result.as_str()
+}
+
+fn main() {
+    println!("{}", echo("crab"));
+}
+"""
+solution = """
+fn echo(word: &str) -> String {
+    format!("{word}... {word}...")
+}
+
+fn main() {
+    println!("{}", echo("crab"));
+}
+"""
+hints = [
+    "E0515: cannot return a reference to a local variable. The `String` is dropped at the end of the function.",
+    "Lifetime annotations can't make a value live longer. Give the caller the value itself.",
+    "`fn echo(word: &str) -> String { format!(\"{word}... {word}...\") }`",
+]
+lesson = """
+Lifetimes describe how long things **already** live; they never extend
+anything. If a function creates the data, it must hand over ownership
+(`String`), not a borrow. The borrow checker caught a dangling pointer
+that C would have happily returned.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn echoes() {
+        let s: String = echo("crab");
+        assert_eq!(s, "crab... crab...");
+        assert_eq!(echo(""), "... ...");
+    }
+'''

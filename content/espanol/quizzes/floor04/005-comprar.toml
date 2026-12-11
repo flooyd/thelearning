@@ -1,0 +1,8 @@
+id = "qes04-005-comprar"
+floor = 4
+after = "es04-005-voy-a"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **I'm going to buy bread.**"
+answers = ["Voy a comprar pan.", "Yo voy a comprar pan."]

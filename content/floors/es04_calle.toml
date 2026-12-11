@@ -1,0 +1,23 @@
+# Spanish track, floor 4: el pueblo. Stations are lessons
+# (content/espanol/lessons/floor04/).
+id = "es04-calle"
+name = "La Calle Principal"
+next = "es04-zocalo"
+map = """
+###^#####<^######^###
+#...................#
+#..a......@......b..#
+#...................#
+#.##..##.....##..##.#
+#..!.............!..#
+#...................#
+#..c.............d..#
+#...................#
+##########D##########
+"""
+
+[terminals]
+a = "es04-001-voy"
+b = "es04-002-el-pueblo"
+c = "es04-003-izquierda-derecha"
+d = "es04-004-al-lado"

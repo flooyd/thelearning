@@ -1,0 +1,32 @@
+id = "default-methods"
+title = "Default methods"
+book = "10.2"
+summary = "Trait methods with a body that implementors get for free."
+body = """
+Give a trait method a body and it becomes the **default**. Types that implement the trait can skip it, or override it with their own.
+
+Defaults may call the trait's other methods, even required ones without a body. So a type implements one small method and inherits everything built on top of it.
+
+An empty `impl Summary for Thing {}` is fine when every method has a default.
+"""
+example = """
+trait Plaque {
+    fn author(&self) -> String;
+    fn inscription(&self) -> String {
+        format!("(Read more from {}...)", self.author())
+    }
+}
+
+struct Tablet;
+
+impl Plaque for Tablet {
+    fn author(&self) -> String {
+        String::from("@doc")
+    }
+}
+
+fn main() {
+    println!("{}", Tablet.inscription());
+}
+"""
+doc_says = "Implement the small method, inherit the rest. Very crab-efficient."

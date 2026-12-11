@@ -1,0 +1,8 @@
+id = "qes05-012-sueno"
+floor = 5
+after = "es05-012-que-descanses"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **I'm sleepy.**"
+answers = ["Tengo sueño.", "Yo tengo sueño."]

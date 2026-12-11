@@ -1,0 +1,74 @@
+id = "f06-010-borrowed-excerpt"
+title = "The Borrowed Excerpt"
+floor = 6
+book = "10.3"
+concepts = ["struct-lifetimes"]
+difficulty = 3
+xp = 25
+prompt = """
+An `Excerpt` keeps a slice of a longer chronicle, without copying it. A
+struct that holds a reference needs a lifetime, and this one has none.
+
+Fix `Excerpt`, then write `first_sentence(text)`: an `Excerpt` of
+everything before the first `'.'` (or all of `text` if there isn't one).
+"""
+starter = """
+struct Excerpt {
+    part: &str,
+}
+
+fn first_sentence(text: &str) -> Excerpt {
+    todo!()
+}
+
+fn main() {
+    let chronicle = String::from("The crab escaped. Nobody knows how.");
+    let e = first_sentence(&chronicle);
+    println!("{}", e.part);
+}
+"""
+solution = """
+struct Excerpt<'a> {
+    part: &'a str,
+}
+
+fn first_sentence(text: &str) -> Excerpt<'_> {
+    match text.find('.') {
+        Some(i) => Excerpt { part: &text[..i] },
+        None => Excerpt { part: text },
+    }
+}
+
+fn main() {
+    let chronicle = String::from("The crab escaped. Nobody knows how.");
+    let e = first_sentence(&chronicle);
+    println!("{}", e.part);
+}
+"""
+hints = [
+    "E0106 on the field: declare the lifetime on the struct, `struct Excerpt<'a>`, and use it: `part: &'a str`.",
+    "The function returns an `Excerpt` borrowed from `text`: `fn first_sentence<'a>(text: &'a str) -> Excerpt<'a>`. (`Excerpt<'_>` also works: elision fills it in.)",
+    "`text.find('.')` gives `Some(index)` or `None`; slice with `&text[..i]`.",
+]
+lesson = """
+`Excerpt<'a>` says: an excerpt can't outlive the text it points into.
+That's what makes zero-copy views safe: the borrow checker refuses any
+code that drops the chronicle while an excerpt still reads from it.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn cuts_at_the_first_period() {
+        assert_eq!(first_sentence("The crab escaped. Nobody knows how.").part, "The crab escaped");
+        assert_eq!(first_sentence("A. B. C.").part, "A");
+    }
+
+    #[test]
+    fn no_period_keeps_everything() {
+        assert_eq!(first_sentence("no end in sight").part, "no end in sight");
+        assert_eq!(first_sentence("").part, "");
+        assert_eq!(first_sentence(".").part, "");
+    }
+'''

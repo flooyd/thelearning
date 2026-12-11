@@ -1,0 +1,8 @@
+id = "qes05-011-nadie"
+floor = 5
+after = "es05-011-que-paso"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **There's nobody.**"
+answers = ["No hay nadie."]
