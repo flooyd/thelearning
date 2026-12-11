@@ -1,0 +1,29 @@
+id = "q05-009-private-field"
+floor = 5
+book = "9.3"
+concepts = ["validation-types"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+mod dig {
+    pub struct Depth {
+        metres: u32,
+    }
+
+    impl Depth {
+        pub fn new(metres: u32) -> Option<Depth> {
+            if metres <= 500 { Some(Depth { metres }) } else { None }
+        }
+    }
+}
+
+fn main() {
+    let d = dig::Depth { metres: 9000 };
+}
+'''
+choices = ["`new` should return a `Result`", "`main` can't build a `Depth` around `new`: `metres` is private", "`Depth` needs `#[derive(Debug)]`"]
+answer = 1
+error_line = 14
+explanation = """
+That's the point of a validated type: with a private field, the only way in is `Depth::new`, which checks the rule (E0451).
+"""

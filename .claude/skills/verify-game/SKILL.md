@@ -54,13 +54,29 @@ done
 | `quiz` | A bug's quiz in the Guard Room (or `TLOR_ROOM`); `TLOR_QUIZ=<id>` picks it. `quiz-right` / `quiz-wrong`: answered (squash, or the explanation and the error line marked) |
 | `pause` | Floor 1 with the pause menu open. `TLOR_CODE_SIZE=small\|medium\|large` (any scene) overrides the code-size setting; check terminals at Large |
 | `terminal-codex` | Terminal 1 open, then F3: Codex with only that puzzle's pages unlocked (locked rows) |
+| `boss-beaten` / `boss-rematch` | The boss room with every stage won, hero by the boss (its Rematch pill); ... and the rematch's first stage open |
+| `study` | The "Read first" Book card for `TLOR_ROOM` (every other dev scene skips the card) |
+| `map` | The floor map over `TLOR_ROOM` (rooms before it cleared); `TLOR_MAP_FLOOR=n` shows floor n, `TLOR_MAP_CARD=i` hovers a room (detail panel, Travel) |
+| `rank-up` | The level-up banner; `TLOR_XP=N` sets the track's XP (also changes the HUD bar in any scene) |
+
+**Spanish track:** add `TLOR_TRACK=spanish` and a Spanish `TLOR_ROOM`
+(`es01-vestibulo`, `es02-mercado`, `es03-cocina`...). `explore`, `quiz*`,
+`map`, `boss*` and `rank-up` then show Lupita, Tilde and the Spanish room.
+
+| `TLOR_SCENE` | Shows |
+|---|---|
+| `leccion` | Lesson `TLOR_STATION` (0-based station in the room): its notes, or exercise `TLOR_EXERCISE` (0-based) |
+| `leccion-right` / `leccion-wrong` | ... that exercise answered right / wrong (the answer and `explain`) |
+| `leccion-type` | ... with `TLOR_TEXT` typed in (accents, long answers) |
+| `cuaderno` | Tilde's notebook (word table); `TLOR_TOPIC=Food`, `TLOR_BAND=learning` filter it |
+| `tarjetas` | Flashcards (every word met; same filters); `TLOR_FLIP=1` shows the back |
 
 Doc's speech bubbles are timed: add `TLOR_SHOT_FRAMES=n` to shoot later
 (the game runs well above 60 fps here; on this machine Doc's intro line in
 `explore` is mid-sentence around 420 to 520 frames).
 
 Add `TLOR_ROOM=<room id>` (e.g. `f01-counting-house`) to start any of these
-in another room; `terminal*` scenes then open that room's terminals.
+in another room (`TLOR_STAGE=n` with a boss room for that boss); `terminal*` scenes then open that room's terminals.
 Add `TLOR_HINTS=n` to any `terminal*` scene to reveal n hints (hint cards).
 For UI, compare each screenshot with its mockup in `docs/design/mockups/`
 (see the `design-system` skill).
@@ -93,7 +109,8 @@ The same dev hooks work as URL query keys (`scene`, `hints`, `save`,
 Stop the server afterwards (find its PID with `pgrep -x tlor-server`; never
 use `pkill -f` with a pattern that also appears in your own command line).
 
-Save paths: desktop `TLOR_DATA_DIR=$OUT/data TLOR_SAVE=1
+Dev scenes don't load or write the save unless `TLOR_SAVE=1`
+(`TLOR_NO_SAVE=1` forces that off for a normal start). Save paths: desktop `TLOR_DATA_DIR=$OUT/data TLOR_SAVE=1
 TLOR_SCENE=terminal-solved TLOR_SCREENSHOT=…` writes `$OUT/data/tlor-save.json`.
 On the web, `?save=1` does the same in `localStorage`.
 

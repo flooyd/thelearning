@@ -1,0 +1,18 @@
+id = "unwrap-expect"
+title = "unwrap and expect"
+book = "9.2"
+summary = "Take the value out, or panic."
+body = """
+`result.unwrap()` returns the `Ok` value and **panics** on an `Err`. `result.expect("why")` does the same, with your message in the panic.
+
+They're the right tool when failure would be a bug: a constant you wrote yourself, a quick prototype, a test.
+
+In code that handles real input, each `unwrap` is a crash waiting for the wrong input. Prefer `expect` with a message that explains why it can't fail.
+"""
+example = """
+fn main() {
+    let base: u32 = "32".parse().expect("the constant is a valid number");
+    println!("{}", base * 2);
+}
+"""
+doc_says = "unwrap() says 'trust me'. expect() says why. Be the second kind of crab."

@@ -42,7 +42,8 @@ Rules:
   (`ui::eyebrow`). Chips use +0.10em.
 - Fonts are a Latin subset. Characters outside Latin-1 and common
   punctuation (box drawing, emoji, CJK) render as nothing. Keep UI strings
-  ASCII plus `· § × — …`. If you need more glyphs, swap in the full TTFs
+  ASCII plus `· § × — …` (Spanish text may use all of Latin-1: á ñ ¿ ¡ « »;
+  "→" is tofu, so use "»"). If you need more glyphs, swap in the full TTFs
   from Google Fonts under the same file names.
 
 ## 2. Drawing text
@@ -92,6 +93,7 @@ State colours mean the same thing everywhere. Don't reuse them decoratively:
 | `ERROR_RED` | doesn't compile / test failed |
 | `WARN_GOLD` | compiles but wrong, warnings, hints, XP |
 | `FERRIS` orange | brand: the wordmark, the primary call to action, Ferris's bubble |
+| `ES_GREEN` | the Spanish track's brand: used where the Rust track uses `FERRIS` (title accent, Spanish screens, Tilde) |
 
 Neutrals:
 

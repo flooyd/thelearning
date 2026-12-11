@@ -1,0 +1,25 @@
+id = "q05-005-early-return"
+floor = 5
+book = "9.2"
+concepts = ["question-mark"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn add(a: &str, b: &str) -> Result<i32, std::num::ParseIntError> {
+    let x: i32 = a.parse()?;
+    print!("got {x}, ");
+    let y: i32 = b.parse()?;
+    print!("got {y}, ");
+    Ok(x + y)
+}
+
+fn main() {
+    let r = add("4", "x");
+    println!("{}", r.is_err());
+}
+'''
+choices = ["got 4, got 0, false", "got 4, true", "true"]
+answer = 1
+explanation = """
+The first `?` succeeds and prints "got 4". The second meets an `Err` and returns from `add` at once, so the second "got" never prints.
+"""

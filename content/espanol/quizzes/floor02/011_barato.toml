@@ -1,0 +1,9 @@
+id = "qes02-011-barato"
+floor = 2
+after = "es02-011-cuanto-cuesta"
+
+[exercise]
+kind = "choose"
+prompt = "Five pesos for a kilo of avocados? It's..."
+choices = ["barato", "caro", "cerrado"]
+answer = 0

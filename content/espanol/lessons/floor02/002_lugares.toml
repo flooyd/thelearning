@@ -1,0 +1,55 @@
+id = "es02-002-lugares"
+title = "Lugares"
+title_en = "Places"
+floor = 2
+topic = "Places"
+xp = 20
+notes = """
+To ask where something is: **¿dónde está...?** **¿Dónde está el mercado?**
+
+One little word does three jobs: **en** means *in*, *at* and *on*. **Estoy en la plaza**: I'm in (or at) the square.
+
+Every place here has its article: **el mercado**, **la plaza**, **la tienda**, **la calle**.
+"""
+words = [
+    { es = "¿dónde?", en = "where?" },
+    { es = "en", en = "in, at, on" },
+    { es = "el mercado", en = "the market" },
+    { es = "la plaza", en = "the square" },
+    { es = "la tienda", en = "the shop" },
+    { es = "la calle", en = "the street" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**la tienda** is..."
+choices = ["the shop", "the street", "the square"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where is the market?**"
+answers = ["¿Dónde está el mercado?"]
+hint = "¿Dónde...? then estar. Start with ¿ (type ?, then `)."
+
+[[exercises]]
+kind = "fill"
+prompt = "The cat is in the street."
+sentence = "El gato está en la ___"
+answers = ["calle"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I am in the square.**"
+answers = ["Estoy en la plaza.", "Yo estoy en la plaza."]
+
+[[exercises]]
+kind = "choose"
+prompt = "**en** can mean..."
+choices = ["in, at and on", "only in", "from"]
+answer = 0
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Where is the shop?**"
+words = ["¿Dónde", "está", "la", "tienda?"]

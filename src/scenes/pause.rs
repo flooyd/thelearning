@@ -246,7 +246,11 @@ impl PauseMenu {
             let face = Face::BodyBold;
             let base = mid + view::cap_height(17.0, face) / 2.0;
             let color = if selected { BONE } else { TEXT };
-            view::text_face(item.label(), r.x + 16.0, base, 17.0, color, face);
+            let label = match item {
+                Item::Do(PauseAction::Codex) if gs.spanish() => "Open Tilde's flashcards",
+                _ => item.label(),
+            };
+            view::text_face(label, r.x + 16.0, base, 17.0, color, face);
             if let Item::Set(s) = item {
                 self.draw_value(gs, *s, r, selected);
             }

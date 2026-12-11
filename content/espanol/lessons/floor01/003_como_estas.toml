@@ -1,0 +1,57 @@
+id = "es01-003-como-estas"
+title = "¿Cómo estás?"
+title_en = "How are you?"
+floor = 1
+topic = "Feelings"
+xp = 15
+notes = """
+Spanish questions start with **¿** as well as ending with **?**, so you know a question is coming. (Exclamations too: **¡Hola!**)
+
+**¿Cómo estás?** is "how are you?" to a friend. Answer **bien** (fine), **muy bien** (very well), **más o menos** (so-so) or **mal**.
+
+And be polite: ask back with **¿y tú?**, "and you?"
+"""
+words = [
+    { es = "¿cómo estás?", en = "how are you?", note = "to a friend" },
+    { es = "bien", en = "well, fine" },
+    { es = "muy", en = "very" },
+    { es = "mal", en = "badly, not well" },
+    { es = "más o menos", en = "so-so" },
+    { es = "¿y tú?", en = "and you?" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Cómo estás?** means..."
+choices = ["What's your name?", "How are you?", "Where are you?"]
+answer = 1
+
+[[exercises]]
+kind = "choose"
+prompt = "Best answer to **¿Cómo estás?** on a great day:"
+choices = ["Muy bien, gracias.", "Mal.", "Adiós."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **so-so**"
+answers = ["más o menos"]
+hint = "Literally \"more or less\": three words."
+
+[[exercises]]
+kind = "fill"
+prompt = "Ask back: \"Fine, and you?\""
+sentence = "Bien, ¿y ___?"
+answers = ["tú"]
+hint = "Needs an accent: without it, tu means \"your\"."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **How are you?**"
+answers = ["¿Cómo estás?", "¿Qué tal?"]
+hint = "Accents on the o of cómo and the a of estás. Type ? then ` for ¿."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Very well, and you?**"
+words = ["Muy", "bien,", "¿y", "tú?"]

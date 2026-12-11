@@ -1,0 +1,26 @@
+# The Spanish track's floor 1 boss. Its stages are lessons
+# (content/espanol/lessons/floor01/1NN_*.toml); art: src/art/pinata.rs.
+id = "es01-pinata"
+name = "La Piñata Parlanchina"
+floor = 1
+challenge = "Face the Chatterbox Piñata"
+doc_warning = "¡Cuidado, Lupita! That's **la Piñata Parlanchina**, the chatterbox piñata. She swallowed every word in the hacienda, and she only gives them back for whole sentences. Show her everything!"
+doc_victory = "¡Bravo! Full sentences, accents and all. The words are free... and look: ¡dulces! Candy for everyone. ¡Estoy muy orgulloso! (I'm very proud!)"
+
+[[stages]]
+puzzle = "es01-101-pinata-hola"
+taunt = "¡Hola, señorita! Nobody passes my party without a proper introduction!"
+
+[[stages]]
+puzzle = "es01-102-pinata-cosas"
+taunt = "Bah, greetings are easy. Count my doors! Describe yourself!"
+
+[[stages]]
+puzzle = "es01-103-pinata-adios"
+taunt = "One last round, Lupita. Say goodbye like you MEAN it!"
+
+[lines]
+compile_error = ["¿Qué? I don't understand!", "Eso no es español."]
+wrong = ["¡Ja! Not quite!", "¡No, no, no!", "My candy stays inside, señorita!", "Try again, ¡ándale!"]
+hit = ["¡Ay! My streamers!", "Mmm... ¡correcto!"]
+defeat = "¡Ay, ay, ay! ¡Me rompo! ...¡Dulces para todos!"

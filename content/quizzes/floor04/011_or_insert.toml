@@ -1,0 +1,22 @@
+id = "q04-011-or-insert"
+floor = 4
+book = "8.3"
+concepts = ["entry-api"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut m = HashMap::new();
+    m.insert("quill", 3);
+    *m.entry("quill").or_insert(10) += 1;
+    *m.entry("ink").or_insert(10) += 1;
+    println!("{} {}", m["quill"], m["ink"]);
+}
+'''
+choices = ["11 11", "4 11", "4 1"]
+answer = 1
+explanation = """
+`or_insert` only inserts when the key is missing: "quill" was 3 and becomes 4; "ink" starts at 10 and becomes 11.
+"""

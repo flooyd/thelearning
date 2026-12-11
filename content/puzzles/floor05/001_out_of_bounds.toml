@@ -1,0 +1,73 @@
+id = "f05-001-out-of-bounds"
+title = "Out of Bounds"
+floor = 5
+book = "9.1"
+concepts = ["panic"]
+difficulty = 1
+xp = 15
+prompt = """
+The seismograph keeps its last readings in a `Vec`. Ask for reading 10 of
+3 and the whole station panics: `index out of bounds`.
+
+Make `reading(log, i)` return `None` for a missing reading instead of
+panicking. Hint: vectors have a polite cousin of `log[i]`.
+"""
+starter = '''
+fn reading(log: &Vec<i32>, i: usize) -> Option<i32> {
+    Some(log[i])
+}
+
+fn main() {
+    let log = vec![3, 7, 2];
+    println!("{:?}", reading(&log, 1));
+    println!("{:?}", reading(&log, 10));
+}
+'''
+solution = '''
+fn reading(log: &Vec<i32>, i: usize) -> Option<i32> {
+    match log.get(i) {
+        Some(r) => Some(*r),
+        None => None,
+    }
+}
+
+fn main() {
+    let log = vec![3, 7, 2];
+    println!("{:?}", reading(&log, 1));
+    println!("{:?}", reading(&log, 10));
+}
+'''
+hints = [
+    "Run it first and read the panic: which line, and why? Book 9.1.",
+    "`log.get(i)` returns an `Option<&i32>`: `None` when `i` is past the end, never a panic.",
+    "`match log.get(i) { Some(r) => Some(*r), None => None }`",
+]
+lesson = """
+`v[i]` **panics** when `i` is out of range: Rust stops the program
+rather than read memory that isn't yours. `v.get(i)` asks instead of
+assuming, and hands you an `Option` to deal with. Use it whenever a
+missing element is a normal thing to happen.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn present_readings() {
+        let log = vec![3, 7, 2];
+        assert_eq!(reading(&log, 0), Some(3));
+        assert_eq!(reading(&log, 2), Some(2));
+    }
+
+    #[test]
+    fn missing_reading_is_none() {
+        let log = vec![3, 7, 2];
+        assert_eq!(reading(&log, 3), None);
+        assert_eq!(reading(&log, 10), None);
+    }
+
+    #[test]
+    fn empty_log() {
+        assert_eq!(reading(&Vec::new(), 0), None);
+    }
+'''

@@ -11,6 +11,8 @@ All audio is **synthesized in code**. There are no audio files.
 |---|---|
 | `src/audio/synth.rs` | DSP toolkit (pure): `Osc` (polyBLEP saw/pulse, sine, triangle), `Svf` (lp/bp/hp), `ad`, `adsr`, `pan_gains`, `Noise` (deterministic), `wav_bytes`, `normalize` |
 | `src/audio/music.rs` | The songs (`Song::Explore`, `Song::Boss`): `parts(bar)` / `boss_parts(bar)` arrangement tables, chord progressions, lead phrases, shared instrument voices, ping-pong delay, `render(song, bars)` |
+| `src/audio/voices.rs` | Acoustic voices (pure): `pluck` (Karplus-Strong), `brass`, `bowed`, `marimba`, `shaker`, `cajon` |
+| `src/audio/fiesta.rs` | The Spanish songs (`Song::Fiesta`, `Song::Pinata`, 3/4): `fiesta_parts`/`pinata_parts` tables, `render_bar` |
 | `src/audio/sfx.rs` | The `Sfx` enum and `render(sfx, variant)` |
 | `src/audio/mod.rs` | Runtime: `init().await`, `poll().await` (starts the music when its thread finishes), `play(Sfx)`, `toggle_music()` |
 | `examples/export_audio.rs` | Writes every sound to WAV and prints the analysis |
@@ -26,13 +28,17 @@ Targets, for the current track at the last check:
 
 | Metric | Target | Current |
 |---|---|---|
-| Render time (dev) | < 3 s (it's on a thread, but music starts late if slow) | 1.5 s |
+| Render time (dev) | < 3 s (it's on a thread, but music starts late if slow) | 1.5 s (Spanish songs ≈ 0.5 s) |
 | Full sections (groove/theme/drop) RMS | -12 … -8 dBFS | ≈ -9.8 |
 | Quiet sections (intro/breakdown) RMS | 8–12 dB under full | ≈ -19.5 |
 | Samples near full scale | ≈ 0 | 4 |
 | L/R correlation | 0.85–0.97 (1.0 = mono) | 0.96 |
 | Loop seam jump | ≤ typical sample step | 0.004 vs 0.066 |
 | SFX peaks | all normalized to 0.8; loudness set by `play()` volume | ✓ |
+
+The Spanish songs are acoustic and peakier: they sit around -12.5 to -13 dBFS
+when full, and `Song::level` (1.3 and 1.4) lifts them at playback. Rebalance
+voices before reaching for more compression.
 
 Also offer the user the WAV paths so they can listen for themselves. Ask
 them about feel ("too busy?", "lead too loud?"), because numbers can't
@@ -44,11 +50,13 @@ judge taste.
   are `&[(start_step, len_steps, midi)]` over 4 bars (64 steps).
 - **The arrangement lives in one place:** the `parts(bar)` match. To change
   structure, edit that table and the section table in the module doc.
-- **Two songs, one toolkit:** tempo and length come from `Song` (`bar()`,
-  `step()`, `bars()`); never use the `BAR`/`STEP` consts in shared code.
-  Scenes pick a song with `audio::set_song` (main loop, from
-  `Scene::song`); `poll` crossfades and restarts the new one from bar 0.
-  `export_audio` analyzes both.
+- **Four songs, one toolkit:** Explore and Boss (Rust, 4/4) and Fiesta and
+  Pinata (Spanish, 3/4, in `fiesta.rs`). Tempo, metre and length come from
+  `Song` (`bar()`, `step()`, `bars()`, `beats_per_bar()`); never use the
+  `BAR`/`STEP` consts in shared code. Scenes pick a song with
+  `audio::set_song` (main loop, from `Scene::song`; the title follows the
+  highlighted track); `poll` crossfades and restarts the new one from bar 0.
+  `Song::ALL` is the render order. `export_audio` analyzes all four.
 - **Stay in key:** A minor (Explore); D minor with an A-major V (Boss,
   tested by `boss_lead_fits_the_chords`). Write melody notes as chord tones on strong
   beats; check them against `PROG_A`/`PROG_B`.
@@ -61,9 +69,12 @@ judge taste.
 - **Performance:** voices render only their own note span. Avoid
   per-sample allocation, and keep a full render under about 3 s in dev
   (`[profile.dev] opt-level = 1`).
-- **A new track:** add `music2.rs` (or parametrize `render`), and add a
-  `play_music(Track)` API in `mod.rs` that crossfades or stops the old
-  `Sound`. Keep sounds leaked (see below).
+- **A new song:** add a `Song` variant (and to `Song::ALL`), its tempo,
+  metre, bars and `level`, an arrangement table, and pick it from the
+  scene's `Scene::song`. `set_song`/`poll` already crossfade. Keep sounds
+  leaked (see below). Spanish songs: G major waltz (*La Hacienda*), E
+  minor huapango (*¡Dale, Piñata!*); Spanish SFX use the acoustic voices
+  (marimba, plucks), not the synths.
 
 ## SFX conventions
 

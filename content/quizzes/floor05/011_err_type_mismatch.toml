@@ -1,0 +1,27 @@
+id = "q05-011-err-type-mismatch"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "custom-errors"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+#[derive(Debug)]
+enum Fault {
+    NotANumber,
+}
+
+fn depth(s: &str) -> Result<u32, Fault> {
+    let d: u32 = s.parse()?;
+    Ok(d)
+}
+
+fn main() {
+    println!("{:?}", depth("4"));
+}
+'''
+choices = ["`?` can't turn a `ParseIntError` into a `Fault` by itself", "`Fault` needs a second variant", "`depth` must return `Option<u32>`"]
+answer = 0
+error_line = 7
+explanation = """
+`?` only converts errors it knows how to convert. Here, `match` the parse and `return Err(Fault::NotANumber)` yourself (E0277).
+"""

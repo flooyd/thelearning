@@ -1,0 +1,53 @@
+id = "es03-007-como-y-bebo"
+title = "Como y bebo"
+title_en = "I eat and I drink"
+floor = 3
+topic = "Verbs in -er"
+xp = 25
+notes = """
+Verbs in **-er** follow their own pattern. **Comer** (to eat): **como**, **comes**, **come**.
+
+**Beber** (to drink): **bebo**, **bebes**, **bebe**.
+
+Careful: **como** also means "how" (**¿cómo estás?**). The question has an accent; "I eat" doesn't.
+"""
+words = [
+    { es = "como", en = "I eat" },
+    { es = "comes", en = "you eat" },
+    { es = "come", en = "he eats, she eats" },
+    { es = "bebo", en = "I drink" },
+    { es = "bebes", en = "you drink" },
+    { es = "bebe", en = "he drinks, she drinks" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Bebo agua.** means..."
+choices = ["I drink water.", "I eat water.", "You drink water."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I eat rice.**"
+answers = ["Como arroz.", "Yo como arroz."]
+
+[[exercises]]
+kind = "fill"
+prompt = "Do you drink coffee?"
+sentence = "¿___ café?"
+answers = ["Bebes"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The cat eats cheese.**"
+answers = ["El gato come queso."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I don't eat chile, it's very spicy.**"
+answers = ["No como chile, es muy picante.", "Yo no como chile, es muy picante."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **She drinks milk with coffee.**"
+words = ["Ella", "bebe", "leche", "con", "café."]

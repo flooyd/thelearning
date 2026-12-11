@@ -1,0 +1,53 @@
+id = "es02-004-preguntas"
+title = "Preguntas"
+title_en = "Questions"
+floor = 2
+topic = "Question words"
+xp = 20
+notes = """
+Question words always wear an accent: **¿qué?** what, **¿quién?** who, **¿cuándo?** when, **¿cómo?** how, **¿dónde?** where.
+
+Why and because are nearly twins: **¿por qué?** (two words, accent) asks why; **porque** (one word, no accent) answers: because.
+
+And Spanish opens a question with **¿**, so you know it's coming.
+"""
+words = [
+    { es = "¿qué?", en = "what?" },
+    { es = "¿quién?", en = "who?" },
+    { es = "¿cuándo?", en = "when?" },
+    { es = "¿por qué?", en = "why?" },
+    { es = "porque", en = "because" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Quién es?** means..."
+choices = ["Who is it?", "What is it?", "When is it?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What is it?**"
+answers = ["¿Qué es?"]
+
+[[exercises]]
+kind = "choose"
+prompt = "\"Why?\" \"Because!\" In Spanish:"
+choices = ["¿Por qué? ¡Porque!", "¿Porque? ¡Por qué!", "¿Qué? ¡Por!"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "When is the market open?"
+sentence = "¿___ está abierto el mercado?"
+answers = ["Cuándo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Why are you tired?**"
+answers = ["¿Por qué estás cansado?", "¿Por qué estás cansada?", "¿Por qué tú estás cansado?", "¿Por qué tú estás cansada?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Who is in the shop?**"
+words = ["¿Quién", "está", "en", "la", "tienda?"]

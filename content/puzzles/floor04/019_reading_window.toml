@@ -1,0 +1,84 @@
+id = "f04-019-reading-window"
+title = "The Reading Window"
+floor = 4
+book = "8.1"
+concepts = ["sliding-window"]
+difficulty = 4
+xp = 40
+prompt = """
+Each night's candle count is in `nights` (some are negative: candles
+returned). Which `k` nights in a row burned the most? Return that sum.
+`k` is at least 1 and at most the number of nights.
+
+200,000 nights, `k` up to 100,000: slide the window, don't re-add it.
+"""
+starter = '''
+fn best_window(nights: &Vec<i32>, k: usize) -> i64 {
+    todo!()
+}
+
+fn main() {
+    println!("{}", best_window(&vec![2, -1, 3, 5, -2, 4], 3));
+}
+'''
+solution = '''
+fn best_window(nights: &Vec<i32>, k: usize) -> i64 {
+    let mut sum: i64 = 0;
+    for i in 0..k {
+        sum += nights[i] as i64;
+    }
+    let mut best = sum;
+    for i in k..nights.len() {
+        sum += nights[i] as i64 - nights[i - k] as i64;
+        if sum > best {
+            best = sum;
+        }
+    }
+    best
+}
+
+fn main() {
+    println!("{}", best_window(&vec![2, -1, 3, 5, -2, 4], 3));
+}
+'''
+hints = [
+    "Add up the first `k` nights: that's the first window, and the best so far.",
+    "Moving the window one step adds the new night and drops the one that fell out the back.",
+    "`sum += nights[i] as i64 - nights[i - k] as i64;` for `i` from `k`, keeping the max.",
+]
+lesson = """
+The **sliding window**: neighbouring windows share all but two values,
+so update the sum instead of recomputing it. O(n) instead of O(n times
+k), here 200,000 steps instead of 10 billion. The sum is an `i64`
+because 100,000 big nights overflow an `i32`.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn small_example() {
+        assert_eq!(best_window(&vec![2, -1, 3, 5, -2, 4], 3), 7);
+        assert_eq!(best_window(&vec![2, -1, 3, 5, -2, 4], 1), 5);
+    }
+
+    #[test]
+    fn whole_range() {
+        assert_eq!(best_window(&vec![1, 2, 3], 3), 6);
+    }
+
+    #[test]
+    fn all_negative() {
+        assert_eq!(best_window(&vec![-5, -2, -8, -1], 2), -7);
+    }
+
+    #[test]
+    fn two_hundred_thousand_nights() {
+        let mut nights = Vec::new();
+        for i in 0..200_000 {
+            nights.push(if i % 2 == 0 { 30_000 } else { -10_000 });
+        }
+        nights[150_000] = 2_000_000_000;
+        assert_eq!(best_window(&nights, 100_000), 2_000_000_000 + 1_000_000_000 - 30_000);
+    }
+'''

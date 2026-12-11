@@ -1,0 +1,77 @@
+id = "f05-009-point-parser"
+title = "The Survey Marker"
+floor = 5
+book = "9.2"
+concepts = ["result", "question-mark"]
+difficulty = 3
+xp = 25
+prompt = """
+Survey markers are chalked as `"x,y"`, like `"3,-4"`. Parse them.
+
+`parse_point(text)` returns `Ok((x, y))` as `i32`s (spaces around each
+number are fine), or `Err` with any `String` message if there's no comma
+or a number is bad. `text.split_once(',')` gives an `Option`.
+"""
+starter = '''
+fn parse_point(text: &str) -> Result<(i32, i32), String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", parse_point("3,-4"));
+    println!("{:?}", parse_point("3;4"));
+}
+'''
+solution = '''
+fn parse_number(part: &str) -> Result<i32, String> {
+    match part.trim().parse() {
+        Ok(n) => Ok(n),
+        Err(_) => Err(format!("bad number: {part:?}")),
+    }
+}
+
+fn parse_point(text: &str) -> Result<(i32, i32), String> {
+    let (x, y) = match text.split_once(',') {
+        Some(parts) => parts,
+        None => return Err(String::from("no comma")),
+    };
+    let x = parse_number(x)?;
+    let y = parse_number(y)?;
+    Ok((x, y))
+}
+
+fn main() {
+    println!("{:?}", parse_point("3,-4"));
+    println!("{:?}", parse_point("3;4"));
+}
+'''
+hints = [
+    "First split: `match text.split_once(',') { Some((x, y)) => ..., None => return Err(...) }`.",
+    "A small helper `fn parse_number(part: &str) -> Result<i32, String>` that matches on `parse` keeps it tidy.",
+    "With the helper: `let x = parse_number(x)?; let y = parse_number(y)?; Ok((x, y))`.",
+]
+lesson = """
+Real parsing is a chain of steps that can each fail. Give each step a
+`Result`, convert foreign errors into your own type once (in a helper),
+and `?` stitches the steps together.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn parses_points() {
+        assert_eq!(parse_point("3,-4"), Ok((3, -4)));
+        assert_eq!(parse_point(" 10 , 0 "), Ok((10, 0)));
+    }
+
+    #[test]
+    fn rejects_bad_markers() {
+        assert!(parse_point("3;4").is_err());
+        assert!(parse_point("3,").is_err());
+        assert!(parse_point(",4").is_err());
+        assert!(parse_point("a,b").is_err());
+        assert!(parse_point("1,2,3").is_err());
+        assert!(parse_point("").is_err());
+    }
+'''

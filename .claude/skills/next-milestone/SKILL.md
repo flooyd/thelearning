@@ -12,7 +12,10 @@ session can pick up.
 ## 1. Orient (read, don't skim)
 
 1. `docs/ROADMAP.md`: find the **first milestone with unchecked items**.
-   Read its Log entries; they record gotchas from earlier sessions.
+   Read its Log entries; they record gotchas from earlier sessions. There
+   are two tracks: the Rust milestones and the "Spanish track" section.
+   If the user didn't name one, ask which track to advance, or pick the
+   one that's further behind and say so.
 2. `git log --oneline -15` and `git status`: see what's in flight. Uncommitted
    work may be a half-finished item from last session. Ask the user before
    discarding anything.
@@ -41,7 +44,8 @@ Follow the relevant skills:
 - engine, input and text → `macroquad-patterns`
 - anything drawn → `procedural-art`
 - compiler or check kinds → `compiler-sandbox`
-- content → `add-puzzle`, `add-room`
+- content → `add-puzzle`, `add-room` (Spanish track: `add-lesson`)
+- UI → `design-system`; music and SFX → `audio`
 
 ## 5. Verify, then record
 

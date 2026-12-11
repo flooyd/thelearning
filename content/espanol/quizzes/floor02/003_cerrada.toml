@@ -1,0 +1,10 @@
+id = "qes02-003-cerrada"
+floor = 2
+after = "es02-003-ser-estar"
+
+[exercise]
+kind = "choose"
+prompt = "The bug says the market is closed today. Which is right?"
+choices = ["El mercado está cerrado.", "El mercado es cerrado.", "El mercado está cerrada."]
+answer = 0
+explain = "Closed for now: **estar**. And **mercado** is masculine: **cerrado**."

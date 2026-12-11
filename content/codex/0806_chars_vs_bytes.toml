@@ -1,0 +1,22 @@
+id = "chars-vs-bytes"
+title = "Characters vs bytes"
+book = "8.2"
+summary = "UTF-8 letters take 1 to 4 bytes: `len()` counts bytes, `chars()` gives letters."
+body = """
+Rust strings are UTF-8. `a` is one byte, `é` two, an emoji four. `s.len()` counts **bytes**, not letters, and `s[0]` doesn't compile at all: byte 0 might be half a letter.
+
+`s.chars()` walks the text one `char` at a time: use it to count letters, find the first one, or transform each. `s.bytes()` gives raw bytes, fine for plain ASCII.
+
+Slicing (`&s[1..]`) works on byte positions and **panics** if it cuts a letter in half. Safe for ASCII; for anything else go through `chars()`.
+"""
+example = """
+fn main() {
+    let word = "café";
+    let mut letters = 0;
+    for _ in word.chars() {
+        letters += 1;
+    }
+    println!("{} bytes, {} letters", word.len(), letters);
+}
+"""
+doc_says = "Bytes are for machines, chars are for readers. Know which you're counting."

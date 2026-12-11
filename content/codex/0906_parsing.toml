@@ -1,0 +1,29 @@
+id = "parsing"
+title = "Parsing"
+book = "9.2"
+summary = "Turn text into data, with an error for every way it can be wrong."
+body = """
+Parsing walks text and builds values: numbers, tokens, fields. A common shape is an index over the bytes (`let b = s.as_bytes();`) with an inner loop for things that span several characters, like numbers.
+
+A **tokenizer** emits pieces; a **state machine** keeps a flag (inside quotes?) that changes what each character means; **lookahead** peeks at `b[i + 1]`.
+
+Every malformed input should become an `Err` that says where and why, never a panic and never a silently wrong answer.
+"""
+example = """
+fn digits(s: &str) -> Result<u32, String> {
+    let b = s.as_bytes();
+    let mut n = 0;
+    for i in 0..b.len() {
+        if !b[i].is_ascii_digit() {
+            return Err(format!("{:?} at {i}", b[i] as char));
+        }
+        n = n * 10 + (b[i] - b'0') as u32;
+    }
+    Ok(n)
+}
+
+fn main() {
+    println!("{:?} {:?}", digits("2024"), digits("20x4"));
+}
+"""
+doc_says = "Every compiler starts by reading text one character at a time. Including rustc!"

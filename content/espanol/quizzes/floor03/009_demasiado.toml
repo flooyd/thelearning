@@ -1,0 +1,9 @@
+id = "qes03-009-demasiado"
+floor = 3
+after = "es03-009-un-poco"
+
+[exercise]
+kind = "choose"
+prompt = "**¡Demasiada sal!** The bug says..."
+choices = ["Too much salt!", "A little salt!", "More salt!"]
+answer = 0

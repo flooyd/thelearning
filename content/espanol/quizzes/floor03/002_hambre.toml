@@ -1,0 +1,8 @@
+id = "qes03-002-hambre"
+floor = 3
+after = "es03-002-tengo-hambre"
+
+[exercise]
+kind = "order"
+prompt = "Put it in order: **Tell it: **I'm hungry.****"
+words = ["Tengo", "hambre."]

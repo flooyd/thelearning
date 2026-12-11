@@ -1,0 +1,53 @@
+id = "es03-006-que-haces"
+title = "¿Qué haces?"
+title_en = "What are you doing?"
+floor = 3
+topic = "Hacer"
+xp = 25
+notes = """
+**Hacer** means to do *and* to make: **hago** (I do, I make), **haces** (you do), **hace** (he, she does).
+
+**¿Qué haces?** What are you doing? **Hago la comida**: I'm making the food.
+
+**La comida** is food, and also the big midday meal. **La sopa** is soup.
+"""
+words = [
+    { es = "hago", en = "I do, I make" },
+    { es = "haces", en = "you do, you make" },
+    { es = "hace", en = "he does, she makes" },
+    { es = "¿qué haces?", en = "what are you doing?" },
+    { es = "la comida", en = "food; lunch" },
+    { es = "la sopa", en = "soup" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Qué haces?** means..."
+choices = ["What are you doing?", "Where are you?", "What do you want?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I make the food.**"
+answers = ["Hago la comida.", "Yo hago la comida."]
+
+[[exercises]]
+kind = "fill"
+prompt = "What is she making?"
+sentence = "¿Qué ___ ella?"
+answers = ["hace"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I make soup with tomato.**"
+answers = ["Hago sopa con tomate.", "Yo hago sopa con tomate."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What are you doing? I'm cooking.**"
+answers = ["¿Qué haces? Cocino.", "¿Qué haces? Yo cocino."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Lupita makes the soup.**"
+words = ["Lupita", "hace", "la", "sopa."]

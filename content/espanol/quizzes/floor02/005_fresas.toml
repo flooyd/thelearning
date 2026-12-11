@@ -1,0 +1,9 @@
+id = "qes02-005-fresas"
+floor = 2
+after = "es02-005-frutas"
+
+[exercise]
+kind = "choose"
+prompt = "The bug is munching **las fresas**. What is it eating?"
+choices = ["strawberries", "oranges", "avocados"]
+answer = 0

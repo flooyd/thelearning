@@ -1,0 +1,9 @@
+id = "qes03-007-bebe"
+floor = 3
+after = "es03-007-como-y-bebo"
+
+[exercise]
+kind = "choose"
+prompt = "**El bicho bebe café.** The bug..."
+choices = ["drinks coffee", "eats coffee", "makes coffee"]
+answer = 0

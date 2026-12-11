@@ -1,0 +1,20 @@
+id = "f04-restricted-section"
+name = "The Restricted Section"
+next = "f04-index-chamber"
+map = """
+###^####<^#####^###
+#.................#
+#..a....@......b..#
+#....#.......#....#
+#....#...!...#....#
+#....#.......#....#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f04-017-bracket-seals"
+b = "f04-018-anagram-lock"
+c = "f04-019-reading-window"
+d = "f04-020-insertion-sort"

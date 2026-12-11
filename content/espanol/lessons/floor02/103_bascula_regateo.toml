@@ -1,0 +1,29 @@
+id = "es02-103-bascula-regateo"
+title = "¡A regatear!"
+title_en = "Let's haggle!"
+floor = 2
+topic = "Boss"
+xp = 50
+words = [
+    { es = "¿cuánto cuesta?", en = "how much is it?" },
+    { es = "cuestan", en = "they cost" },
+    { es = "cuarenta", en = "forty" },
+    { es = "caro", en = "expensive" },
+    { es = "treinta", en = "thirty" },
+    { es = "eso es todo", en = "that's all" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **How much do the strawberries cost?**"
+answers = ["¿Cuánto cuestan las fresas?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Forty pesos? How expensive!**"
+answers = ["¿Cuarenta pesos? ¡Qué caro!"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Thirty pesos. That's all, thank you.**"
+answers = ["Treinta pesos. Eso es todo, gracias."]

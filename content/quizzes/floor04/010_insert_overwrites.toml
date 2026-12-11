@@ -1,0 +1,21 @@
+id = "q04-010-insert-overwrites"
+floor = 4
+book = "8.3"
+concepts = ["hash-maps"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let mut m = HashMap::new();
+    m.insert("ink", 1);
+    m.insert("ink", 5);
+    println!("{} {:?}", m.len(), m.get("ink"));
+}
+'''
+choices = ["2 Some(1)", "1 Some(5)", "1 Some(1)"]
+answer = 1
+explanation = """
+A key holds one value: the second `insert` replaces the first.
+"""

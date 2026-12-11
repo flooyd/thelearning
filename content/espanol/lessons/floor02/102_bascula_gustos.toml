@@ -1,0 +1,31 @@
+id = "es02-102-bascula-gustos"
+title = "¿Qué te gusta?"
+title_en = "What do you like?"
+floor = 2
+topic = "Boss"
+xp = 40
+words = [
+    { es = "me gustan", en = "I like (several)" },
+    { es = "la naranja", en = "the orange" },
+    { es = "el limón", en = "the lime, the lemon" },
+    { es = "quiero", en = "I want" },
+    { es = "un kilo de", en = "a kilo of" },
+    { es = "quieres", en = "you want" },
+    { es = "con", en = "with" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I like oranges, but I don't like limes.**"
+answers = ["Me gustan las naranjas, pero no me gustan los limones."]
+hint = "Plural things: gustan, twice. Keep the articles."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I want a kilo of apples, please.**"
+answers = ["Quiero un kilo de manzanas, por favor.", "Yo quiero un kilo de manzanas, por favor."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you want coffee with milk?**"
+answers = ["¿Quieres café con leche?", "¿Quieres un café con leche?", "¿Tú quieres café con leche?", "¿Tú quieres un café con leche?"]

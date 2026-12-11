@@ -1,0 +1,26 @@
+# The Spanish track's floor 2 boss. Its stages are lessons
+# (content/espanol/lessons/floor02/1NN_*.toml); art: src/art/bascula.rs.
+id = "es02-bascula"
+name = "La Báscula Regateadora"
+floor = 2
+challenge = "Out-haggle the Haggling Scale"
+doc_warning = "Careful, Lupita: **la Báscula Regateadora**, the haggling scale. Her weights are fake and her prices are worse. Ask, buy and bargain, all in Spanish, and she can't cheat you!"
+doc_victory = "¡Ja! Out-haggled! Her coins are rolling everywhere... and every price in the market just came down. ¡Qué barato!"
+
+[[stages]]
+puzzle = "es02-101-bascula-donde"
+taunt = "Lost, señorita? Ask me where things are. In Spanish, or it costs extra!"
+
+[[stages]]
+puzzle = "es02-102-bascula-gustos"
+taunt = "Tell me what you like, and I'll tell you what it costs. Mucho. ¡Ja!"
+
+[[stages]]
+puzzle = "es02-103-bascula-regateo"
+taunt = "Final price, final round. Haggle me down if you can!"
+
+[lines]
+compile_error = ["¿Cómo? That's not Spanish!", "That costs extra."]
+wrong = ["¡Ja! Pay full price!", "No, no, señorita.", "My weights say you're wrong.", "Try again... for a fee."]
+hit = ["¡Ay! My balance!", "Hmph... ¡correcto!"]
+defeat = "¡Ay! My coins! ...Fine. Fair prices for everyone."

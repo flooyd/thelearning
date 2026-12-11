@@ -1,7 +1,8 @@
 //! Audio: everything is synthesized in code (no audio files).
 //!
 //! - [`synth`]: DSP building blocks (oscillators, filters, envelopes, WAV). Pure.
-//! - [`music`]: the two looping tracks (exploring, bosses). Desktop renders
+//! - [`music`]: the looping tracks (exploring and bosses, Rust and Spanish;
+//!   the Spanish two are arranged in `fiesta` from [`voices`]). Desktop renders
 //!   them on a background thread; the web build (no threads) renders a few
 //!   bars per frame within a small time budget (`music::Renderer`). The
 //!   explore track comes first; scenes pick one with [`set_song`] and
@@ -13,9 +14,11 @@
 //! `TLOR_SCREENSHOT` runs load everything but play at volume 0 (silent, but
 //! the whole code path is exercised).
 
+mod fiesta;
 pub mod music;
 pub mod sfx;
 pub mod synth;
+pub mod voices;
 
 pub use music::Song;
 pub use sfx::Sfx;
@@ -227,7 +230,7 @@ fn crossfade(a: &mut Audio, dt: f32) {
             stop_sound(&t.sound);
             t.playing = false;
         } else if t.playing {
-            set_sound_volume(&t.sound, volume * t.gain);
+            set_sound_volume(&t.sound, volume * t.gain * song.level());
         }
     }
 }
@@ -294,6 +297,11 @@ pub fn play(s: Sfx) {
                 Sfx::Key | Sfx::KeySpace | Sfx::KeyBack | Sfx::KeyEnter => 0.22,
                 Sfx::Snap => 0.35,
                 Sfx::Hint | Sfx::TerminalClose => 0.45,
+                Sfx::Accent | Sfx::CardFlip => 0.35,
+                Sfx::Strum | Sfx::Casi | Sfx::Incorrecto => 0.5,
+                Sfx::Fanfare | Sfx::Candy | Sfx::Coins => 0.6,
+                Sfx::Clang | Sfx::Lid => 0.5,
+                Sfx::LidOff => 0.55,
                 _ => 0.55,
             };
             play_sound(
@@ -314,8 +322,8 @@ pub fn toggle_music() -> bool {
         a.music_on = !a.music_on;
         on = a.music_on;
         let v = a.music_volume();
-        for t in a.tracks.values().filter(|t| t.playing) {
-            set_sound_volume(&t.sound, v * t.gain);
+        for (s, t) in a.tracks.iter().filter(|(_, t)| t.playing) {
+            set_sound_volume(&t.sound, v * t.gain * s.level());
         }
     });
     on
@@ -328,8 +336,8 @@ pub fn apply(s: &crate::settings::Settings) {
         a.sfx_vol = s.sfx;
         a.typing = s.typing_sounds;
         let v = a.music_volume();
-        for t in a.tracks.values().filter(|t| t.playing) {
-            set_sound_volume(&t.sound, v * t.gain);
+        for (s, t) in a.tracks.iter().filter(|(_, t)| t.playing) {
+            set_sound_volume(&t.sound, v * t.gain * s.level());
         }
     });
 }

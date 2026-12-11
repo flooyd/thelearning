@@ -2,7 +2,7 @@ id = "f02-lending-library"
 name = "The Lending Library"
 next = "f02-slice-gallery"
 map = """
-###^#####^#####^###
+###^####<^#####^###
 #.............#.$.#
 #..a.......b..#...#
 #..###.......##=###

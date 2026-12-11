@@ -1,0 +1,29 @@
+id = "es01-101-pinata-hola"
+title = "¡Preséntate!"
+title_en = "Introduce yourself!"
+floor = 1
+topic = "Boss"
+xp = 40
+words = [
+    { es = "hola", en = "hello" },
+    { es = "me llamo", en = "my name is" },
+    { es = "buenas tardes", en = "good afternoon" },
+    { es = "muy", en = "very" },
+    { es = "bien", en = "well, fine" },
+    { es = "gracias", en = "thank you" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Hello, my name is Lupita.**"
+answers = ["Hola, me llamo Lupita.", "Hola, soy Lupita.", "Hola, yo me llamo Lupita.", "Hola, mi nombre es Lupita."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Good afternoon, how are you?**"
+answers = ["Buenas tardes, ¿cómo estás?", "Buenas tardes, ¿qué tal?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Very well, thank you. And you?**"
+answers = ["Muy bien, gracias. ¿Y tú?"]

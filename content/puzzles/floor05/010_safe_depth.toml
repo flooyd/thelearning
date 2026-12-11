@@ -1,0 +1,97 @@
+id = "f05-010-safe-depth"
+title = "The Safe Depth"
+floor = 5
+book = "9.3"
+concepts = ["validation-types"]
+difficulty = 3
+xp = 25
+prompt = """
+A dig order must be between 1 and 500 metres. Instead of re-checking that
+everywhere, check it **once**, when a `Depth` is made.
+
+`Depth::new(m)` returns `Ok(Depth)` for 1..=500, else `Err` (any
+`String`). `depth.metres()` returns the value. Keep the field private.
+"""
+starter = '''
+pub struct Depth {
+    metres: u32,
+}
+
+impl Depth {
+    pub fn new(metres: u32) -> Result<Depth, String> {
+        todo!()
+    }
+
+    pub fn metres(&self) -> u32 {
+        todo!()
+    }
+}
+
+fn main() {
+    match Depth::new(120) {
+        Ok(d) => println!("digging to {} m", d.metres()),
+        Err(e) => println!("refused: {e}"),
+    }
+}
+'''
+solution = '''
+pub struct Depth {
+    metres: u32,
+}
+
+impl Depth {
+    pub fn new(metres: u32) -> Result<Depth, String> {
+        if metres < 1 || metres > 500 {
+            return Err(format!("{metres} m is outside 1..=500"));
+        }
+        Ok(Depth { metres })
+    }
+
+    pub fn metres(&self) -> u32 {
+        self.metres
+    }
+}
+
+fn main() {
+    match Depth::new(120) {
+        Ok(d) => println!("digging to {} m", d.metres()),
+        Err(e) => println!("refused: {e}"),
+    }
+}
+'''
+hints = [
+    "This is the Book's `Guess` (9.3), returning a `Result` instead of panicking.",
+    "In `new`: `if metres < 1 || metres > 500 { return Err(...); }` then `Ok(Depth { metres })`.",
+    "`metres(&self)` is a getter: `self.metres`.",
+]
+lesson = """
+A **validated type**: the only way to get a `Depth` is through `new`, and
+`new` checks the rule. Every function that takes a `Depth` can trust it
+without checking again. The private field is what makes that promise
+hold.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    fn made(m: u32) -> Option<u32> {
+        match Depth::new(m) {
+            Ok(d) => Some(d.metres()),
+            Err(_) => None,
+        }
+    }
+
+    #[test]
+    fn accepts_the_range() {
+        assert_eq!(made(1), Some(1));
+        assert_eq!(made(500), Some(500));
+        assert_eq!(made(120), Some(120));
+    }
+
+    #[test]
+    fn refuses_outside() {
+        assert!(Depth::new(0).is_err());
+        assert!(Depth::new(501).is_err());
+        assert!(Depth::new(4_000_000).is_err());
+    }
+'''

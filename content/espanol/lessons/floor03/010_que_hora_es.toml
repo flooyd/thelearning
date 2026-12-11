@@ -1,0 +1,52 @@
+id = "es03-010-que-hora-es"
+title = "¿Qué hora es?"
+title_en = "What time is it?"
+floor = 3
+topic = "Time"
+xp = 25
+notes = """
+**¿Qué hora es?** What time is it? One o'clock is singular: **es la una**. Every other hour is plural: **son las dos**, **son las tres**.
+
+Half past: **y media**. **Son las ocho y media**: 8:30.
+
+*At* a time: **a las nueve**, at nine. (**Son** is "they are": the hours are plural.)
+"""
+words = [
+    { es = "¿qué hora es?", en = "what time is it?" },
+    { es = "es la una", en = "it's one o'clock" },
+    { es = "son las dos", en = "it's two o'clock", note = "son: they are" },
+    { es = "y media", en = "half past" },
+    { es = "a las", en = "at", note = "a las nueve: at nine" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Son las tres.** means..."
+choices = ["It's three o'clock.", "There are three.", "It's one o'clock."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What time is it?**"
+answers = ["¿Qué hora es?"]
+
+[[exercises]]
+kind = "fill"
+prompt = "It's half past eight."
+sentence = "Son las ocho y ___."
+answers = ["media"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **It's one o'clock.**"
+answers = ["Es la una."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Dinner is at nine.**"
+answers = ["La cena es a las nueve."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Breakfast is at half past seven.**"
+words = ["El", "desayuno", "es", "a", "las", "siete", "y", "media."]

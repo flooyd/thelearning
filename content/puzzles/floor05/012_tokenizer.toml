@@ -1,0 +1,128 @@
+id = "f05-012-tokenizer"
+title = "The Tremor Tokenizer"
+floor = 5
+book = "9.2"
+concepts = ["parsing", "result"]
+difficulty = 3
+xp = 30
+prompt = """
+The quake calculator reads sums like `"12+3*(4-1)"`. Step one: cut the
+text into tokens. Spaces are skipped; digits form one `Num`.
+
+`tokenize(src)` returns `Ok(tokens)`, or `Err` (any `String`) at the
+first character that isn't a digit, space, `+ - * /` or a parenthesis.
+"""
+starter = '''
+// PartialEq lets tokens be compared with ==.
+#[derive(Debug, PartialEq)]
+enum Token {
+    Num(u32),
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Open,
+    Close,
+}
+
+fn tokenize(src: &str) -> Result<Vec<Token>, String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", tokenize("12+3*(4-1)"));
+}
+'''
+solution = '''
+// PartialEq lets tokens be compared with ==.
+#[derive(Debug, PartialEq)]
+enum Token {
+    Num(u32),
+    Plus,
+    Minus,
+    Star,
+    Slash,
+    Open,
+    Close,
+}
+
+fn tokenize(src: &str) -> Result<Vec<Token>, String> {
+    let b = src.as_bytes();
+    let mut out = Vec::new();
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i];
+        if c.is_ascii_digit() {
+            let mut n: u32 = 0;
+            while i < b.len() && b[i].is_ascii_digit() {
+                n = n * 10 + (b[i] - b'0') as u32;
+                i += 1;
+            }
+            out.push(Token::Num(n));
+            continue;
+        }
+        let t = match c {
+            b' ' => None,
+            b'+' => Some(Token::Plus),
+            b'-' => Some(Token::Minus),
+            b'*' => Some(Token::Star),
+            b'/' => Some(Token::Slash),
+            b'(' => Some(Token::Open),
+            b')' => Some(Token::Close),
+            _ => return Err(format!("unexpected {:?} at {i}", c as char)),
+        };
+        if let Some(t) = t {
+            out.push(t);
+        }
+        i += 1;
+    }
+    Ok(out)
+}
+
+fn main() {
+    println!("{:?}", tokenize("12+3*(4-1)"));
+}
+'''
+hints = [
+    "Walk the bytes with an index: `let b = src.as_bytes();` and `while i < b.len()`.",
+    "On a digit, keep reading digits into one number: `n = n * 10 + (b[i] - b'0') as u32`.",
+    "Everything else is a `match` on the byte: `b'+' => Token::Plus`, ..., `b' '` skips, anything else `return Err(...)`.",
+]
+lesson = """
+A **tokenizer** (lexer) is the first stage of every compiler and
+calculator: it turns characters into meaningful pieces. Numbers need an
+inner loop because one token spans several characters. Failing with a
+position makes the error useful.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    use Token::*;
+
+    #[test]
+    fn simple_sum() {
+        assert_eq!(tokenize("1+2"), Ok(vec![Num(1), Plus, Num(2)]));
+    }
+
+    #[test]
+    fn numbers_spaces_and_parens() {
+        assert_eq!(
+            tokenize(" 12 + 3*(40-1) / 7"),
+            Ok(vec![Num(12), Plus, Num(3), Star, Open, Num(40), Minus, Num(1), Close, Slash, Num(7)])
+        );
+    }
+
+    #[test]
+    fn empty_is_no_tokens() {
+        assert_eq!(tokenize(""), Ok(vec![]));
+        assert_eq!(tokenize("   "), Ok(vec![]));
+    }
+
+    #[test]
+    fn rejects_strangers() {
+        assert!(tokenize("2 ^ 3").is_err());
+        assert!(tokenize("x").is_err());
+        assert!(tokenize("1.5").is_err());
+    }
+'''

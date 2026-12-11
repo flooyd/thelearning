@@ -1,0 +1,55 @@
+id = "es01-007-cuantos"
+title = "¿Cuántos?"
+title_en = "How many?"
+floor = 1
+topic = "Plurals"
+xp = 20
+notes = """
+**Hay** (say "eye") means both "there is" and "there are": **hay dos gatos**, there are two cats.
+
+Plurals: add **-s** after a vowel (**gato, gatos**; **llave, llaves**) and **-es** after a consonant (**flor, flores**).
+
+To ask how many: **¿cuántos?**
+"""
+words = [
+    { es = "hay", en = "there is, there are" },
+    { es = "¿cuántos?", en = "how many?" },
+    { es = "gato", en = "cat" },
+    { es = "llave", en = "key" },
+    { es = "flor", en = "flower" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Hay tres llaves** means..."
+choices = ["There are three keys.", "I have three keys.", "The three keys."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **cats**"
+answers = ["gatos"]
+
+[[exercises]]
+kind = "fill"
+prompt = "There are five keys."
+sentence = "Hay cinco ___"
+answers = ["llaves"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are two cats.**"
+answers = ["Hay dos gatos."]
+
+[[exercises]]
+kind = "choose"
+prompt = "The plural of **flor** (flower) is..."
+choices = ["flors", "flores", "flora"]
+answer = 1
+explain = "**Flor** ends in a consonant, so it takes **-es**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **How many?**"
+answers = ["¿Cuántos?", "¿Cuántas?"]
+hint = "Accent on the a. Don't forget the ¿ (type ?, then `)."

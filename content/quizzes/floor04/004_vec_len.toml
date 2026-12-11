@@ -1,0 +1,20 @@
+id = "q04-004-vec-len"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let mut v = vec![1, 2, 3];
+    v.push(4);
+    v.pop();
+    v.pop();
+    println!("{} {:?}", v.len(), v);
+}
+'''
+choices = ["4 [1, 2, 3, 4]", "2 [1, 2]", "2 [3, 4]"]
+answer = 1
+explanation = """
+`push` adds 4 to the end; each `pop` removes from the end: 4, then 3.
+"""

@@ -1,13 +1,15 @@
-# The Learning of Rust
+# The Learning of Rust (& Spanish)
 
 A 2D top-down dungeon crawler (Rust + macroquad 0.4) in which Ferris escapes
 by solving Rust puzzles compiled by the player's real `rustc`. The curriculum
 follows **The Rust Book** chapter by chapter, with DSA introduced as soon as
-each chapter makes it possible.
+each chapter makes it possible. A second track, picked on the title screen,
+teaches **Spanish**: Lupita and her sidekick Tilde clear lessons, flashcards
+and quizzes (`docs/SPANISH.md`; green, `ES_GREEN`).
 
 Read first: `docs/DESIGN.md` (what and why), `docs/CURRICULUM.md` (Book →
 floors → DSA), `docs/ARCHITECTURE.md` (code map, decisions) and
-`docs/ROADMAP.md` (milestones; what's next).
+`docs/ROADMAP.md` (milestones; what's next). Spanish: `docs/SPANISH.md`.
 
 ## Commands
 
@@ -37,6 +39,7 @@ prefix commands with `export PATH=$HOME/.cargo/bin:$PATH;`.
 |---|---|
 | Starting a session / "continue" / "what's next" | `next-milestone` |
 | Writing or reviewing puzzles | `add-puzzle` |
+| Spanish lessons, quizzes, bosses | `add-lesson` |
 | Building rooms and floors | `add-room` |
 | UI: HUD, menus, terminal, text, layout | `design-system` |
 | World art: Ferris, tiles, effects | `procedural-art` |

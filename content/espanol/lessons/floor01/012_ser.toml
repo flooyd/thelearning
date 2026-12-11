@@ -1,0 +1,58 @@
+id = "es01-012-ser"
+title = "Soy, eres, es"
+title_en = "I am, you are, is"
+floor = 1
+topic = "To be"
+xp = 25
+notes = """
+**Ser** means "to be": what someone or something **is**. **Yo soy** (I am), **tú eres** (you are), **él es / ella es** (he is / she is).
+
+The verb already says who, so the subject is often dropped: **soy Lupita** is enough.
+
+Those roaming bugs? Each one is **un bicho**. Tell it what it is!
+
+(¿Cómo **estás**? used a different "to be", **estar**, for how you feel. That's a Floor 2 story.)
+"""
+words = [
+    { es = "soy", en = "I am" },
+    { es = "eres", en = "you are" },
+    { es = "es", en = "he is, she is, it is" },
+    { es = "ella", en = "she" },
+    { es = "él", en = "he" },
+    { es = "profesora", en = "teacher", note = "a woman" },
+    { es = "el bicho", en = "the bug", note = "the roaming kind" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Soy Lupita** means..."
+choices = ["I am Lupita.", "You are Lupita.", "Lupita is."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "You are Tilde."
+sentence = "Tú ___ Tilde."
+answers = ["eres"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Ferris is a crab.**"
+answers = ["Ferris es un cangrejo."]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Ella es profesora** means..."
+choices = ["She is a teacher.", "I am a teacher.", "She has a teacher."]
+answer = 0
+explain = "With jobs, Spanish drops the **una**: **es profesora**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She is Lupita.**"
+answers = ["Ella es Lupita.", "Es Lupita."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **You are a black cat.**"
+words = ["Eres", "un", "gato", "negro."]

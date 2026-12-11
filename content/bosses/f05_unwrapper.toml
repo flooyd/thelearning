@@ -1,0 +1,25 @@
+# Floor 5's boss. Schema: src/boss.rs; art: src/art/unwrapper.rs.
+id = "f05-unwrapper"
+name = "The Unwrapper"
+floor = 5
+challenge = "Face the Unwrapper"
+doc_warning = "That's **the Unwrapper**. It calls `unwrap()` on everything and hopes. Its code works... until the first bad input. Make it **handle** every error!"
+doc_victory = "Not a single `unwrap` left, and not a single panic! That's code you could ship. The fault lines are holding!"
+
+[[stages]]
+puzzle = "f05-101-unwrapper-sum"
+taunt = "Errors? I simply unwrap them. What could possibly go wrong?"
+
+[[stages]]
+puzzle = "f05-102-unwrapper-config"
+taunt = "Three unwraps, three certainties! Nobody EVER writes a bad order."
+
+[[stages]]
+puzzle = "f05-103-unwrapper-calc"
+taunt = "My masterpiece: it panics five different ways. Find them ALL, crab."
+
+[lines]
+compile_error = ["Ha! It doesn't even build.", "The compiler unwrapped YOU.", "Mismatched types, mismatched crab."]
+wrong = ["It panicked! Delicious.", "Wrong answer, handled wrongly.", "Did you just... ignore an error?"]
+hit = ["An Err, caught?! Unthinkable!", "Ngh... propagated..."]
+defeat = "None... left... I'm just an Option... of my former self."

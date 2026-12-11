@@ -1,0 +1,70 @@
+id = "f04-007-safe-reach"
+title = "The Safe Reach"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+difficulty = 2
+xp = 20
+prompt = """
+Reaching past the end of a shelf with `shelf[i]` makes the program
+**panic**. Use `shelf.get(i)`, which gives an `Option` instead.
+
+`weight_or(shelf, i, default)`: the weight at `i`, or `default` if
+there's no slot `i`.
+"""
+starter = '''
+fn weight_or(shelf: &Vec<i32>, i: usize, default: i32) -> i32 {
+    todo!()
+}
+
+fn main() {
+    let shelf = vec![12, 7, 30];
+    println!("{} {}", weight_or(&shelf, 1, 0), weight_or(&shelf, 9, -1));
+}
+'''
+solution = '''
+fn weight_or(shelf: &Vec<i32>, i: usize, default: i32) -> i32 {
+    match shelf.get(i) {
+        Some(w) => *w,
+        None => default,
+    }
+}
+
+fn main() {
+    let shelf = vec![12, 7, 30];
+    println!("{} {}", weight_or(&shelf, 1, 0), weight_or(&shelf, 9, -1));
+}
+'''
+hints = [
+    "`shelf.get(i)` returns `Some(&weight)` or `None`.",
+    "`match` on it: `Some(w) => ...`, `None => default`.",
+    "`w` is a reference (`&i32`); `*w` gives the number itself.",
+]
+lesson = """
+`v[i]` is for when a missing index is a bug: it panics loudly. `v.get(i)`
+is for when it's expected, like user input: you get an `Option` and
+decide what happens. Book 8.1.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn reads_existing_slots() {
+        let shelf = vec![12, 7, 30];
+        assert_eq!(weight_or(&shelf, 0, -1), 12);
+        assert_eq!(weight_or(&shelf, 2, -1), 30);
+    }
+
+    #[test]
+    fn past_the_end_gives_default() {
+        let shelf = vec![12, 7, 30];
+        assert_eq!(weight_or(&shelf, 3, -1), -1);
+        assert_eq!(weight_or(&shelf, 1000, 5), 5);
+    }
+
+    #[test]
+    fn empty_shelf() {
+        assert_eq!(weight_or(&Vec::new(), 0, 9), 9);
+    }
+'''

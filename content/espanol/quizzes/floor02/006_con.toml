@@ -1,0 +1,8 @@
+id = "qes02-006-con"
+floor = 2
+after = "es02-006-comida"
+
+[exercise]
+kind = "translate"
+prompt = "The bug orders: type **bread with cheese**."
+answers = ["pan con queso", "el pan con queso"]

@@ -1,0 +1,31 @@
+id = "es02-101-bascula-donde"
+title = "¿Dónde está?"
+title_en = "Where is it?"
+floor = 2
+topic = "Boss"
+xp = 40
+words = [
+    { es = "¿dónde?", en = "where?" },
+    { es = "el mercado", en = "the market" },
+    { es = "la plaza", en = "the square" },
+    { es = "cerrado", en = "closed" },
+    { es = "cansado", en = "tired" },
+    { es = "¿quién?", en = "who?" },
+    { es = "aquí", en = "here" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Where is the market? It is in the square.**"
+answers = ["¿Dónde está el mercado? Está en la plaza.", "¿Dónde está el mercado? El mercado está en la plaza."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The shop is closed and I am tired.**"
+answers = ["La tienda está cerrada y estoy cansada.", "La tienda está cerrada y yo estoy cansada.", "La tienda está cerrada y estoy cansado.", "La tienda está cerrada y yo estoy cansado."]
+hint = "Both are states: estar, twice. Cerrada agrees with tienda."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Who is here? Lupita is here.**"
+answers = ["¿Quién está aquí? Lupita está aquí."]

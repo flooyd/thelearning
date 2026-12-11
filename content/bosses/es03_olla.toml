@@ -1,0 +1,26 @@
+# The Spanish track's floor 3 boss. Its stages are lessons
+# (content/espanol/lessons/floor03/1NN_*.toml); art: src/art/olla.rs.
+id = "es03-olla"
+name = "La Olla Gruñona"
+floor = 3
+challenge = "Win over the Grumpy Pot"
+doc_warning = "Uh-oh, Lupita: **la Olla Gruñona**, the grumpy clay pot. She's been simmering for a hundred years and she only lets people eat who can **ask for it in Spanish**!"
+doc_victory = "¡Lo lograste! She's... smiling? Her lid popped right off. Grumpy pots just need someone to talk to. ¡Buen provecho, Lupita!"
+
+[[stages]]
+puzzle = "es03-101-olla-hambre"
+taunt = "Hungry, are you? Then SAY so. In Spanish. With a plate, a glass and a spoon!"
+
+[[stages]]
+puzzle = "es03-102-olla-receta"
+taunt = "Pfff. Anyone can be hungry. Tell me what you'd COOK, if you dare."
+
+[[stages]]
+puzzle = "es03-103-olla-cena"
+taunt = "And when is dinner, hmm? Who makes it? Answer well and... we'll see."
+
+[lines]
+compile_error = ["¿Qué? Speak up, mija!", "That's not how Abuela says it."]
+wrong = ["Hmph! Undercooked!", "Too much salt in that answer.", "No, no, no. Again!", "That sentence is burnt."]
+hit = ["¡Ay! ...that was correct.", "Hmph. Not bad, mija."]
+defeat = "¡Ay, qué rico! ...Fine. Sit down. The soup's ready."

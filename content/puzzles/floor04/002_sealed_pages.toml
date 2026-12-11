@@ -1,0 +1,78 @@
+id = "f04-002-sealed-pages"
+title = "The Sealed Pages"
+floor = 4
+book = "7.3"
+concepts = ["paths"]
+difficulty = 2
+xp = 20
+prompt = """
+`Scroll` is public, and so is its `title`, but `pages` is private. The
+archivist insists it **stays** private.
+
+Add a public method `pages(&self) -> u32` and use it in `main`, so it
+prints `Bestiary has 120 pages`.
+"""
+starter = '''
+mod archive {
+    pub struct Scroll {
+        pub title: String,
+        pages: u32,
+    }
+
+    impl Scroll {
+        pub fn new(title: &str, pages: u32) -> Scroll {
+            Scroll {
+                title: String::from(title),
+                pages,
+            }
+        }
+    }
+}
+
+fn main() {
+    let s = archive::Scroll::new("Bestiary", 120);
+    println!("{} has {} pages", s.title, s.pages);
+}
+'''
+solution = '''
+mod archive {
+    pub struct Scroll {
+        pub title: String,
+        pages: u32,
+    }
+
+    impl Scroll {
+        pub fn new(title: &str, pages: u32) -> Scroll {
+            Scroll {
+                title: String::from(title),
+                pages,
+            }
+        }
+
+        pub fn pages(&self) -> u32 {
+            self.pages
+        }
+    }
+}
+
+fn main() {
+    let s = archive::Scroll::new("Bestiary", 120);
+    println!("{} has {} pages", s.title, s.pages());
+}
+'''
+forbid = ["pub pages"]
+hints = [
+    "E0616: `pages` is a private field. Code inside `mod archive` can still read it.",
+    "Add `pub fn pages(&self) -> u32 { self.pages }` to the `impl Scroll` block.",
+    "In `main`, call the method: `s.pages()`.",
+]
+lesson = """
+A `pub struct` can still keep fields private. Outsiders then go through
+methods, so the module stays in charge: it could check, count or change
+how `pages` works without breaking anyone. That's why `new` exists:
+outside code can't build a `Scroll` with a private field. Book 7.3.
+"""
+
+[check]
+kind = "stdout"
+expected = "Bestiary has 120 pages"

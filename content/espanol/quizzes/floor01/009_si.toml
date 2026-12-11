@@ -1,0 +1,9 @@
+id = "qes01-009-si"
+floor = 1
+after = "es01-008-si-no"
+
+[exercise]
+kind = "choose"
+prompt = "**Sí** or **si**: which one means **yes**?"
+choices = ["sí", "si"]
+answer = 0

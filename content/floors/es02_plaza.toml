@@ -1,0 +1,23 @@
+# Spanish track, floor 2: el mercado. Stations are lessons
+# (content/espanol/lessons/floor02/).
+id = "es02-plaza"
+name = "La Plaza"
+next = "es02-puestos"
+map = """
+###^#####<^######^###
+#...................#
+#..a.............b..#
+#.........@.........#
+#.....###...###.....#
+#.....###...###.....#
+#..........!........#
+#..c.............d..#
+#...................#
+##########D##########
+"""
+
+[terminals]
+a = "es02-001-estar"
+b = "es02-002-lugares"
+c = "es02-003-ser-estar"
+d = "es02-004-preguntas"

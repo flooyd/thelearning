@@ -1,0 +1,86 @@
+id = "f05-017-unpack-the-cores"
+title = "Unpack the Cores"
+floor = 5
+book = "9.2"
+concepts = ["parsing", "result"]
+difficulty = 3
+xp = 30
+prompt = """
+Rock cores are logged run-length encoded: `"3a2b"` means `aaabb`. A count
+is one or more digits followed by one letter.
+
+`decode(s)` returns the unpacked `String`, or `Err` (any `String`) for a
+letter with no count, a count with no letter, or a count of 0.
+"""
+starter = '''
+fn decode(s: &str) -> Result<String, String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", decode("3a2b"));
+}
+'''
+solution = '''
+fn decode(s: &str) -> Result<String, String> {
+    let b = s.as_bytes();
+    let mut out = String::new();
+    let mut i = 0;
+    while i < b.len() {
+        let mut count: usize = 0;
+        let start = i;
+        while i < b.len() && b[i].is_ascii_digit() {
+            count = count * 10 + (b[i] - b'0') as usize;
+            i += 1;
+        }
+        if i == start {
+            return Err(format!("no count before {:?}", b[i] as char));
+        }
+        if i == b.len() {
+            return Err(String::from("a count with no letter"));
+        }
+        if count == 0 {
+            return Err(String::from("a count of zero"));
+        }
+        for _ in 0..count {
+            out.push(b[i] as char);
+        }
+        i += 1;
+    }
+    Ok(out)
+}
+
+fn main() {
+    println!("{:?}", decode("3a2b"));
+}
+'''
+hints = [
+    "Loop: read digits into a count (`count = count * 10 + digit`), then take one letter.",
+    "Three checks after reading digits: were there any? is there a letter left? is the count 0?",
+    "Push the letter `count` times: `for _ in 0..count { out.push(b[i] as char); }`.",
+]
+lesson = """
+Run-length encoding is the simplest compression: repeat counts instead
+of repeats. Its decoder is a tiny parser with three ways to fail, each a
+clear `Err`, never a panic or a silently wrong answer.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn unpacks() {
+        assert_eq!(decode("3a2b"), Ok(String::from("aaabb")));
+        assert_eq!(decode("1x"), Ok(String::from("x")));
+        assert_eq!(decode("12z"), Ok(String::from("zzzzzzzzzzzz")));
+        assert_eq!(decode(""), Ok(String::new()));
+    }
+
+    #[test]
+    fn broken_logs() {
+        assert!(decode("a").is_err());
+        assert!(decode("3a2").is_err());
+        assert!(decode("0a").is_err());
+        assert!(decode("2ab").is_err());
+    }
+'''

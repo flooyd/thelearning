@@ -1,0 +1,51 @@
+id = "es03-009-un-poco"
+title = "Un poco de sal"
+title_en = "A little salt"
+floor = 3
+topic = "How much"
+xp = 25
+notes = """
+Seasoning to taste: **un poco de sal** (a little salt), **más azúcar** (more sugar), **menos chile** (less chile).
+
+**Demasiado** is too much: **demasiado picante**, too spicy. Every cook's warning!
+"""
+words = [
+    { es = "un poco de", en = "a little (of)" },
+    { es = "más", en = "more" },
+    { es = "menos", en = "less" },
+    { es = "demasiado", en = "too much" },
+    { es = "la sal", en = "salt" },
+    { es = "el azúcar", en = "sugar" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Un poco de sal, por favor.** means..."
+choices = ["A little salt, please.", "A lot of salt, please.", "No salt, please."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **more sugar**"
+answers = ["más azúcar"]
+
+[[exercises]]
+kind = "fill"
+prompt = "I need a little salt."
+sentence = "Necesito un ___ de sal."
+answers = ["poco"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The coffee has too much sugar.**"
+answers = ["El café tiene demasiado azúcar."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you want more rice?**"
+answers = ["¿Quieres más arroz?", "¿Tú quieres más arroz?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Less salt and more chile!**"
+words = ["¡Menos", "sal", "y", "más", "chile!"]

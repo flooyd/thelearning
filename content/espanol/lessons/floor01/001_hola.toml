@@ -1,0 +1,57 @@
+id = "es01-001-hola"
+title = "¡Hola!"
+title_en = "Hello!"
+floor = 1
+topic = "Saludos"
+xp = 15
+notes = """
+Every conversation starts here. **Hola** works any time, with anyone.
+
+**Buenos días** until lunch, **buenas tardes** until dark, **buenas noches** after dark (it's also "good night").
+
+Spot it? **Buenos** días, but **buenas** tardes. That's gender, and we'll meet it properly in El Almacén.
+"""
+words = [
+    { es = "hola", en = "hello" },
+    { es = "adiós", en = "goodbye" },
+    { es = "buenos días", en = "good morning" },
+    { es = "buenas tardes", en = "good afternoon", note = "after lunch" },
+    { es = "buenas noches", en = "good evening, good night" },
+    { es = "hasta luego", en = "see you later" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "What does **hola** mean?"
+choices = ["Goodbye", "Hello", "Thank you"]
+answer = 1
+
+[[exercises]]
+kind = "choose"
+prompt = "It's 9 in the morning. You greet the baker with..."
+choices = ["Buenas noches", "Buenos días", "Buenas tardes"]
+answer = 1
+explain = "**Días** = days: **buenos días** is for the morning."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **goodbye**"
+answers = ["adiós"]
+hint = "It ends in an accented o: type o, then press the accent key (`)."
+
+[[exercises]]
+kind = "fill"
+prompt = "Complete the evening greeting."
+sentence = "Buenas ___"
+answers = ["noches"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Hello, good afternoon.**"
+words = ["Hola,", "buenas", "tardes."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **see you later**"
+answers = ["hasta luego"]
+hint = "Two words: \"until\" + \"later\"."

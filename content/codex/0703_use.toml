@@ -1,0 +1,27 @@
+id = "use"
+title = "use"
+book = "7.4"
+summary = "`use` makes a long path available by a short name."
+body = """
+`use archive::east_wing::shelves;` creates a shortcut: afterwards, `shelves::count()` works in that scope. Braces bring several names at once: `use std::collections::{HashMap, HashSet};`.
+
+The idiom: for **functions**, bring in the parent module and call `shelves::count()`, so readers see where it comes from. For **structs and enums**, bring in the item itself: `use std::collections::HashMap;`.
+
+`use` only affects the scope it's written in: a `use` at the top of the file doesn't reach inside a `mod` block.
+"""
+example = """
+mod archive {
+    pub mod shelves {
+        pub fn count() -> u32 {
+            7
+        }
+    }
+}
+
+use archive::shelves;
+
+fn main() {
+    println!("{} shelves", shelves::count());
+}
+"""
+doc_says = "Write the long path once, at the top. Then breathe."

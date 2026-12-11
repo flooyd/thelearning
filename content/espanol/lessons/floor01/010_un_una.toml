@@ -1,0 +1,54 @@
+id = "es01-010-un-una"
+title = "Un y una"
+title_en = "A, an"
+floor = 1
+topic = "A / an"
+xp = 20
+notes = """
+"A" or "an" is **un** for masculine nouns and **una** for feminine ones: **un perro**, **una mesa**.
+
+Ferris, down the other path, is **un cangrejo**: a crab. A very handsome crab.
+
+More than one? **unos**, **unas**: "some".
+"""
+words = [
+    { es = "un", en = "a, an", note = "masculine" },
+    { es = "una", en = "a, an", note = "feminine" },
+    { es = "unos", en = "some", note = "masculine" },
+    { es = "mesa", en = "table" },
+    { es = "cangrejo", en = "crab" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "Which one? **___ mesa**"
+choices = ["un", "una"]
+answer = 1
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **a crab**"
+answers = ["un cangrejo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **a key**"
+answers = ["una llave"]
+hint = "Llave ends in -e... but it's feminine. You met it in the Sala de los Números."
+
+[[exercises]]
+kind = "choose"
+prompt = "**unos libros** means..."
+choices = ["some books", "one book", "the books"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "There is a dog."
+sentence = "Hay ___ perro."
+answers = ["un"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **There is a cat and a crab.**"
+words = ["Hay", "un", "gato", "y", "un", "cangrejo."]

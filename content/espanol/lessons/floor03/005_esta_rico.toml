@@ -1,0 +1,55 @@
+id = "es03-005-esta-rico"
+title = "¡Está rico!"
+title_en = "It's delicious!"
+floor = 3
+topic = "Tastes"
+xp = 25
+notes = """
+How does it taste? Use **estar**: it's how the food *is right now*. **¡Está rico!** It's delicious!
+
+**Picante** (spicy), **dulce** (sweet), **salado** (salty), **caliente** (hot) and **frío** (cold).
+
+Words in **-o** change for feminine things: **el café está frío**, **la leche está fría**. Words in **-e** stay the same.
+"""
+words = [
+    { es = "rico", en = "delicious", note = "of food" },
+    { es = "picante", en = "spicy" },
+    { es = "dulce", en = "sweet" },
+    { es = "salado", en = "salty" },
+    { es = "caliente", en = "hot" },
+    { es = "frío", en = "cold" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¡Está muy picante!** means..."
+choices = ["It's very spicy!", "It's very sweet!", "It's very cold!"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The coffee is hot.**"
+answers = ["El café está caliente."]
+
+[[exercises]]
+kind = "fill"
+prompt = "The milk is cold."
+sentence = "La leche está ___."
+answers = ["fría"]
+hint = "Leche is feminine: frío becomes..."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The rice is very delicious.**"
+answers = ["El arroz está muy rico."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I like sweet bread.**"
+answers = ["Me gusta el pan dulce."]
+explain = "Pan dulce: Mexico's sweet breakfast breads, like conchas."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The chile is spicy but delicious.**"
+words = ["El", "chile", "es", "picante", "pero", "rico."]

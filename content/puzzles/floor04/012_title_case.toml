@@ -1,0 +1,72 @@
+id = "f04-012-title-case"
+title = "The Title Plates"
+floor = 4
+book = "8.2"
+concepts = ["chars-vs-bytes", "strings"]
+difficulty = 3
+xp = 30
+prompt = """
+Every shelf plate needs Title Case: `the borrowed lantern` becomes `The
+Borrowed Lantern`. Uppercase the first letter of each word, keep the
+rest as it is. Words are separated by single spaces.
+
+Build the result with `String::new()` and `push`.
+"""
+starter = '''
+fn title_case(s: &str) -> String {
+    todo!()
+}
+
+fn main() {
+    println!("{}", title_case("the borrowed lantern"));
+}
+'''
+solution = '''
+fn title_case(s: &str) -> String {
+    let mut out = String::new();
+    let mut start = true;
+    for c in s.chars() {
+        if start {
+            out.push(c.to_ascii_uppercase());
+        } else {
+            out.push(c);
+        }
+        start = c == ' ';
+    }
+    out
+}
+
+fn main() {
+    println!("{}", title_case("the borrowed lantern"));
+}
+'''
+hints = [
+    "Walk `s.chars()`, remembering whether the next char starts a word.",
+    "A word starts at the very beginning and right after a space.",
+    "`out.push(c.to_ascii_uppercase())` at a word start, `out.push(c)` otherwise; then `start = c == ' ';`.",
+]
+lesson = """
+`push` adds one `char`, `push_str` adds a `&str`. Building a string by
+walking characters with a little state (`start`) is a pattern you'll
+use for every tokenizer and parser you write. Book 8.2.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn capitalises_each_word() {
+        assert_eq!(title_case("the borrowed lantern"), "The Borrowed Lantern");
+    }
+
+    #[test]
+    fn keeps_existing_capitals() {
+        assert_eq!(title_case("rust BOOK"), "Rust BOOK");
+    }
+
+    #[test]
+    fn single_and_empty() {
+        assert_eq!(title_case("map"), "Map");
+        assert_eq!(title_case(""), "");
+    }
+'''

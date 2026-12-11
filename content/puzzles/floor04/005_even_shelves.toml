@@ -1,0 +1,68 @@
+id = "f04-005-even-shelves"
+title = "The Even Shelves"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+difficulty = 1
+xp = 15
+prompt = """
+Only even-numbered shelves face the reading room. Collect them!
+
+`evens_below(limit)` returns a `Vec` of every even number from 0 up to
+(not including) `limit`, smallest first. Start from `Vec::new()`.
+"""
+starter = '''
+fn evens_below(limit: u32) -> Vec<u32> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", evens_below(9));
+}
+'''
+solution = '''
+fn evens_below(limit: u32) -> Vec<u32> {
+    let mut shelves = Vec::new();
+    let mut n = 0;
+    while n < limit {
+        shelves.push(n);
+        n += 2;
+    }
+    shelves
+}
+
+fn main() {
+    println!("{:?}", evens_below(9));
+}
+'''
+hints = [
+    "`let mut shelves = Vec::new();` makes an empty, growable list.",
+    "Loop over the even numbers and `shelves.push(n)` each one.",
+    "Count `n` up by 2 while `n < limit`, then return `shelves`.",
+]
+lesson = """
+A `Vec<T>` is a growable list of one type, stored on the heap. `push`
+adds to the end (the `Vec` must be `mut`), and `{:?}` prints the whole
+thing. Unlike an array, its length can change while the program runs.
+Book 8.1.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn evens_below_nine() {
+        assert_eq!(evens_below(9), vec![0, 2, 4, 6, 8]);
+    }
+
+    #[test]
+    fn limit_itself_is_excluded() {
+        assert_eq!(evens_below(4), vec![0, 2]);
+    }
+
+    #[test]
+    fn nothing_below_zero() {
+        assert!(evens_below(0).is_empty());
+        assert_eq!(evens_below(1), vec![0]);
+    }
+'''

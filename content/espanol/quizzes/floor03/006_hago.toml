@@ -1,0 +1,8 @@
+id = "qes03-006-hago"
+floor = 3
+after = "es03-006-que-haces"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **I make the soup.**"
+answers = ["Hago la sopa.", "Yo hago la sopa."]

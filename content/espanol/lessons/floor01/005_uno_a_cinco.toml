@@ -1,0 +1,52 @@
+id = "es01-005-uno-a-cinco"
+title = "Uno, dos, tres"
+title_en = "One, two, three"
+floor = 1
+topic = "Números"
+xp = 15
+notes = """
+Counting! **Cero, uno, dos, tres, cuatro, cinco.**
+
+Say them out loud, really: **cuatro** is "KWAH-tro", **cinco** is "SEEN-ko". Your mouth will get used to it.
+"""
+words = [
+    { es = "cero", en = "zero" },
+    { es = "uno", en = "one" },
+    { es = "dos", en = "two" },
+    { es = "tres", en = "three" },
+    { es = "cuatro", en = "four" },
+    { es = "cinco", en = "five" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**tres** is..."
+choices = ["2", "3", "4"]
+answer = 1
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **four**"
+answers = ["cuatro"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type the number **5** in Spanish."
+answers = ["cinco"]
+
+[[exercises]]
+kind = "choose"
+prompt = "**dos + dos =**"
+choices = ["cuatro", "cinco", "tres"]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "Keep counting."
+sentence = "uno, dos, ___, cuatro"
+answers = ["tres"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **zero**"
+answers = ["cero"]

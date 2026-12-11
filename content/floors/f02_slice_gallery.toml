@@ -2,7 +2,7 @@ id = "f02-slice-gallery"
 name = "The Slice Gallery"
 next = "f02-mirror-hall"
 map = """
-##^######^######^##
+##^#####<^######^##
 #...........!.....#
 #.a.....b.c.....d.#
 #.................#

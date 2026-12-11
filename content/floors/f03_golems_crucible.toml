@@ -1,8 +1,9 @@
 id = "f03-golems-crucible"
 name = "The Golem's Crucible"
 boss = "f03-shape-golem"
+next = "f04-reading-room"
 map = """
-###^#####^#####^###
+###^####<^#####^###
 #.................#
 #........@........#
 #.................#

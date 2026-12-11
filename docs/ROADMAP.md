@@ -32,7 +32,7 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 
 ## M2: A Real Floor 1
 - [x] Multi-room floors, first cut: rooms chain through their doors (`next`), with a fade; the current room is saved
-- [ ] Multi-room floors, full: walk back to earlier rooms, branching room graph, a floor map
+- [x] Multi-room floors, full: walk back to earlier rooms (`<`), branching room graph (side rooms via `[exits]`), a floor map (M) with travel to visited rooms
 - [x] Save/load (solved ids, code drafts, XP): data dir on desktop, localStorage on the web
 - [x] Web build (wasm) + `tlor-server` compile server (docs/WEB.md)
 - [x] Tutor companion **Doc** (a little hovering computer) that follows
@@ -52,12 +52,26 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
 - [x] Floor 2 (Ch 4) content + The Borrow Checker boss (abilities it unlocks: see the ability item)
 
 ## M4: Content Engine at Scale
-- [ ] Floors 3–5 content (Floor 3, the Armory: done; Floors 4–5 to go)
+- [x] Floors 3–5 content (the Armory, the Archives, the Fault Lines)
 - [x] `forbid` lists (e.g. no `clone()` for the Borrow Checker)
 - [x] `mutants` check kind (player-written tests; first used on floor 7)
 - [x] Synthesized SFX + music (done in M1)
 - [x] More music: a second track for later floors / boss fights
 - [x] Polish pass: particles, screen shake, transitions
+
+## Spanish track (docs/SPANISH.md)
+- [x] Title screen track picker; Lupita (hero) and Tilde (sidekick)
+- [x] Lessons (choose, translate, fill, order), accent-tolerant grading, flashcards, vocab levels
+- [x] Floor 1: 12 lessons, 12 bug quizzes, La Piñata Parlanchina
+- [x] Floor 2, el mercado: 12 lessons, 12 bug quizzes, La Báscula Regateadora, market tiles
+- [x] Floor 3, la cocina: 12 lessons, 12 bug quizzes, La Olla Gruñona, kitchen tiles
+- [x] Automated check that lessons only use words already taught
+- [ ] Floor 4 (el pueblo) and beyond
+- [x] Sounds/music for the Spanish track (two 3/4 songs, nine acoustic SFX)
+- [x] Boss rematches; the map covers every floor, with room details and fast travel
+- [x] Ranks: an XP level bar in the HUD and titles per track (Rust / Spanish)
+- [x] Tilde's notebook (Tab): word table with proficiency, filtered by topic and band; flashcards drill the filter
+- [ ] Optional server: local-model conversations, voice input
 
 ## M5+: Floors 6–13
 - [ ] One floor per milestone following CURRICULUM.md
@@ -199,3 +213,78 @@ items off (`[x]`) as they land, and add notes under **Log** at the bottom. The
   the puzzle's section from a terminal, and a setting turns the automatic
   card off. Section titles and URLs live in one table (`codex::SECTIONS`);
   a test requires every puzzle's section to be in it.
+- 2026-12-09: Floor 4, the Archives (Book ch 7–8): 20 puzzles plus the
+  Grand Index's 3 stages (words, inverted index, two-pointer
+  intersection), 12 Codex pages, 12 quizzes, 6 rooms. The theme is
+  `Style::Archive`: walnut boards that run on across tiles (no grout
+  frame, or the joints read as brick), bookshelf wall faces, candle
+  sconces. All puzzles stay inside ch ≤ 8: no closures, no `?`, `&Vec`
+  parameters (slices of `Vec` are fine, but the Book's 8.x examples
+  use `&Vec`). Codex files in a chapter must sort by section, so DSA
+  pages tagged 8.1 come before 8.2's `String` pages. The first git
+  commit was made this day (author set repo-locally).
+- 2026-12-09: Spanish track. The game is now "The Learning of Rust &
+  Spanish". Rooms with ids starting `es` switch ExploreScene to Spanish
+  mode: chalkboards open lessons, Tab opens flashcards, the hero is Lupita
+  and the companion is Tilde. Lessons share `gs.solved`. Each track keeps
+  its own room and XP in the save. Fonts are Latin-1 only, so "→" renders
+  as tofu: the accent hint uses "»" instead.
+- 2026-12-09: Spanish floor 2 and Spanish audio. Songs can now be 3/4
+  (`Song::beats_per_bar`); Spanish songs render through `fiesta.rs` with
+  no sidechain. A Karplus-Strong loop averaged with the *next-newer*
+  sample is n - 0.5 samples long, not n + 0.5. Getting that wrong left
+  every string a semitone-fraction sharp (the test measures the pitch by
+  autocorrelation). Acoustic mixes are peaky, so normalizing leaves them
+  around -13 dBFS. Lowering the loudest voice (guitarrón) helped more
+  than compression; `Song::level` makes up the rest at playback.
+- 2026-12-09: Floor map and walking back (M2's last room item). Every
+  room but a track's first has a way back `<` (a content test enforces
+  it); side rooms hang off uppercase `[exits]` letters, have no `D`, and
+  show "optional" wording. `world/graph.rs` is pure: parents, arrival
+  spots (next to the passage you came through), and the map layout (main
+  path in a row, side rooms below). Saves gain `visited`; older saves
+  count the main path behind you as visited. A second content test walks
+  every room from its spawn and checks every terminal, chest, door,
+  passage and boss can be reached.
+- 2026-12-09: Floor 5, the Fault Lines (Book ch 9): 17 puzzles (2 in the
+  optional Roman Tunnel side room) and the Unwrapper's 3 stages, all with
+  `forbid = ["unwrap(", "expect(", "panic!"]`. There are 7 Codex pages
+  and 12 quizzes. `Style::Fault` is slate with crystal veins, strata
+  walls and crystal lamps. The puzzles stay inside ch 9: no closures, no
+  `collect`, no `map_err`, and no `#[should_panic]` in hidden tests; a
+  hidden test can't use closures either. Errors are compared with `match`
+  in tests unless the starter derives `PartialEq`.
+- 2026-12-09: Spanish floor 3, la cocina: tener, -ar/-er verbs, hacer,
+  tastes, meals, quantities, the time (it introduces **son** and **a
+  las**), family, table phrases, and La Olla Gruñona, with new `Lid` and
+  `LidOff` SFX. `spanish::untaught_words` (a test) checks that each
+  lesson's first answer, filled sentence and order words only use
+  words already taught, accepting regular plural and feminine forms;
+  alternative answers aren't checked. It found one real gap (*bicho*),
+  now taught in *Ser*.
+- 2026-12-09: Tilde's notebook. Tab on the Spanish track opens a word
+  table (`scenes/cuaderno.rs`) instead of going straight to flashcards.
+  Words are filed under the topic of the first *regular* lesson that
+  teaches them; boss rounds only review. Proficiency is shown in four
+  bands over the Leitner levels (`spanish::Band`: 0 / 1-2 / 3-4 / 5).
+  F starts flashcards from the filtered words; Esc goes back to the
+  table, which is rebuilt so new levels show at once.
+- 2026-12-10: Ranks. The HUD bar used to show the room's XP (earned of
+  available), so it reset in every room and looked stuck. It now shows
+  progress to the next level (`rank.rs`: level L→L+1 costs 50 + 25(L-1);
+  Rust floors 1-5 reach level 14). Every few levels comes a title: Rust
+  ones from the Rust world (Hatchling … Fearless Rustacean), Spanish ones
+  in Spanish with the English (Principiante … Bilingüe). A level-up shows
+  a banner once nothing else is on screen; the title screen shows each
+  track's level and title. Derived from XP, so nothing new in the save.
+- 2026-12-10: Boss rematches. A beaten boss used to replay its defeat
+  every time you walked in (the pose eased from 0 each visit); it now
+  starts down. Walking up to it offers a rematch (E): every stage again
+  from the starter code, the boss on its feet, boss music. Rematches never
+  touch the save (no XP, drafts kept); walking away ends one.
+- 2026-12-10: The map shows every floor of the track (list on the left,
+  Q/E to switch): what each teaches (Book chapters or Spanish topics),
+  progress and boss, and its intro line. The room under the mouse gets a
+  detail panel listing its puzzles or lessons (solved, section or
+  English, XP) and boss; its card grows a Travel button for any room
+  you've been to, on any floor.

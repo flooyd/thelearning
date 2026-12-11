@@ -1,0 +1,9 @@
+id = "qes01-012-como-estas"
+floor = 1
+after = "es01-003-como-estas"
+
+[exercise]
+kind = "choose"
+prompt = "\"¿Cómo estás?\" asks the bug. You feel so-so:"
+choices = ["Más o menos", "Mucho gusto", "Hasta luego"]
+answer = 0

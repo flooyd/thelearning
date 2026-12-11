@@ -1,0 +1,9 @@
+id = "qes02-002-donde"
+floor = 2
+after = "es02-002-lugares"
+
+[exercise]
+kind = "choose"
+prompt = "The bug asks **¿Dónde está la tienda?** It wants to know..."
+choices = ["where the shop is", "when the shop opens", "what the shop is"]
+answer = 0

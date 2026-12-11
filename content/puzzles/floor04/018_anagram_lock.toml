@@ -1,0 +1,89 @@
+id = "f04-018-anagram-lock"
+title = "The Anagram Lock"
+floor = 4
+book = "8.3"
+concepts = ["hashing"]
+difficulty = 3
+xp = 30
+prompt = """
+The lock opens for an **anagram** of its word: the same letters, each
+used the same number of times, in any order. Spaces don't count:
+`dormitory` and `dirty room` match. Text is lowercase.
+
+Count with a `HashMap<char, i32>`: up for one word, down for the other.
+"""
+starter = '''
+use std::collections::HashMap;
+
+fn is_anagram(a: &str, b: &str) -> bool {
+    todo!()
+}
+
+fn main() {
+    println!("{}", is_anagram("dormitory", "dirty room"));
+}
+'''
+solution = '''
+use std::collections::HashMap;
+
+fn is_anagram(a: &str, b: &str) -> bool {
+    let mut counts: HashMap<char, i32> = HashMap::new();
+    for c in a.chars() {
+        if c != ' ' {
+            *counts.entry(c).or_insert(0) += 1;
+        }
+    }
+    for c in b.chars() {
+        if c != ' ' {
+            *counts.entry(c).or_insert(0) -= 1;
+        }
+    }
+    for (_, n) in &counts {
+        if *n != 0 {
+            return false;
+        }
+    }
+    true
+}
+
+fn main() {
+    println!("{}", is_anagram("dormitory", "dirty room"));
+}
+'''
+hints = [
+    "Add 1 for each letter of `a`, subtract 1 for each letter of `b` (skip spaces).",
+    "Anagrams cancel out exactly: every count ends at 0.",
+    "Loop `for (_, n) in &counts` and return `false` on any `*n != 0`.",
+]
+lesson = """
+Counting letters is O(n) and doesn't care about order, which is exactly
+what "anagram" means. Sorting both words and comparing also works, but
+costs O(n log n).
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn anagrams() {
+        assert!(is_anagram("listen", "silent"));
+        assert!(is_anagram("dormitory", "dirty room"));
+    }
+
+    #[test]
+    fn counts_must_match() {
+        assert!(!is_anagram("aab", "abb"));
+        assert!(!is_anagram("rust", "rusty"));
+    }
+
+    #[test]
+    fn different_letters() {
+        assert!(!is_anagram("map", "cap"));
+    }
+
+    #[test]
+    fn empty_and_spaces() {
+        assert!(is_anagram("", ""));
+        assert!(is_anagram("a b", "ba"));
+    }
+'''

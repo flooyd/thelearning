@@ -1,0 +1,29 @@
+id = "es03-101-olla-hambre"
+title = "¡Tengo hambre!"
+title_en = "I'm hungry!"
+floor = 3
+topic = "Boss"
+xp = 40
+words = [
+    { es = "tengo", en = "I have" },
+    { es = "el hambre", en = "hunger" },
+    { es = "el plato", en = "the plate" },
+    { es = "el vaso", en = "the glass" },
+    { es = "la cuchara", en = "the spoon" },
+    { es = "el cuchillo", en = "the knife" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I'm hungry. Is there rice?**"
+answers = ["Tengo hambre. ¿Hay arroz?", "Yo tengo hambre. ¿Hay arroz?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I need a plate, a glass and a spoon.**"
+answers = ["Necesito un plato, un vaso y una cuchara.", "Yo necesito un plato, un vaso y una cuchara."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The knife is on the table.**"
+answers = ["El cuchillo está en la mesa."]

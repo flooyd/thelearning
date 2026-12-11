@@ -1,0 +1,23 @@
+id = "entry-api"
+title = "The entry API"
+book = "8.3"
+summary = "`map.entry(k).or_insert(v)`: find it, or put it there first."
+body = """
+`map.entry(key)` looks the key up once. `.or_insert(default)` inserts the default if the key is new, then returns a **mutable reference** to the value either way.
+
+That makes counting one line: `*counts.entry(word).or_insert(0) += 1;`. The `*` reaches through the reference to change the number inside the map.
+
+It works for any value: `.or_insert(Vec::new())` gives you a list to `push` onto.
+"""
+example = """
+use std::collections::HashMap;
+
+fn main() {
+    let mut counts = HashMap::new();
+    for word in "ink quill ink".split_whitespace() {
+        *counts.entry(word).or_insert(0) += 1;
+    }
+    println!("ink: {}", counts["ink"]);
+}
+"""
+doc_says = "Look once, update in place. The counting idiom you'll type a thousand times."

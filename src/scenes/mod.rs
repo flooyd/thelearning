@@ -3,10 +3,14 @@
 //! (pure rendering, no mutation). See `.claude/skills/macroquad-patterns`.
 
 mod codex;
+mod cuaderno;
 mod explore;
+mod floormap;
+mod leccion;
 mod pause;
 mod quiz;
 mod study;
+mod tarjetas;
 pub mod terminal;
 mod title;
 
@@ -16,6 +20,7 @@ pub use title::TitleScene;
 use crate::compiler::CompilerStatus;
 use crate::puzzle::Puzzle;
 use crate::save::SaveState;
+pub use crate::spanish::Track;
 use std::collections::{HashMap, HashSet};
 
 /// State shared across scenes. The player's progress (solved, xp, drafts,
@@ -52,6 +57,86 @@ pub struct GameState {
     pub save: SaveState,
     /// Player settings (pause menu). Persisted on change if `save.enabled`.
     pub settings: crate::settings::Settings,
+    /// Rust or Spanish (title screen). Saved.
+    pub track: Track,
+    /// Spanish lessons (content) by id, and the bugs' Spanish quizzes.
+    /// Solved lessons go in `solved` like puzzles (their ids differ).
+    pub lessons: HashMap<String, crate::spanish::Lesson>,
+    pub es_quizzes: Vec<crate::spanish::Quiz>,
+    /// The Spanish track's room ("" = its first room) and XP. Saved.
+    pub room_es: String,
+    pub xp_es: u32,
+    /// Spanish words met and how well they're known. Saved.
+    pub vocab: crate::spanish::Vocab,
+    /// Rooms walked into, on either track (the floor map). Saved.
+    pub visited: HashSet<String>,
+}
+
+/// What the dungeon shows for a station (a Rust terminal or a Spanish
+/// lesson).
+pub struct Station<'a> {
+    pub title: &'a str,
+    /// The pill's tag: "§4.2" or the lesson's topic.
+    pub tag: String,
+    pub xp: u32,
+    pub floor: u32,
+}
+
+impl GameState {
+    pub fn spanish(&self) -> bool {
+        self.track == Track::Spanish
+    }
+
+    /// The puzzle or lesson `id`, as the dungeon shows it.
+    pub fn station(&self, id: &str) -> Option<Station<'_>> {
+        if let Some(p) = self.puzzles.get(id) {
+            return Some(Station {
+                title: &p.title,
+                tag: format!("§{}", p.book),
+                xp: p.xp,
+                floor: p.floor,
+            });
+        }
+        self.lessons.get(id).map(|l| Station {
+            title: &l.title,
+            tag: l.topic.clone(),
+            xp: l.xp,
+            floor: l.floor,
+        })
+    }
+
+    /// The current track's room id ("" = its first room).
+    pub fn room_id(&self) -> &str {
+        match self.track {
+            Track::Rust => &self.room,
+            Track::Spanish => &self.room_es,
+        }
+    }
+
+    pub fn set_room(&mut self, id: String) {
+        match self.track {
+            Track::Rust => self.room = id.clone(),
+            Track::Spanish => self.room_es = id.clone(),
+        }
+        self.visited.insert(id);
+        self.save.dirty = true;
+    }
+
+    /// The current track's XP.
+    pub fn track_xp(&self) -> u32 {
+        match self.track {
+            Track::Rust => self.xp,
+            Track::Spanish => self.xp_es,
+        }
+    }
+
+    pub fn add_xp(&mut self, n: u32) {
+        match self.track {
+            Track::Rust => self.xp += n,
+            Track::Spanish => self.xp_es += n,
+        }
+        self.save.dirty = true;
+    }
 }
 
 pub enum Transition {
@@ -75,7 +160,7 @@ impl Scene {
     /// The music this scene wants right now.
     pub fn song(&self, gs: &GameState) -> crate::audio::Song {
         match self {
-            Scene::Title(_) => crate::audio::Song::Explore,
+            Scene::Title(s) => s.song(gs),
             Scene::Explore(s) => s.song(gs),
         }
     }

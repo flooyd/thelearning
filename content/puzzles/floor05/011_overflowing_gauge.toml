@@ -1,0 +1,73 @@
+id = "f05-011-overflowing-gauge"
+title = "The Overflowing Gauge"
+floor = 5
+book = "9.2"
+concepts = ["result", "integer-overflow"]
+difficulty = 2
+xp = 20
+prompt = """
+The pressure gauge stores its total in a `u8` (0 to 255). Add too much
+and a debug build panics with `attempt to add with overflow`.
+
+`total(readings)` returns `Ok(sum)`, or `Err(index)` with the index of
+the reading that would overflow. `a.checked_add(b)` gives an `Option`.
+"""
+starter = '''
+fn total(readings: &[u8]) -> Result<u8, usize> {
+    let mut sum: u8 = 0;
+    for i in 0..readings.len() {
+        sum += readings[i];
+    }
+    Ok(sum)
+}
+
+fn main() {
+    println!("{:?}", total(&[100, 100, 50]));
+    println!("{:?}", total(&[100, 100, 100]));
+}
+'''
+solution = '''
+fn total(readings: &[u8]) -> Result<u8, usize> {
+    let mut sum: u8 = 0;
+    for i in 0..readings.len() {
+        sum = match sum.checked_add(readings[i]) {
+            Some(s) => s,
+            None => return Err(i),
+        };
+    }
+    Ok(sum)
+}
+
+fn main() {
+    println!("{:?}", total(&[100, 100, 50]));
+    println!("{:?}", total(&[100, 100, 100]));
+}
+'''
+hints = [
+    "Run it: the panic is `attempt to add with overflow`. Book 3.2 promised that, and 9.1 explains it.",
+    "`sum.checked_add(x)` returns `Some(new_sum)`, or `None` if it would overflow.",
+    "`sum = match sum.checked_add(readings[i]) { Some(s) => s, None => return Err(i) };`",
+]
+lesson = """
+Overflow panics in debug builds (and silently wraps in release!).
+`checked_add` turns that into an `Option` you must handle, so the
+problem becomes a value you can report: here, which reading tipped it.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn sums_that_fit() {
+        assert_eq!(total(&[100, 100, 50]), Ok(250));
+        assert_eq!(total(&[255]), Ok(255));
+        assert_eq!(total(&[]), Ok(0));
+    }
+
+    #[test]
+    fn reports_the_reading_that_overflows() {
+        assert_eq!(total(&[100, 100, 100]), Err(2));
+        assert_eq!(total(&[200, 56]), Err(1));
+        assert_eq!(total(&[1, 255]), Err(1));
+    }
+'''

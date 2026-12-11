@@ -1,0 +1,9 @@
+id = "qes02-009-trece"
+floor = 2
+after = "es02-009-once-a-veinte"
+
+[exercise]
+kind = "choose"
+prompt = "The bug counts its legs: **¡trece!** How many?"
+choices = ["13", "30", "3"]
+answer = 0

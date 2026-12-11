@@ -1,0 +1,8 @@
+id = "qes02-010-cien"
+floor = 2
+after = "es02-010-decenas"
+
+[exercise]
+kind = "translate"
+prompt = "Type the number in Spanish: **60**"
+answers = ["sesenta"]

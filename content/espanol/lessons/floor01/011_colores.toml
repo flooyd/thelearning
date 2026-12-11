@@ -1,0 +1,56 @@
+id = "es01-011-colores"
+title = "Colores"
+title_en = "Colours"
+floor = 1
+topic = "Colours"
+xp = 20
+notes = """
+Colours come **after** the noun: **el gato negro**, the black cat.
+
+Colours ending in **-o** change to **-a** for feminine nouns: **la casa roja**. **Verde** and **azul** stay the same.
+
+(Spanish is green in this dungeon, of course. **Verde.**)
+"""
+words = [
+    { es = "rojo", en = "red" },
+    { es = "azul", en = "blue" },
+    { es = "verde", en = "green" },
+    { es = "amarillo", en = "yellow" },
+    { es = "negro", en = "black" },
+    { es = "blanco", en = "white" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**verde** is..."
+choices = ["red", "green", "blue"]
+answer = 1
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **the black cat**"
+answers = ["el gato negro"]
+hint = "The colour goes after the noun."
+
+[[exercises]]
+kind = "choose"
+prompt = "**The white house** is..."
+choices = ["la casa blanco", "la casa blanca", "la blanca casa"]
+answer = 1
+explain = "**Casa** is feminine, so **blanco** becomes **blanca**, after the noun."
+
+[[exercises]]
+kind = "fill"
+prompt = "The red book."
+sentence = "el libro ___"
+answers = ["rojo"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **blue**"
+answers = ["azul"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **the yellow door**"
+words = ["la", "puerta", "amarilla"]

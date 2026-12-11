@@ -1,0 +1,40 @@
+id = "f05-004-expect-trouble"
+title = "Expect Trouble"
+floor = 5
+book = "9.2"
+concepts = ["unwrap-expect", "result"]
+difficulty = 1
+xp = 15
+prompt = """
+The calibration constant is written right into the code, so it can't be
+wrong. But `parse` doesn't know that: it returns a `Result`, not a `u32`.
+
+Make it compile. The value is certain here, so `.expect("...")` with a
+message that says why is fine. It should print `calibrated: 64`.
+"""
+starter = '''
+fn main() {
+    let base: u32 = "32".parse();
+    println!("calibrated: {}", base * 2);
+}
+'''
+solution = '''
+fn main() {
+    let base: u32 = "32".parse().expect("the constant is a valid number");
+    println!("calibrated: {}", base * 2);
+}
+'''
+hints = [
+    "Read the error: `expected u32, found Result<_, _>`.",
+    "`.unwrap()` takes the `Ok` value out (and panics on `Err`). `.expect(msg)` does the same with your message.",
+    "`let base: u32 = \"32\".parse().expect(\"the constant is a valid number\");`",
+]
+lesson = """
+`unwrap` and `expect` say "this can't fail; if it does, panic". That's
+right when you know more than the compiler, like a hard-coded constant.
+Prefer `expect`: its message tells the next reader *why* it can't fail.
+"""
+
+[check]
+kind = "stdout"
+expected = "calibrated: 64"

@@ -1,0 +1,64 @@
+id = "f05-003-read-the-gauge"
+title = "Read the Gauge"
+floor = 5
+book = "9.2"
+concepts = ["result"]
+difficulty = 2
+xp = 20
+prompt = """
+The gauges report depths as text, and some are smudged: `"12"`, `" 40 "`,
+`"??"`. `text.trim().parse::<u32>()` returns a `Result`.
+
+`depth(text)` returns the number, or `0` if it can't be read. Use `match`
+on the `Result`: `Ok(n)` or `Err(_)`.
+"""
+starter = '''
+fn depth(text: &str) -> u32 {
+    todo!()
+}
+
+fn main() {
+    println!("{} {}", depth("12"), depth("??"));
+}
+'''
+solution = '''
+fn depth(text: &str) -> u32 {
+    match text.trim().parse::<u32>() {
+        Ok(n) => n,
+        Err(_) => 0,
+    }
+}
+
+fn main() {
+    println!("{} {}", depth("12"), depth("??"));
+}
+'''
+hints = [
+    "`parse` can fail, so it returns `Result<u32, ParseIntError>`: `Ok(value)` or `Err(error)`. Book 9.2.",
+    "Match it like an enum: one arm for `Ok(n)`, one for `Err(_)`.",
+    "`match text.trim().parse::<u32>() { Ok(n) => n, Err(_) => 0 }`",
+]
+lesson = """
+`Result<T, E>` is an enum with two variants: `Ok(T)` and `Err(E)`.
+Functions that can fail return one, and `match` makes you decide what
+failure means, here a depth of 0. The compiler won't let you forget.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn clean_numbers() {
+        assert_eq!(depth("12"), 12);
+        assert_eq!(depth(" 40 "), 40);
+        assert_eq!(depth("0"), 0);
+    }
+
+    #[test]
+    fn smudged_reads_as_zero() {
+        assert_eq!(depth("??"), 0);
+        assert_eq!(depth(""), 0);
+        assert_eq!(depth("-5"), 0);
+        assert_eq!(depth("1 2"), 0);
+    }
+'''

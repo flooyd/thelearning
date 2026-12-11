@@ -1,0 +1,22 @@
+id = "panic"
+title = "panic!"
+book = "9.1"
+summary = "An unrecoverable error: stop the program, loudly."
+body = """
+Some mistakes have no sensible way forward: reading `v[10]` from a vector of 3, or dividing by zero. Rust **panics**: it prints a message with the file and line, unwinds the stack and stops.
+
+You can panic yourself with `panic!("what went wrong")`. Set `RUST_BACKTRACE=1` to see the chain of calls that led there.
+
+A panic is a bug report, not error handling. When failure is a normal possibility (a missing file, bad input), return a `Result` instead.
+"""
+example = """
+fn main() {
+    let readings = vec![3, 7, 2];
+    // readings[10] would panic: index out of bounds.
+    match readings.get(10) {
+        Some(r) => println!("reading {r}"),
+        None => println!("no reading 10"),
+    }
+}
+"""
+doc_says = "Read the panic message first. It literally tells you the line number!"

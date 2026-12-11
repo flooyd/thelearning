@@ -1,0 +1,57 @@
+id = "f04-004-late-fees"
+title = "Late Fees"
+floor = 4
+book = "7.3"
+concepts = ["paths"]
+difficulty = 2
+xp = 20
+prompt = """
+The returns desk adds a 1-coin stamp to the base fine, but the fine is
+worked out by `fine` in the parent module, and `late_fee` can't see it.
+
+Reach it with a relative path, so it prints `11`.
+"""
+starter = '''
+fn fine(days: u32) -> u32 {
+    days * 2
+}
+
+mod returns {
+    pub fn late_fee(days: u32) -> u32 {
+        fine(days) + 1
+    }
+}
+
+fn main() {
+    println!("{}", returns::late_fee(5));
+}
+'''
+solution = '''
+fn fine(days: u32) -> u32 {
+    days * 2
+}
+
+mod returns {
+    pub fn late_fee(days: u32) -> u32 {
+        super::fine(days) + 1
+    }
+}
+
+fn main() {
+    println!("{}", returns::late_fee(5));
+}
+'''
+hints = [
+    "Inside `mod returns`, names are looked up in `returns`, and `fine` lives one level up.",
+    "`super::` starts a path in the parent module, like `..` in a file path.",
+    "Call `super::fine(days)`.",
+]
+lesson = """
+Paths are absolute (`crate::fine`) or relative (`super::fine`). `super`
+keeps working if the two modules move together, which is why it's
+handy for code that belongs side by side. Book 7.3.
+"""
+
+[check]
+kind = "stdout"
+expected = "11"

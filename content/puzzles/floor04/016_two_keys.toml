@@ -1,0 +1,93 @@
+id = "f04-016-two-keys"
+title = "The Two Keys"
+floor = 4
+book = "8.3"
+concepts = ["hashing"]
+difficulty = 4
+xp = 40
+prompt = """
+Two keys whose weights add up to `target` open the reading room. Return
+their positions `(i, j)` with `i < j`; if several pairs work, the one
+whose `j` is smallest. No pair: `None`.
+
+The ring holds 100,000 keys: remember what you've seen in a `HashMap`.
+"""
+starter = '''
+use std::collections::HashMap;
+
+fn two_keys(weights: &Vec<i32>, target: i32) -> Option<(usize, usize)> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", two_keys(&vec![2, 7, 11, 15], 9));
+}
+'''
+solution = '''
+use std::collections::HashMap;
+
+fn two_keys(weights: &Vec<i32>, target: i32) -> Option<(usize, usize)> {
+    let mut seen: HashMap<i32, usize> = HashMap::new();
+    for (j, &w) in weights.iter().enumerate() {
+        if let Some(&i) = seen.get(&(target - w)) {
+            return Some((i, j));
+        }
+        seen.entry(w).or_insert(j);
+    }
+    None
+}
+
+fn main() {
+    println!("{:?}", two_keys(&vec![2, 7, 11, 15], 9));
+}
+'''
+hints = [
+    "For each key `j`, the partner it needs weighs `target - weights[j]`. Has one already gone by?",
+    "Keep a `HashMap` from weight to the first index where you saw it.",
+    "Check `seen.get(&(target - w))` before adding `w` itself, so a key can't pair with itself.",
+]
+lesson = """
+Two-sum, the most famous interview question. Trying every pair is
+O(n squared): 5 billion checks here. Remembering what you've seen in a
+hash map makes each check one lookup: O(n). Trading memory for time is
+what hashing is for.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn finds_the_pair() {
+        assert_eq!(two_keys(&vec![2, 7, 11, 15], 9), Some((0, 1)));
+        assert_eq!(two_keys(&vec![3, 2, 4], 6), Some((1, 2)));
+    }
+
+    #[test]
+    fn same_weight_twice() {
+        assert_eq!(two_keys(&vec![3, 3], 6), Some((0, 1)));
+        assert_eq!(two_keys(&vec![3], 6), None);
+    }
+
+    #[test]
+    fn smallest_j_wins() {
+        assert_eq!(two_keys(&vec![1, 5, 4, 2, 5], 6), Some((0, 1)));
+        assert_eq!(two_keys(&vec![4, 1, 2, 5], 6), Some((0, 2)));
+    }
+
+    #[test]
+    fn negatives_and_none() {
+        assert_eq!(two_keys(&vec![-3, 8, 10], 7), Some((0, 2)));
+        assert_eq!(two_keys(&vec![1, 2, 3], 100), None);
+        assert_eq!(two_keys(&Vec::new(), 0), None);
+    }
+
+    #[test]
+    fn a_hundred_thousand_keys() {
+        let mut w = Vec::new();
+        for i in 0..100_000 {
+            w.push(i * 2);
+        }
+        assert_eq!(two_keys(&w, 399_994), Some((99_998, 99_999)));
+        assert_eq!(two_keys(&w, 1), None);
+    }
+'''

@@ -1,0 +1,54 @@
+id = "es03-003-cocino"
+title = "Cocino"
+title_en = "I cook"
+floor = 3
+topic = "Verbs in -ar"
+xp = 25
+notes = """
+**Cocinar** is to cook. Drop the **-ar** and add the person: **cocino** (I cook), **cocinas** (you cook), **cocina** (he, she cooks).
+
+Yes: **ella cocina en la cocina**, she cooks in the kitchen. Same word, two jobs!
+
+**Preparar** (to prepare) works the same way: **preparo**, **preparas**, **prepara**. And **hoy** is today.
+"""
+words = [
+    { es = "cocinar", en = "to cook" },
+    { es = "cocino", en = "I cook" },
+    { es = "cocinas", en = "you cook" },
+    { es = "cocina", en = "he cooks, she cooks" },
+    { es = "preparo", en = "I prepare" },
+    { es = "hoy", en = "today" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Cocino hoy.** means..."
+choices = ["I cook today.", "The kitchen today.", "You cook today."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I cook in the kitchen.**"
+answers = ["Cocino en la cocina.", "Yo cocino en la cocina."]
+
+[[exercises]]
+kind = "fill"
+prompt = "She cooks."
+sentence = "Ella ___."
+answers = ["cocina"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you cook today?**"
+answers = ["¿Cocinas hoy?", "¿Tú cocinas hoy?", "¿Hoy cocinas?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **She cooks in the kitchen.**"
+answers = ["Ella cocina en la cocina."]
+explain = "Cocina twice: she cooks, and the kitchen."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Today I prepare the coffee.**"
+words = ["Hoy", "preparo", "el", "café."]

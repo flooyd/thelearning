@@ -1,0 +1,53 @@
+id = "es02-011-cuanto-cuesta"
+title = "¿Cuánto cuesta?"
+title_en = "How much is it?"
+floor = 2
+topic = "Prices"
+xp = 25
+notes = """
+The market question: **¿cuánto cuesta?** (how much is it?). For more than one thing: **¿cuánto cuestan?**
+
+The answer: **cuesta veinte pesos**, **cuestan cien pesos**.
+
+Is it **caro** (expensive) or **barato** (cheap)? Too much: **¡qué caro!** (**¡qué...!** + a describing word means "how...!")
+"""
+words = [
+    { es = "¿cuánto cuesta?", en = "how much is it?" },
+    { es = "cuestan", en = "they cost" },
+    { es = "el peso", en = "the peso" },
+    { es = "caro", en = "expensive" },
+    { es = "barato", en = "cheap" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Cuánto cuesta?** means..."
+choices = ["How much is it?", "How many are there?", "Where is it?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **It costs ten pesos.**"
+answers = ["Cuesta diez pesos."]
+
+[[exercises]]
+kind = "fill"
+prompt = "How much are the apples?"
+sentence = "¿Cuánto ___ las manzanas?"
+answers = ["cuestan"]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¡Qué caro!** means..."
+choices = ["How expensive!", "How cheap!", "What a car!"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The bread is cheap.**"
+answers = ["El pan es barato.", "El pan está barato."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The strawberries cost thirty pesos.**"
+answers = ["Las fresas cuestan treinta pesos."]

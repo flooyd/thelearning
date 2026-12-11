@@ -1,0 +1,25 @@
+id = "vectors"
+title = "Vectors: Vec<T>"
+book = "8.1"
+summary = "A growable list of values of one type, stored on the heap."
+body = """
+`Vec::new()` makes an empty vector; `vec![1, 2, 3]` makes one with values. `push` adds to the end and `pop` removes from it (returning an `Option`), so the vector must be `mut`.
+
+Read with `v[i]`, which **panics** past the end, or `v.get(i)`, which returns `Option<&T>`. `v.len()` is the length; `for x in &v` borrows each item in turn.
+
+A vector keeps its items side by side and moves them all when it grows. That's why you can't `push` while holding a reference into it: the reference could dangle.
+"""
+example = """
+fn main() {
+    let mut shelf = Vec::new();
+    shelf.push(12);
+    shelf.push(7);
+    shelf.push(30);
+    let mut total = 0;
+    for w in &shelf {
+        total += w;
+    }
+    println!("{:?} total {} past end {:?}", shelf, total, shelf.get(9));
+}
+"""
+doc_says = "Arrays with room to grow. Most lists you'll ever need are a Vec."

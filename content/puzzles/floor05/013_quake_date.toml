@@ -1,0 +1,117 @@
+id = "f05-013-quake-date"
+title = "The Quake Log"
+floor = 5
+book = "9.2"
+concepts = ["parsing", "result"]
+difficulty = 3
+xp = 30
+prompt = """
+Every quake is logged as `YYYY-MM-DD`. Check the dates before filing them.
+
+`parse_date(s)` returns `Ok((year, month, day))` for a real date, in
+exactly that shape (4, 2 and 2 digits), else `Err`. February has 29 days
+in leap years: divisible by 4, except centuries not divisible by 400.
+"""
+starter = '''
+fn parse_date(s: &str) -> Result<(u32, u32, u32), String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", parse_date("2024-02-29"));
+    println!("{:?}", parse_date("2023-02-29"));
+}
+'''
+solution = '''
+fn number(part: &str, digits: usize) -> Result<u32, String> {
+    if part.len() != digits {
+        return Err(format!("{part:?} should be {digits} digits"));
+    }
+    for b in part.bytes() {
+        if !b.is_ascii_digit() {
+            return Err(format!("{part:?} isn't all digits"));
+        }
+    }
+    match part.parse() {
+        Ok(n) => Ok(n),
+        Err(_) => Err(format!("bad number {part:?}")),
+    }
+}
+
+fn is_leap(year: u32) -> bool {
+    (year % 4 == 0 && year % 100 != 0) || year % 400 == 0
+}
+
+fn parse_date(s: &str) -> Result<(u32, u32, u32), String> {
+    let (y, rest) = match s.split_once('-') {
+        Some(p) => p,
+        None => return Err(String::from("no dashes")),
+    };
+    let (m, d) = match rest.split_once('-') {
+        Some(p) => p,
+        None => return Err(String::from("one dash")),
+    };
+    let year = number(y, 4)?;
+    let month = number(m, 2)?;
+    let day = number(d, 2)?;
+    let days = match month {
+        1 | 3 | 5 | 7 | 8 | 10 | 12 => 31,
+        4 | 6 | 9 | 11 => 30,
+        2 if is_leap(year) => 29,
+        2 => 28,
+        _ => return Err(format!("no month {month}")),
+    };
+    if day < 1 || day > days {
+        return Err(format!("no day {day} in month {month}"));
+    }
+    Ok((year, month, day))
+}
+
+fn main() {
+    println!("{:?}", parse_date("2024-02-29"));
+    println!("{:?}", parse_date("2023-02-29"));
+}
+'''
+hints = [
+    "Split twice with `split_once('-')`. Then check each part's length (`part.len()`) before parsing it.",
+    "A helper `number(part, digits) -> Result<u32, String>` checks the length, that every byte `is_ascii_digit()` (`\"+2\"` parses!), then parses. `?` it three times.",
+    "Days per month with a `match`, including `2 if is_leap(year) => 29`. Then check `1 <= day <= days`.",
+]
+lesson = """
+Validation is parsing with opinions: the shape (lengths, separators)
+first, then the meaning (month 1-12, day within the month). Small
+helpers that return `Result` keep each rule in one place, and `?` keeps
+the main function readable.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn real_dates() {
+        assert_eq!(parse_date("2024-02-29"), Ok((2024, 2, 29)));
+        assert_eq!(parse_date("2000-02-29"), Ok((2000, 2, 29)));
+        assert_eq!(parse_date("1999-12-31"), Ok((1999, 12, 31)));
+        assert_eq!(parse_date("0001-01-01"), Ok((1, 1, 1)));
+    }
+
+    #[test]
+    fn impossible_days() {
+        assert!(parse_date("2023-02-29").is_err());
+        assert!(parse_date("1900-02-29").is_err());
+        assert!(parse_date("2024-04-31").is_err());
+        assert!(parse_date("2024-13-01").is_err());
+        assert!(parse_date("2024-00-10").is_err());
+        assert!(parse_date("2024-01-00").is_err());
+    }
+
+    #[test]
+    fn wrong_shape() {
+        assert!(parse_date("2024-2-29").is_err());
+        assert!(parse_date("24-02-29").is_err());
+        assert!(parse_date("2024/02/29").is_err());
+        assert!(parse_date("2024-02-2x").is_err());
+        assert!(parse_date("2024-+2-01").is_err());
+        assert!(parse_date("").is_err());
+    }
+'''

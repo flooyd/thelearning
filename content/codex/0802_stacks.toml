@@ -1,0 +1,20 @@
+id = "stacks"
+title = "Algorithm: stacks"
+book = "8.1"
+summary = "Last in, first out: `push` and `pop` on a Vec."
+body = """
+A **stack** only touches its top: `push` puts something on, `pop` takes the most recent off. A `Vec` is a stack already, and both operations are O(1).
+
+Stacks fit anything nested: brackets, undo history, the path back out of a maze. For brackets, push the closer you expect; when a closer arrives, `pop` must return exactly it.
+
+`pop` returns `Option<T>`: `None` means the stack was empty, which for brackets means a closer with no opener.
+"""
+example = """
+fn main() {
+    let mut stack = Vec::new();
+    stack.push('(');
+    stack.push('[');
+    println!("{:?} {:?} {:?}", stack.pop(), stack.pop(), stack.pop());
+}
+"""
+doc_says = "The last plate on the pile is the first one you wash."

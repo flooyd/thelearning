@@ -1,0 +1,30 @@
+id = "es03-102-olla-receta"
+title = "La receta"
+title_en = "The recipe"
+floor = 3
+topic = "Boss"
+xp = 45
+words = [
+    { es = "cocino", en = "I cook" },
+    { es = "la cebolla", en = "onion" },
+    { es = "el ajo", en = "garlic" },
+    { es = "la sopa", en = "soup" },
+    { es = "caliente", en = "hot" },
+    { es = "demasiado", en = "too much" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I cook rice with tomato, onion and garlic.**"
+answers = ["Cocino arroz con tomate, cebolla y ajo.", "Yo cocino arroz con tomate, cebolla y ajo."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The soup is hot and very delicious.**"
+answers = ["La sopa está caliente y muy rica."]
+hint = "Sopa is feminine: rico becomes..."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I don't eat chile. It's too spicy.**"
+answers = ["No como chile. Es demasiado picante.", "Yo no como chile. Es demasiado picante."]

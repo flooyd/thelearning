@@ -1,0 +1,17 @@
+id = "q05-010-checked-add"
+floor = 5
+book = "9.2"
+concepts = ["integer-overflow", "option"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let a: u8 = 200;
+    println!("{:?} {:?}", a.checked_add(50), a.checked_add(60));
+}
+'''
+choices = ["Some(250) Some(260)", "Some(250) None", "250 4"]
+answer = 1
+explanation = """
+A `u8` tops out at 255. `checked_add` returns `None` instead of overflowing, so you can decide what to do.
+"""

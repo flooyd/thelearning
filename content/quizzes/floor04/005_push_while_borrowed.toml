@@ -1,0 +1,20 @@
+id = "q04-005-push-while-borrowed"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let mut v = vec![10, 20];
+    let first = &v[0];
+    v.push(30);
+    println!("{first}");
+}
+'''
+choices = ["`v[0]` should be `v.get(0)`", "`push` needs `v` mutably while `first` borrows it", "`vec!` can't be `mut`"]
+answer = 1
+error_line = 4
+explanation = """
+`push` may move the items to a bigger buffer, so it can't happen while `first` points into it (E0502).
+"""

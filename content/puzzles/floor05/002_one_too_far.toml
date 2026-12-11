@@ -1,0 +1,51 @@
+id = "f05-002-one-too-far"
+title = "One Step Too Far"
+floor = 5
+book = "9.1"
+concepts = ["panic"]
+difficulty = 1
+xp = 15
+prompt = """
+The tremor counter adds up every shake, then crashes. Run it and read the
+panic message: it names the line, the index and the length.
+
+Fix the loop so it prints `total: 21`.
+"""
+starter = '''
+fn main() {
+    let shakes = vec![4, 8, 1, 6, 2];
+    let mut total = 0;
+    let mut i = 0;
+    while i <= shakes.len() {
+        total += shakes[i];
+        i += 1;
+    }
+    println!("total: {total}");
+}
+'''
+solution = '''
+fn main() {
+    let shakes = vec![4, 8, 1, 6, 2];
+    let mut total = 0;
+    let mut i = 0;
+    while i < shakes.len() {
+        total += shakes[i];
+        i += 1;
+    }
+    println!("total: {total}");
+}
+'''
+hints = [
+    "The panic says `index out of bounds: the len is 5 but the index is 5`. Which index is the last real one?",
+    "A vector of length 5 has indexes 0 to 4. Look at the loop's condition.",
+    "`while i < shakes.len()`",
+]
+lesson = """
+A panic message is a clue, not a disaster: it names the file, the line
+and what went wrong. Off-by-one is the classic: indexes stop at
+`len() - 1`. (A `for s in &shakes` loop can't make this mistake at all.)
+"""
+
+[check]
+kind = "stdout"
+expected = "total: 21"

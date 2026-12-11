@@ -1,0 +1,22 @@
+id = "result"
+title = "Result"
+book = "9.2"
+summary = "`Ok(value)` or `Err(error)`: failure as a value."
+body = """
+`Result<T, E>` is an enum with two variants: `Ok(T)` when it worked and `Err(E)` when it didn't. Functions that can fail, like `"42".parse::<i32>()`, return one.
+
+You can't use the value without deciding what failure means: `match` on it, or use one of its helpers.
+
+`is_ok()` and `is_err()` ask which it is; `unwrap_or(default)` gives the value or a fallback.
+"""
+example = """
+fn main() {
+    for text in ["42", "forty-two"] {
+        match text.parse::<i32>() {
+            Ok(n) => println!("{text}: {n}"),
+            Err(e) => println!("{text}: {e}"),
+        }
+    }
+}
+"""
+doc_says = "Errors you can see in the type are errors you can't forget."

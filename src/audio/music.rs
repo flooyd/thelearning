@@ -28,6 +28,9 @@
 use super::synth::*;
 use std::ops::Range;
 
+// The Spanish track's two songs ("La Hacienda", "¡Dale, Piñata!") live in
+// `fiesta.rs`; they share this file's Mix, delay and loop rendering.
+
 pub const BPM: f32 = 120.0;
 pub const BEAT: f32 = 60.0 / BPM;
 pub const STEP: f32 = BEAT / 4.0; // 16th note
@@ -43,21 +46,30 @@ pub enum Song {
     Explore,
     /// "Borrowed Time": a boss's room, until the boss falls.
     Boss,
+    /// "La Hacienda": the Spanish track's rooms (and its title pick).
+    Fiesta,
+    /// "¡Dale, Piñata!": a Spanish boss's room.
+    Pinata,
 }
 
 impl Song {
-    pub const ALL: [Song; 2] = [Song::Explore, Song::Boss];
+    /// Render order: the first song is what the title screen needs first.
+    pub const ALL: [Song; 4] = [Song::Explore, Song::Fiesta, Song::Boss, Song::Pinata];
 
     pub fn title(self) -> &'static str {
         match self {
             Song::Explore => "Rust Never Sleeps",
             Song::Boss => "Borrowed Time",
+            Song::Fiesta => "La Hacienda",
+            Song::Pinata => "¡Dale, Piñata!",
         }
     }
     pub fn bpm(self) -> f32 {
         match self {
             Song::Explore => BPM,
             Song::Boss => BOSS_BPM,
+            Song::Fiesta => 144.0,
+            Song::Pinata => 176.0,
         }
     }
     pub fn beat(self) -> f32 {
@@ -66,20 +78,39 @@ impl Song {
     pub fn step(self) -> f32 {
         self.beat() / 4.0
     }
+    /// Playback gain. The acoustic songs keep more dynamics (peaky plucks
+    /// and hand drums), so they render ~3 dB quieter and play back louder.
+    pub fn level(self) -> f32 {
+        match self {
+            Song::Explore | Song::Boss => 1.0,
+            Song::Fiesta => 1.3,
+            Song::Pinata => 1.4,
+        }
+    }
+    /// The Spanish songs are in 3/4.
+    pub fn beats_per_bar(self) -> u32 {
+        if self.spanish() { 3 } else { 4 }
+    }
+    pub fn spanish(self) -> bool {
+        matches!(self, Song::Fiesta | Song::Pinata)
+    }
     pub fn bar(self) -> f32 {
-        self.beat() * 4.0
+        self.beat() * self.beats_per_bar() as f32
     }
     /// Length in bars (one loop).
     pub fn bars(self) -> u32 {
         match self {
             Song::Explore => SONG_BARS,
             Song::Boss => BOSS_BARS,
+            Song::Fiesta => 64,
+            Song::Pinata => 32,
         }
     }
     fn parts(self, bar: u32) -> Parts {
         match self {
             Song::Explore => parts(bar),
             Song::Boss => boss_parts(bar),
+            Song::Fiesta | Song::Pinata => unreachable!("Spanish songs render in fiesta.rs"),
         }
     }
 }
@@ -366,7 +397,7 @@ fn boss_parts(bar: u32) -> Parts {
     p
 }
 
-struct Mix {
+pub(super) struct Mix {
     /// Interleaved stereo.
     out: Vec<f32>,
     /// Mono send into the ping-pong delay.
@@ -382,7 +413,7 @@ impl Mix {
     }
 
     #[inline]
-    fn add(&mut self, i: usize, l: f32, r: f32, send: f32) {
+    pub(super) fn add(&mut self, i: usize, l: f32, r: f32, send: f32) {
         if i < self.send.len() {
             self.out[i * 2] += l;
             self.out[i * 2 + 1] += r;
@@ -393,6 +424,9 @@ impl Mix {
     /// Kick sidechain: how much sustained parts duck at local time `t`.
     fn duck(&self, t: f32, depth: f32) -> f32 {
         let song = self.song;
+        if song.spanish() {
+            return 1.0;
+        }
         let bar = self.start_bar + (t / song.bar()) as u32;
         if !song.parts(bar % song.bars()).kick {
             return 1.0;
@@ -402,7 +436,7 @@ impl Mix {
     }
 }
 
-fn idx(t: f32) -> usize {
+pub(super) fn idx(t: f32) -> usize {
     (t * SRF) as usize
 }
 
@@ -525,7 +559,7 @@ fn lead(m: &mut Mix, t0: f32, len: f32, note: u8) {
     }
 }
 
-fn riser(m: &mut Mix, t0: f32, len: f32, n: &mut Noise) {
+pub(super) fn riser(m: &mut Mix, t0: f32, len: f32, n: &mut Noise) {
     let mut f = Svf::default();
     let s0 = idx(t0);
     for k in 0..idx(len) {
@@ -610,9 +644,13 @@ impl Renderer {
         self.next += 1;
         let song = self.m.song;
         let (m, noise, human) = (&mut self.m, &mut self.noise, &mut self.human);
-        let p = song.parts(bar);
         let (bar_len, step) = (song.bar(), song.step());
         let tb = (bar - self.bars.start) as f32 * bar_len;
+        if song.spanish() {
+            super::fiesta::render_bar(m, song, bar, tb, noise, human);
+            return self.next >= self.bars.end;
+        }
+        let p = song.parts(bar);
         let at = |s: u32| tb + s as f32 * step;
 
         if p.pad {
@@ -691,6 +729,7 @@ impl Renderer {
     /// Delay, loop wrap, clip and normalize. Call after `step` returned true.
     pub fn finish(self) -> Vec<f32> {
         let full = self.bars == (0..self.m.song.bars());
+        let spanish = self.m.song.spanish();
         let mut m = self.m;
         let frames = m.frames();
         ping_pong(&mut m);
@@ -701,6 +740,12 @@ impl Renderer {
                 out[i] += out[song_frames * 2 + i];
             }
             out.truncate(song_frames * 2);
+        }
+        if spanish {
+            // Acoustic plucks and hand drums are spiky: tame the peaks so
+            // the songs sit as loud as the synth tracks.
+            normalize(&mut out, 0.89);
+            compress(&mut out, 0.35, 8.0);
         }
         for s in &mut out {
             *s = soft_clip(*s * 1.1);
@@ -747,6 +792,19 @@ mod tests {
             for &(start, len, _) in phrase {
                 assert!(start + len <= 64);
             }
+        }
+    }
+
+    #[test]
+    fn spanish_songs_are_waltzes_and_loud() {
+        assert_eq!(Song::Fiesta.beats_per_bar(), 3);
+        assert!((Song::Fiesta.bars() as f32 * Song::Fiesta.bar() - 80.0).abs() < 0.1);
+        for (song, bar) in [(Song::Fiesta, 50), (Song::Pinata, 26)] {
+            let a = render(song, bar..bar + 1);
+            assert_eq!(a.len(), (idx(song.bar()) + idx(TAIL)) * 2);
+            assert!(a.iter().all(|s| s.is_finite() && s.abs() <= 1.0));
+            let rms = (a.iter().map(|s| s * s).sum::<f32>() / a.len() as f32).sqrt();
+            assert!(rms > 0.05, "{song:?} too quiet: {rms}");
         }
     }
 

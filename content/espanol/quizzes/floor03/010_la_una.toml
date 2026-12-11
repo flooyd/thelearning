@@ -1,0 +1,10 @@
+id = "qes03-010-la-una"
+floor = 3
+after = "es03-010-que-hora-es"
+
+[exercise]
+kind = "choose"
+prompt = "It's one o'clock:"
+choices = ["Es la una.", "Son las una."]
+answer = 0
+explain = "One is singular: es la una. Every other hour is plural: son las dos."

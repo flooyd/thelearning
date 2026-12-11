@@ -111,6 +111,110 @@ pub const GOLEM_STONE_LIGHT: Color = hex(0x958579);
 pub const GOLEM_IRON: Color = hex(0x45434D);
 pub const GOLEM_DEEP: Color = hex(0x15100E);
 
+// --- Floor 4: the Archives -----------------------------------------------
+/// Walnut floorboards and shelves of old books, lit by candles; the ink
+/// is blue-black.
+pub const ARCHIVE_FLOOR_A: Color = hex(0x2E2620);
+pub const ARCHIVE_FLOOR_B: Color = hex(0x2A221C);
+pub const ARCHIVE_GROUT: Color = hex(0x15100C);
+pub const ARCHIVE_WALL_TOP: Color = hex(0x463529);
+pub const ARCHIVE_WALL_FACE: Color = hex(0x2B1F18);
+pub const ARCHIVE_WALL_SHADOW: Color = hex(0x0F0A08);
+pub const INK_STAIN: Color = hex(0x1B2238);
+/// Candle flame: warmer and softer than torch fire.
+pub const CANDLE: Color = hex(0xFFC46B);
+/// Book spines on the shelves (muted, so terminals still pop).
+pub const SPINE_RED: Color = hex(0x7A2E2A);
+pub const SPINE_GREEN: Color = hex(0x2F5A44);
+pub const SPINE_BLUE: Color = hex(0x2E3F6B);
+pub const SPINE_OCHRE: Color = hex(0x9A7432);
+/// Gold leaf: spine titles, the Grand Index's clasps.
+pub const GILT: Color = hex(0xC9A24A);
+/// The Grand Index's leather cover.
+pub const INDEX_LEATHER: Color = hex(0x5B2A3A);
+pub const INDEX_DEEP: Color = hex(0x1A0E12);
+
+// --- Floor 5: the Fault Lines ---------------------------------------------
+/// Cold slate cave stone in strata; crystal veins glow blue in the cracks.
+pub const FAULT_FLOOR_A: Color = hex(0x2C2E39);
+pub const FAULT_FLOOR_B: Color = hex(0x282A34);
+pub const FAULT_GROUT: Color = hex(0x13141B);
+pub const FAULT_WALL_TOP: Color = hex(0x404354);
+pub const FAULT_WALL_FACE: Color = hex(0x363848);
+pub const FAULT_WALL_SHADOW: Color = hex(0x0F1016);
+/// Rock strata on the wall faces: a rust-red band and a slate-blue one.
+pub const FAULT_STRATA_RED: Color = hex(0x5A4550);
+pub const FAULT_STRATA_BLUE: Color = hex(0x3F4C61);
+pub const FAULT_DUST: Color = hex(0x5E5750);
+/// Crystal light, and the deep blue inside the crystals.
+pub const FAULT_CRYSTAL: Color = hex(0x8FDCFF);
+pub const FAULT_CRYSTAL_DEEP: Color = hex(0x3A78C2);
+/// The Unwrapper: a mummy of yellowed bandage around an amber glow.
+pub const WRAP_LINEN: Color = hex(0xD9C9A3);
+pub const WRAP_LINEN_SHADE: Color = hex(0xA8956C);
+pub const WRAP_DEEP: Color = hex(0x231B14);
+pub const WRAP_GLOW: Color = hex(0xFFB347);
+
+// --- The Spanish track ------------------------------------------------------
+/// Spanish is green, the way Rust is Ferris orange.
+pub const ES_GREEN: Color = hex(0x3DBE6E);
+pub const ES_GREEN_LIGHT: Color = hex(0x8BE3A6);
+pub const ES_GREEN_DEEP: Color = hex(0x1F7A45);
+pub const ES_GREEN_DARK: Color = hex(0x0F3D22);
+/// Profe Lupita: skin, hair, her outline ink, her straw sombrero, her
+/// embroidered blouse and its thread colours, her lipstick.
+pub const LUPITA_SKIN: Color = hex(0xB57650);
+pub const LUPITA_SKIN_SHADE: Color = hex(0x8E5537);
+pub const LUPITA_HAIR: Color = hex(0x1C1311);
+pub const LUPITA_INK: Color = hex(0x1A1010);
+pub const STRAW: Color = hex(0xE2BC6E);
+pub const STRAW_DARK: Color = hex(0xA9823E);
+pub const BLOUSE: Color = hex(0xF5EFE3);
+pub const LIPS: Color = hex(0xC2364A);
+pub const THREAD_PINK: Color = hex(0xE8508A);
+pub const THREAD_ORANGE: Color = hex(0xF28C28);
+pub const THREAD_BLUE: Color = hex(0x3E7CC9);
+pub const THREAD_YELLOW: Color = hex(0xF5D547);
+/// Spanish floors: terracotta tiles, adobe walls with a talavera band,
+/// papel picado; stations are chalkboards on easels.
+pub const HACIENDA_FLOOR_A: Color = hex(0x5A2F23);
+pub const HACIENDA_FLOOR_B: Color = hex(0x532A1F);
+pub const HACIENDA_GROUT: Color = hex(0x2B1610);
+pub const HACIENDA_WALL_TOP: Color = hex(0x7D6A58);
+pub const HACIENDA_WALL_FACE: Color = hex(0x55473B);
+pub const HACIENDA_WALL_SHADOW: Color = hex(0x1E1612);
+pub const TALAVERA_BLUE: Color = hex(0x2F5AA8);
+// Spanish floor 2, el mercado: cobbles, teal plaster, striped awnings.
+pub const MERCADO_FLOOR_A: Color = hex(0x584D44);
+pub const MERCADO_FLOOR_B: Color = hex(0x52473F);
+pub const MERCADO_GROUT: Color = hex(0x3A312A);
+/// Clay roof tiles over the stalls (the tops of walls).
+pub const MERCADO_WALL_TOP: Color = hex(0x8A4A33);
+pub const MERCADO_ROOF_DARK: Color = hex(0x5E2F21);
+pub const MERCADO_WALL_FACE: Color = hex(0x22525A);
+pub const MERCADO_WALL_SHADOW: Color = hex(0x0F2427);
+// Spanish floor 3, la cocina: checkered tile floor, whitewash walls with a
+// talavera backsplash, copper pots and strings of red chiles.
+pub const COCINA_FLOOR_A: Color = hex(0x383C4D);
+pub const COCINA_FLOOR_B: Color = hex(0x4A4140);
+pub const COCINA_GROUT: Color = hex(0x1A1A22);
+pub const COCINA_WALL_TOP: Color = hex(0x6B6152);
+pub const COCINA_WALL_FACE: Color = hex(0x8E846F);
+pub const COCINA_WALL_SHADOW: Color = hex(0x1C1712);
+pub const COPPER: Color = hex(0xC27744);
+pub const COPPER_DARK: Color = hex(0x7A4122);
+pub const CHILE_RED: Color = hex(0xC8322B);
+/// La Olla Gruñona: barro (fired clay), its darker glaze band and ink.
+pub const CLAY: Color = hex(0xA8572F);
+pub const CLAY_DARK: Color = hex(0x6E3218);
+pub const CLAY_INK: Color = hex(0x2A130A);
+pub const CHALKBOARD: Color = hex(0x223C2E);
+pub const WOOD: Color = hex(0x7A4E2C);
+pub const WOOD_DARK: Color = hex(0x4E301B);
+/// The piñata's tissue-paper fringes and her outline.
+pub const PINATA_PINK: Color = hex(0xF0679E);
+pub const PINATA_INK: Color = hex(0x2A1420);
+
 // --- The Book (the "Read first" card) -------------------------------------
 /// A printed page: warm paper and dark ink, unlike any dark UI panel, so
 /// "go read the real Book" never looks like Doc talking.

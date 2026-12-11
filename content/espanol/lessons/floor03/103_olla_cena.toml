@@ -1,0 +1,29 @@
+id = "es03-103-olla-cena"
+title = "¡A cenar!"
+title_en = "Dinner time!"
+floor = 3
+topic = "Boss"
+xp = 50
+words = [
+    { es = "¿qué hora es?", en = "what time is it?" },
+    { es = "son las dos", en = "it's two o'clock" },
+    { es = "la abuela", en = "the grandmother" },
+    { es = "a las", en = "at" },
+    { es = "¡a comer!", en = "let's eat!" },
+    { es = "¡buen provecho!", en = "enjoy your meal!" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What time is it? It's eight o'clock.**"
+answers = ["¿Qué hora es? Son las ocho."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **My grandmother makes dinner at nine.**"
+answers = ["Mi abuela hace la cena a las nueve."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Let's eat! Enjoy your meal!**"
+answers = ["¡A comer! ¡Buen provecho!"]

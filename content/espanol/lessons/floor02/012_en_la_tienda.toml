@@ -1,0 +1,52 @@
+id = "es02-012-en-la-tienda"
+title = "En la tienda"
+title_en = "In the shop"
+floor = 2
+topic = "Shopping"
+xp = 25
+notes = """
+A whole shopping trip in five phrases. The seller asks **¿algo más?** (anything else?). You say **eso es todo** (that's all).
+
+Handing something over: **aquí tiene** (here you are). At a café, ask for **la cuenta** (the bill).
+
+And when someone asks a favour: **¡claro!** (of course!).
+"""
+words = [
+    { es = "¿algo más?", en = "anything else?" },
+    { es = "eso es todo", en = "that's all" },
+    { es = "aquí tiene", en = "here you are" },
+    { es = "la cuenta", en = "the bill" },
+    { es = "claro", en = "of course" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "The seller asks **¿Algo más?** You're done. You say..."
+choices = ["Eso es todo, gracias.", "De nada.", "Mucho gusto."]
+answer = 0
+
+[[exercises]]
+kind = "choose"
+prompt = "**Aquí tiene.** means..."
+choices = ["Here you are.", "It's open here.", "Who is here?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Of course!**"
+answers = ["¡Claro!"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The bill, please.**"
+answers = ["La cuenta, por favor."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Anything else? That's all.**"
+words = ["¿Algo", "más?", "Eso", "es", "todo."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I want two oranges. That's all, thank you.**"
+answers = ["Quiero dos naranjas. Eso es todo, gracias.", "Yo quiero dos naranjas. Eso es todo, gracias."]

@@ -41,6 +41,14 @@ pub struct SaveData {
     /// Quizzes answered right, and bugs squashed ("room-id:bugN").
     pub quizzes_done: BTreeSet<String>,
     pub bugs: BTreeSet<String>,
+    /// The track last played, the Spanish track's room and XP, and the
+    /// Spanish words met with their proficiency levels.
+    pub track: crate::spanish::Track,
+    pub room_es: String,
+    pub xp_es: u32,
+    pub vocab: BTreeMap<String, u8>,
+    /// Rooms walked into, on either track (the floor map).
+    pub visited: BTreeSet<String>,
 }
 
 impl Default for SaveData {
@@ -59,6 +67,11 @@ impl Default for SaveData {
             book_seen: BTreeSet::new(),
             quizzes_done: BTreeSet::new(),
             bugs: BTreeSet::new(),
+            track: Default::default(),
+            room_es: String::new(),
+            xp_es: 0,
+            vocab: BTreeMap::new(),
+            visited: BTreeSet::new(),
         }
     }
 }
@@ -87,6 +100,11 @@ impl SaveData {
             book_seen: gs.book_seen.iter().cloned().collect(),
             quizzes_done: gs.quizzes_done.iter().cloned().collect(),
             bugs: gs.bugs_squashed.iter().cloned().collect(),
+            track: gs.track,
+            room_es: gs.room_es.clone(),
+            xp_es: gs.xp_es,
+            vocab: gs.vocab.clone(),
+            visited: gs.visited.iter().cloned().collect(),
         }
     }
 
@@ -112,6 +130,11 @@ impl SaveData {
         gs.quizzes_done = self.quizzes_done.into_iter().collect();
         gs.bugs_squashed = self.bugs.into_iter().collect();
         gs.room = self.room;
+        gs.track = self.track;
+        gs.room_es = self.room_es;
+        gs.xp_es = self.xp_es;
+        gs.vocab = self.vocab;
+        gs.visited = self.visited.into_iter().collect();
         // Saves from before the Codex: puzzles already solved were met.
         let solved: Vec<String> = gs.solved.iter().cloned().collect();
         for id in solved {
@@ -189,6 +212,9 @@ mod tests {
         d.codex_unlocked.insert("mut".into());
         d.codex_read.insert("mut".into());
         d.room = "f01-guard-room".into();
+        d.track = crate::spanish::Track::Spanish;
+        d.room_es = "es01-almacen".into();
+        d.vocab.insert("adiós".into(), 3);
         assert_eq!(SaveData::from_json(&d.to_json()).unwrap(), d);
     }
 

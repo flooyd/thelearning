@@ -1,0 +1,56 @@
+id = "es02-010-decenas"
+title = "Treinta, cuarenta..."
+title_en = "Thirty, forty..."
+floor = 2
+topic = "Tens to 100"
+xp = 25
+notes = """
+The tens: **treinta, cuarenta, cincuenta, sesenta, setenta, ochenta, noventa**, and **cien** (100).
+
+In between, join them with **y**: **treinta y cinco** (35), **noventa y nueve** (99).
+
+(21 to 29 squash into one word, like **veinticinco**, but from 31 they stay apart.)
+"""
+words = [
+    { es = "treinta", en = "thirty" },
+    { es = "cuarenta", en = "forty" },
+    { es = "cincuenta", en = "fifty" },
+    { es = "sesenta", en = "sixty" },
+    { es = "setenta", en = "seventy" },
+    { es = "ochenta", en = "eighty" },
+    { es = "noventa", en = "ninety" },
+    { es = "cien", en = "a hundred" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**cincuenta** is..."
+choices = ["50", "15", "500"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **forty**"
+answers = ["cuarenta"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **thirty-five**"
+answers = ["treinta y cinco"]
+
+[[exercises]]
+kind = "fill"
+prompt = "a hundred keys"
+sentence = "___ llaves"
+answers = ["cien"]
+
+[[exercises]]
+kind = "choose"
+prompt = "**setenta y ocho** is..."
+choices = ["78", "68", "87"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are ninety-nine flowers.**"
+answers = ["Hay noventa y nueve flores."]

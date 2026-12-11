@@ -1,0 +1,30 @@
+id = "sliding-window"
+title = "Algorithm: sliding window"
+book = "8.1"
+summary = "Update a window's total as it moves instead of recomputing it."
+body = """
+To check every run of `k` neighbours, adding each window from scratch costs **O(n times k)**. But neighbouring windows share all but two values.
+
+So sum the first window once, then slide: add the value coming in, subtract the one falling out. Every step is O(1), the whole scan **O(n)**.
+
+Watch the total's type: summing many `i32`s can overflow, so widen to `i64` with `as i64`.
+"""
+example = """
+fn main() {
+    let v = [2, -1, 3, 5, -2, 4];
+    let k = 3;
+    let mut sum = 0;
+    for i in 0..k {
+        sum += v[i];
+    }
+    let mut best = sum;
+    for i in k..v.len() {
+        sum += v[i] - v[i - k];
+        if sum > best {
+            best = sum;
+        }
+    }
+    println!("best {best}");
+}
+"""
+doc_says = "One in, one out. The window does the walking, not your CPU."

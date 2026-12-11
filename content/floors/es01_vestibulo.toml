@@ -1,0 +1,22 @@
+# Spanish track, floor 1. Stations ("terminals") are lessons:
+# content/espanol/lessons/.
+id = "es01-vestibulo"
+name = "El Vestíbulo"
+next = "es01-sala-numeros"
+map = """
+###^#####^#####^###
+#.................#
+#..a...........b..#
+#........@........#
+#....##.....##....#
+#.........!.......#
+#..c...........d..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "es01-001-hola"
+b = "es01-002-por-favor"
+c = "es01-003-como-estas"
+d = "es01-004-me-llamo"

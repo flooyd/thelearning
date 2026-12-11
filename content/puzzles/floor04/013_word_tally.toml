@@ -1,0 +1,77 @@
+id = "f04-013-word-tally"
+title = "The Word Tally"
+floor = 4
+book = "8.3"
+concepts = ["hash-maps", "entry-api"]
+difficulty = 2
+xp = 25
+prompt = """
+Which words does the old chronicle repeat? Count every word.
+
+`tally(text)` returns a `HashMap` from each word to how many times it
+appears. Split with `text.split_whitespace()`.
+"""
+starter = '''
+use std::collections::HashMap;
+
+fn tally(text: &str) -> HashMap<String, u32> {
+    todo!()
+}
+
+fn main() {
+    let counts = tally("the cat sat on the mat");
+    println!("{:?}", counts.get("the"));
+}
+'''
+solution = '''
+use std::collections::HashMap;
+
+fn tally(text: &str) -> HashMap<String, u32> {
+    let mut counts = HashMap::new();
+    for word in text.split_whitespace() {
+        let n = counts.entry(word.to_string()).or_insert(0);
+        *n += 1;
+    }
+    counts
+}
+
+fn main() {
+    let counts = tally("the cat sat on the mat");
+    println!("{:?}", counts.get("the"));
+}
+'''
+hints = [
+    "Start with `let mut counts = HashMap::new();` and loop over `text.split_whitespace()`.",
+    "`counts.entry(key).or_insert(0)` gives a `&mut u32` for that word, adding 0 if it's new.",
+    "`let n = counts.entry(word.to_string()).or_insert(0); *n += 1;`",
+]
+lesson = """
+`entry(key).or_insert(0)` is the hash map idiom for "find it, or put it
+there first", in one lookup. It hands back a mutable reference, so
+`*n += 1` updates the count in place. Book 8.3.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn counts_repeats() {
+        let c = tally("the cat sat on the mat");
+        assert_eq!(c.get("the"), Some(&2));
+        assert_eq!(c.get("cat"), Some(&1));
+        assert_eq!(c.len(), 5);
+    }
+
+    #[test]
+    fn extra_spaces_do_not_count() {
+        let c = tally("  ink   ink ");
+        assert_eq!(c.get("ink"), Some(&2));
+        assert_eq!(c.len(), 1);
+    }
+
+    #[test]
+    fn empty_text() {
+        assert!(tally("").is_empty());
+        assert_eq!(tally("quill").get("ink"), None);
+    }
+'''

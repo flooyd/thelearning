@@ -1,0 +1,9 @@
+id = "qes03-004-ajo"
+floor = 3
+after = "es03-004-ingredientes"
+
+[exercise]
+kind = "choose"
+prompt = "**Tengo ajo y cebolla.** The bug has..."
+choices = ["garlic and onion", "rice and beans", "chile and tomato"]
+answer = 0

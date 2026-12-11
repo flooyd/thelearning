@@ -1,0 +1,56 @@
+id = "es02-009-once-a-veinte"
+title = "Once a veinte"
+title_en = "Eleven to twenty"
+floor = 2
+topic = "Numbers 11-20"
+xp = 20
+notes = """
+**Once, doce, trece, catorce, quince**: 11 to 15 are words of their own.
+
+From 16 it's "ten and six" squashed into one word: **dieciséis, diecisiete, dieciocho, diecinueve**.
+
+Then **veinte**: twenty.
+"""
+words = [
+    { es = "once", en = "eleven" },
+    { es = "doce", en = "twelve" },
+    { es = "trece", en = "thirteen" },
+    { es = "catorce", en = "fourteen" },
+    { es = "quince", en = "fifteen" },
+    { es = "dieciséis", en = "sixteen" },
+    { es = "veinte", en = "twenty" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**quince** is..."
+choices = ["15", "50", "5"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type the number in Spanish: **12**"
+answers = ["doce"]
+
+[[exercises]]
+kind = "choose"
+prompt = "**17** is..."
+choices = ["diecisiete", "dieziete", "diez y siete"]
+answer = 0
+explain = "diez + y + siete, squashed into one word: **diecisiete**."
+
+[[exercises]]
+kind = "fill"
+prompt = "There are twenty cats."
+sentence = "Hay ___ gatos."
+answers = ["veinte"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **fourteen books**"
+answers = ["catorce libros"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I need eleven eggs.**"
+answers = ["Necesito once huevos.", "Yo necesito once huevos."]

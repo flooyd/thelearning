@@ -1,0 +1,9 @@
+id = "qes01-008-me-llamo"
+floor = 1
+after = "es01-004-me-llamo"
+
+[exercise]
+kind = "fill"
+prompt = "Tell the bug your name."
+sentence = "Me ___ Lupita."
+answers = ["llamo"]

@@ -1,0 +1,9 @@
+id = "qes01-007-casa-roja"
+floor = 1
+after = "es01-011-colores"
+
+[exercise]
+kind = "choose"
+prompt = "**the red house**"
+choices = ["la casa roja", "la roja casa", "el casa rojo"]
+answer = 0

@@ -64,7 +64,14 @@ fn all_puzzles_are_valid() {
 #[test]
 fn every_room_terminal_references_a_real_puzzle() {
     let puzzles = load_dir(Path::new("content/puzzles")).expect("puzzles should parse");
-    let ids: HashSet<_> = puzzles.iter().map(|p| p.id.as_str()).collect();
+    let mut ids: HashSet<_> = puzzles.iter().map(|p| p.id.clone()).collect();
+    // Spanish rooms' stations are lessons.
+    ids.extend(
+        the_learning_of_rust::spanish::load_lessons()
+            .unwrap()
+            .into_iter()
+            .map(|l| l.id),
+    );
     let mut problems = Vec::new();
     for entry in std::fs::read_dir("content/floors").expect("content/floors exists") {
         let path = entry.unwrap().path();
@@ -76,7 +83,7 @@ fn every_room_terminal_references_a_real_puzzle() {
             Err(e) => problems.push(e),
             Ok(room) => {
                 for t in &room.terminals {
-                    if !ids.contains(t.puzzle_id.as_str()) {
+                    if !ids.contains(&t.puzzle_id) {
                         problems.push(format!(
                             "{}: unknown puzzle id {}",
                             path.display(),
@@ -182,8 +189,9 @@ fn codex_covers_every_concept_and_examples_compile() {
     );
 }
 
-/// Rooms chain through their doors (`next`) from the first room, every
-/// room is reachable, and every puzzle has exactly one terminal.
+/// Rooms chain through their doors (`next`) from the first room of each
+/// track, every room is reachable, and every puzzle and lesson has exactly
+/// one station (boss stages count as the boss's).
 #[test]
 fn rooms_chain_and_every_puzzle_is_placed() {
     use std::collections::HashMap;
@@ -199,18 +207,35 @@ fn rooms_chain_and_every_puzzle_is_placed() {
         );
     }
     let mut seen = HashSet::new();
-    let mut at = Some(FIRST_ROOM.to_string());
-    while let Some(id) = at {
-        let room = rooms
-            .get(&id)
-            .unwrap_or_else(|| panic!("`next` points at missing room {id:?}"));
-        assert!(seen.insert(id.clone()), "room chain loops back to {id}");
-        at = room.next.clone();
+    for first in [FIRST_ROOM, the_learning_of_rust::spanish::FIRST_ROOM] {
+        // The main path through `next`, and side rooms through `[exits]`.
+        let mut todo = vec![first.to_string()];
+        while let Some(id) = todo.pop() {
+            let room = rooms
+                .get(&id)
+                .unwrap_or_else(|| panic!("`next` or an exit points at missing room {id:?}"));
+            assert!(
+                seen.insert(id.clone()),
+                "room {id} is reached twice (loop, or two parents)"
+            );
+            assert_eq!(
+                id.starts_with("es"),
+                first.starts_with("es"),
+                "room {id} is on the wrong track"
+            );
+            assert_eq!(
+                room.back.is_some(),
+                id != first,
+                "room {id}: every room but a track's first needs one way back '<'"
+            );
+            todo.extend(room.next.clone());
+            todo.extend(room.exits.iter().map(|e| e.to.clone()));
+        }
     }
     let unreachable: Vec<_> = rooms.keys().filter(|id| !seen.contains(*id)).collect();
     assert!(
         unreachable.is_empty(),
-        "rooms not reachable from {FIRST_ROOM}: {unreachable:?}"
+        "rooms not reachable from either track's first room: {unreachable:?}"
     );
 
     let bosses = the_learning_of_rust::boss::load_embedded().expect("bosses should parse");
@@ -244,14 +269,82 @@ fn rooms_chain_and_every_puzzle_is_placed() {
         );
     }
     let puzzles = load_dir(Path::new("content/puzzles")).unwrap();
-    for p in &puzzles {
+    let lessons = the_learning_of_rust::spanish::load_lessons().unwrap();
+    let all = puzzles
+        .iter()
+        .map(|p| &p.id)
+        .chain(lessons.iter().map(|l| &l.id));
+    let mut known = HashSet::new();
+    for id in all {
+        known.insert(id.clone());
         assert_eq!(
-            placed.get(&p.id),
+            placed.get(id),
             Some(&1),
-            "{} must be in exactly one terminal",
-            p.id
+            "{id} must be in exactly one station"
         );
     }
+    for id in placed.keys() {
+        assert!(
+            known.contains(id),
+            "station or boss stage {id} doesn't exist"
+        );
+    }
+}
+
+/// Every room can be walked: from the spawn (all gates open) you reach a
+/// tile beside every terminal, chest and the boss, and every door and passage.
+#[test]
+fn rooms_are_walkable() {
+    use the_learning_of_rust::world::{Gates, Room, Tile};
+    for entry in std::fs::read_dir("content/floors").unwrap() {
+        let path = entry.unwrap().path();
+        let room = Room::parse(&std::fs::read_to_string(&path).unwrap()).unwrap();
+        let walk = |t: Tile| !t.solid(Gates::OPEN);
+        let mut seen = HashSet::from([room.spawn]);
+        let mut todo = vec![room.spawn];
+        while let Some((x, y)) = todo.pop() {
+            for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                let n = (x + dx, y + dy);
+                if walk(room.tile(n.0, n.1)) && seen.insert(n) {
+                    todo.push(n);
+                }
+            }
+        }
+        let near = |(x, y): (i32, i32)| {
+            [(0, 0), (1, 0), (-1, 0), (0, 1), (0, -1)]
+                .iter()
+                .any(|(dx, dy)| seen.contains(&(x + dx, y + dy)))
+        };
+        let mut things: Vec<(&str, (i32, i32))> = Vec::new();
+        things.extend(room.terminals.iter().map(|t| ("terminal", (t.gx, t.gy))));
+        things.extend(room.chests.iter().map(|&c| ("chest", c)));
+        things.extend(room.exits.iter().map(|e| ("exit", (e.gx, e.gy))));
+        things.extend(room.back.map(|b| ("way back", b)));
+        things.extend(room.tiles_of(Tile::Door).map(|d| ("door", d)));
+        things.extend(room.boss.as_ref().map(|b| ("boss", (b.gx, b.gy))));
+        for (what, at) in things {
+            assert!(
+                near(at),
+                "{}: the {what} at {at:?} can't be reached",
+                room.id
+            );
+        }
+    }
+}
+
+/// Spanish lessons and quizzes only use words taught by then (docs/SPANISH.md).
+#[test]
+fn spanish_uses_only_taught_words() {
+    use the_learning_of_rust::spanish;
+    let lessons = spanish::load_lessons().unwrap();
+    let quizzes = spanish::load_quizzes().unwrap();
+    let bad = spanish::untaught_words(&lessons, &quizzes);
+    let list: Vec<String> = bad.iter().map(|(id, w)| format!("{id}: {w}")).collect();
+    assert!(
+        bad.is_empty(),
+        "used before they're taught (teach them in `words`, or earlier):\n{}",
+        list.join("\n")
+    );
 }
 
 /// The fonts are Latin subsets: text outside Latin-1 (plus General

@@ -1,0 +1,37 @@
+id = "validation-types"
+title = "Validated types"
+book = "9.3"
+summary = "Check a rule once, when the value is made."
+body = """
+Instead of checking "is this depth between 1 and 500?" in every function, make a `Depth` type whose only constructor, `Depth::new`, checks it.
+
+Keep the field **private** and give a getter. Then every `Depth` that exists is valid, and functions that take one can trust it.
+
+`new` can return a `Result` (bad input is expected) or panic (bad input is a bug), as the Book's `Guess` does.
+"""
+example = """
+pub struct Depth {
+    metres: u32,
+}
+
+impl Depth {
+    pub fn new(metres: u32) -> Result<Depth, String> {
+        if metres < 1 || metres > 500 {
+            return Err(format!("{metres} is out of range"));
+        }
+        Ok(Depth { metres })
+    }
+
+    pub fn metres(&self) -> u32 {
+        self.metres
+    }
+}
+
+fn main() {
+    if let Ok(d) = Depth::new(120) {
+        println!("digging to {}", d.metres());
+    }
+    println!("{}", Depth::new(9000).is_err());
+}
+"""
+doc_says = "Check at the door, then trust everyone inside. Very civilised."

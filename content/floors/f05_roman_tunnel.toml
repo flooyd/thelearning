@@ -1,0 +1,15 @@
+# Optional side room off the Survey Hall: no exit door, just the way back.
+id = "f05-roman-tunnel"
+name = "The Roman Tunnel"
+map = """
+###^#######^###
+#.............#
+<..@...a......#
+#.............#
+#..$......b...#
+###############
+"""
+
+[terminals]
+a = "f05-016-roman-tablet"
+b = "f05-017-unpack-the-cores"

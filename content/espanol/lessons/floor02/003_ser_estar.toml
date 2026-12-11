@@ -1,0 +1,57 @@
+id = "es02-003-ser-estar"
+title = "¿Ser o estar?"
+title_en = "Which 'to be'?"
+floor = 2
+topic = "Ser vs estar"
+xp = 25
+notes = """
+**Ser** is what something *is*: **Ferris es un cangrejo**, **la casa es roja**.
+
+**Estar** is where it is, or how it is *right now*: **estoy cansada** (I'm tired, today), **la tienda está cerrada** (closed, for now).
+
+These words agree like colours do. Lupita says **estoy cansada**; Ferris would say **estoy cansado**.
+"""
+words = [
+    { es = "contento", en = "happy, glad", note = "contenta for her" },
+    { es = "cansado", en = "tired", note = "cansada for her" },
+    { es = "abierto", en = "open" },
+    { es = "cerrado", en = "closed" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "The shop is closed (today). Which one?"
+choices = ["La tienda es cerrada.", "La tienda está cerrada."]
+answer = 1
+explain = "Closed right now is a state: **estar**."
+
+[[exercises]]
+kind = "choose"
+prompt = "Ferris is a crab. Which one?"
+choices = ["Ferris es un cangrejo.", "Ferris está un cangrejo."]
+answer = 0
+explain = "What something is: **ser**."
+
+[[exercises]]
+kind = "fill"
+prompt = "Lupita: \"I am tired.\""
+sentence = "Estoy ___"
+answers = ["cansada"]
+hint = "Lupita is a woman: -a."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The market is open.**"
+answers = ["El mercado está abierto."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I am happy.**"
+answers = ["Estoy contenta.", "Estoy contento.", "Yo estoy contenta.", "Yo estoy contento."]
+
+[[exercises]]
+kind = "fill"
+prompt = "The door is closed."
+sentence = "La puerta está ___"
+answers = ["cerrada"]
+hint = "Puerta is feminine, so cerrado changes too."

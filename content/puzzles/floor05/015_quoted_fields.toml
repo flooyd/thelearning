@@ -1,0 +1,113 @@
+id = "f05-015-quoted-fields"
+title = "The Survey Ledger"
+floor = 5
+book = "9.2"
+concepts = ["parsing", "result"]
+difficulty = 4
+xp = 35
+prompt = """
+The survey ledger is CSV: fields split by commas. A field in double
+quotes may hold commas, and `""` inside quotes is one `"` character.
+
+`parse_line(line)` returns the fields (quotes removed), or `Err` (any
+`String`) if a quote is never closed. `a,"b,c",d` gives `a`, `b,c`, `d`.
+"""
+starter = '''
+fn parse_line(line: &str) -> Result<Vec<String>, String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", parse_line("rift,\"7,5 km\",deep"));
+}
+'''
+solution = '''
+fn parse_line(line: &str) -> Result<Vec<String>, String> {
+    let b = line.as_bytes();
+    let mut fields = Vec::new();
+    let mut field = String::new();
+    let mut quoted = false;
+    let mut i = 0;
+    while i < b.len() {
+        let c = b[i] as char;
+        if quoted {
+            if c == '"' {
+                if i + 1 < b.len() && b[i + 1] == b'"' {
+                    field.push('"');
+                    i += 1;
+                } else {
+                    quoted = false;
+                }
+            } else {
+                field.push(c);
+            }
+        } else if c == '"' {
+            quoted = true;
+        } else if c == ',' {
+            fields.push(field);
+            field = String::new();
+        } else {
+            field.push(c);
+        }
+        i += 1;
+    }
+    if quoted {
+        return Err(String::from("unclosed quote"));
+    }
+    fields.push(field);
+    Ok(fields)
+}
+
+fn main() {
+    println!("{:?}", parse_line("rift,\"7,5 km\",deep"));
+}
+'''
+hints = [
+    "Keep a `quoted: bool`. Outside quotes a comma ends the field; inside quotes it's just a character.",
+    "Inside quotes, a `\"` either closes the quote, or (if the next byte is also `\"`) is a literal quote: push one and skip the other.",
+    "After the loop: still `quoted`? That's the error. Otherwise push the last field (even if it's empty).",
+]
+lesson = """
+A **state machine** parser: one flag (`quoted`) changes what each
+character means. Lookahead by one (`b[i + 1]`) resolves `""`. The end of
+input is a state too, and that's where an unclosed quote is caught.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    fn strs(v: Vec<String>) -> Vec<String> {
+        v
+    }
+
+    #[test]
+    fn plain_fields() {
+        assert_eq!(parse_line("a,b,c"), Ok(vec!["a".to_string(), "b".to_string(), "c".to_string()]));
+        assert_eq!(parse_line("solo"), Ok(vec!["solo".to_string()]));
+    }
+
+    #[test]
+    fn empty_fields_count() {
+        assert_eq!(parse_line(""), Ok(vec![String::new()]));
+        assert_eq!(parse_line("a,,b,"), Ok(strs(vec!["a".into(), "".into(), "b".into(), "".into()])));
+    }
+
+    #[test]
+    fn quoted_commas_and_quotes() {
+        assert_eq!(
+            parse_line("rift,\"7,5 km\",deep"),
+            Ok(strs(vec!["rift".into(), "7,5 km".into(), "deep".into()]))
+        );
+        assert_eq!(
+            parse_line("\"say \"\"hi\"\"\",x"),
+            Ok(strs(vec!["say \"hi\"".into(), "x".into()]))
+        );
+        assert_eq!(parse_line("\"\""), Ok(vec![String::new()]));
+    }
+
+    #[test]
+    fn unclosed_quote() {
+        assert!(parse_line("a,\"b").is_err());
+        assert!(parse_line("\"").is_err());
+    }
+'''

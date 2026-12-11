@@ -108,7 +108,12 @@ mod tests {
         assert!(!bosses.is_empty());
         for b in &bosses {
             assert!(!b.stages.is_empty(), "{} has no stages", b.id);
-            assert!(b.id.starts_with(&format!("f{:02}-", b.floor)));
+            assert!(
+                b.id.starts_with(&format!("f{:02}-", b.floor))
+                    || b.id.starts_with(&format!("es{:02}-", b.floor)),
+                "{}",
+                b.id
+            );
         }
     }
 

@@ -1,0 +1,52 @@
+id = "es02-007-quiero"
+title = "Quiero..."
+title_en = "I want..."
+floor = 2
+topic = "Wanting and needing"
+xp = 25
+notes = """
+At a stall: **quiero** (I want), **¿quieres...?** (do you want...?), **necesito** (I need).
+
+Weighing it out: **un kilo de manzanas**. No "the" after **de** here: any apples will do.
+
+**Algo** is something: **¿quieres algo?** Add **por favor** and the stallholders love you.
+"""
+words = [
+    { es = "quiero", en = "I want" },
+    { es = "quieres", en = "you want" },
+    { es = "necesito", en = "I need" },
+    { es = "un kilo de", en = "a kilo of" },
+    { es = "algo", en = "something" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Quiero un café.** means..."
+choices = ["I want a coffee.", "I need a coffee.", "Do you want a coffee?"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I need bread.**"
+answers = ["Necesito pan.", "Yo necesito pan."]
+
+[[exercises]]
+kind = "fill"
+prompt = "a kilo of oranges"
+sentence = "un kilo de ___"
+answers = ["naranjas"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Do you want an apple?**"
+answers = ["¿Quieres una manzana?", "¿Tú quieres una manzana?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I want a kilo of strawberries, please.**"
+answers = ["Quiero un kilo de fresas, por favor.", "Yo quiero un kilo de fresas, por favor."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **I want something, please.**"
+words = ["Quiero", "algo,", "por", "favor."]

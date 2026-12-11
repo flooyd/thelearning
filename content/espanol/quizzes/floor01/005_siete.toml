@@ -1,0 +1,8 @@
+id = "qes01-005-siete"
+floor = 1
+after = "es01-006-seis-a-diez"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **seven**"
+answers = ["siete"]

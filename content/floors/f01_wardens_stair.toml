@@ -2,7 +2,7 @@ id = "f01-wardens-stair"
 name = "The Warden's Stair"
 next = "f01-jailers-hall"
 map = """
-####^#####^####
+####^##<##^####
 #.............#
 #.............#
 #.a....@....b.#

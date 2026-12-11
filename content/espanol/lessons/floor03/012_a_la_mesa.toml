@@ -1,0 +1,52 @@
+id = "es03-012-a-la-mesa"
+title = "¡A la mesa!"
+title_en = "To the table!"
+floor = 3
+topic = "At the table"
+xp = 25
+notes = """
+Dinner's ready: **¡A comer!** Let's eat! The food **está lista** (is ready).
+
+Need something? **¿Me pasas la sal?** Can you pass me the salt? Want to be a good guest? **¿Puedo ayudar?** Can I help?
+
+Before eating, everyone says **¡buen provecho!**: enjoy your meal.
+"""
+words = [
+    { es = "¡a comer!", en = "let's eat!" },
+    { es = "listo", en = "ready" },
+    { es = "¿me pasas...?", en = "can you pass me...?" },
+    { es = "¿puedo ayudar?", en = "can I help?" },
+    { es = "¡buen provecho!", en = "enjoy your meal!" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**¡Buen provecho!** means..."
+choices = ["Enjoy your meal!", "Good morning!", "Thank you very much!"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Can you pass me the salt, please?**"
+answers = ["¿Me pasas la sal, por favor?"]
+
+[[exercises]]
+kind = "fill"
+prompt = "Dinner is ready."
+sentence = "La cena está ___."
+answers = ["lista"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Can I help?**"
+answers = ["¿Puedo ayudar?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Let's eat! The food is ready.**"
+answers = ["¡A comer! La comida está lista."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Pass me the tortillas, please.**"
+words = ["¿Me", "pasas", "las", "tortillas,", "por", "favor?"]

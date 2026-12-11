@@ -1,0 +1,10 @@
+id = "qes03-005-fria"
+floor = 3
+after = "es03-005-esta-rico"
+
+[exercise]
+kind = "choose"
+prompt = "The soup is cold: **La sopa está...**"
+choices = ["fría", "frío"]
+answer = 0
+explain = "Sopa is feminine, so frío becomes fría."

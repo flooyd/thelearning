@@ -31,8 +31,12 @@ b = "f01-002-rusted-lever"
 Rooms chain through their doors: walking out of an open `D` fades to the
 room named by `next`, and that room id is saved (`gs.room`), so Continue
 resumes there. The first room of the game is `world::FIRST_ROOM`. Without
-`next`, the door shows the "Floor cleared" banner. (There's no walking
-back yet; see the ROADMAP.)
+`next`, the door shows the "Floor cleared" banner. Every other room has a
+way back `<` to its parent. Side rooms branch off `[exits]` passages.
+`world/graph.rs` works out parents and arrival spots, and the floor map (M)
+lays the main path out in a row with side rooms below. Content tests
+check that the graph is a tree (one parent each) and that every room is
+walkable from its spawn.
 
 ## Legend
 
@@ -51,6 +55,8 @@ back yet; see the ROADMAP.)
 | `%` | Gold seal | Open while Ferris holds the relic. Needs a `&` |
 | `$` | Chest | +25 XP, opened once (saved). Put chests behind bars/seals as the reward for optional areas |
 | `a`–`z` | Terminal | Must have an entry in `[terminals]` (parse error otherwise) |
+| `<` | Way back | Required in every room except a track's first (content test). Always open: leads to the room this one is reached from, arriving beside the passage you came through. Put it in an outer wall (usually the top wall, above `@`) |
+| `A`–`Z` (not `D`, `B`) | Side exit | Must have an entry in `[exits]` (`T = "f05-roman-tunnel"`). Always open; put it in an outer wall. The side room has no `D` and no `next`, only its own `<` |
 | space | Void | Outside the room |
 
 Adding a new tile type means adding a variant to `world::Tile`, a match arm
@@ -66,8 +72,9 @@ lights pass if it glows). Add it to this legend too.
   it (interaction radius is about 1.25 tiles from the terminal's center).
 - Put terminals in **reading order of the curriculum** (top-left first), or
   make the order not matter.
-- Keep the door on the bottom or top wall for now. Room transitions arrive in
-  M2 (multi-room floors).
+- Put the door `D` on the bottom wall and the way back `<` on the top wall
+  (above `@`), so the main path reads top to bottom. Side exits go in a
+  side wall.
 - Use 3 to 4 terminals per room; a floor is a chain of rooms.
 - Floor 1's rooms are 19×10: they fit on screen with a margin. Put the spawn
   `@` at least 2 rows below the top wall, or the entry banner covers Ferris
@@ -75,11 +82,21 @@ lights pass if it glows). Add it to this legend too.
 - Break up big empty spaces with pillars (`#` islands). They're also
   collision practice for movement.
 
+## Spanish rooms
+
+A room whose id starts with `es` is on the Spanish track
+(`content/floors/esNN_slug.toml`, first room `spanish::FIRST_ROOM`).
+Same format and legend; terminal letters are drawn as **chalkboards** and
+map to **lesson ids**, bugs ask Spanish quizzes, and Lupita has no
+abilities (no plates, seals or relics). The lessons themselves: the
+`add-lesson` skill.
+
 ## Verify
 
 - `cargo test --test puzzles` parses **every** room file and checks every
-  `[terminals]` id refers to a real puzzle, that `next` links form one
-  chain from `FIRST_ROOM` reaching every room, and that **every puzzle is in
+  `[terminals]` id refers to a real puzzle (or lesson), that each track's
+  rooms are reachable from its first room as a tree, that every room is
+  walkable from its spawn to every terminal, chest, door and exit, and that **every puzzle is in
   exactly one terminal** (an unplaced puzzle is unplayable).
 - For the look of a new room file,
   run the game with a screenshot:
@@ -90,7 +107,8 @@ lights pass if it glows). Add it to this legend too.
 ## Abilities and optional areas
 
 Abilities (`src/abilities.rs`) are learned by solving a puzzle; use them
-only in rooms **after** that puzzle's room (rooms are one-way). Clone is
+only in rooms **after** that puzzle's room on the main path (the player
+can walk back, but not before learning it). Clone is
 taught by f02-002 (Vault Gate), Borrow by f02-005 (Lending Library). An
 optional area is an alcove walled off by bars or a seal with a chest
 inside: it must never hold anything the door needs. Check it with

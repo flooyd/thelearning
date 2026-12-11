@@ -1,0 +1,20 @@
+id = "q04-007-plus-moves"
+floor = 4
+book = "8.2"
+concepts = ["strings"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let a = String::from("ink");
+    let b = String::from("well");
+    let c = a + &b;
+    println!("{a} {c}");
+}
+'''
+choices = ["`&b` should be `b`", "`+` moved `a` into `c`", "Strings can't be added"]
+answer = 1
+error_line = 5
+explanation = """
+`a + &b` takes ownership of `a` and reuses its buffer, so `a` can't be used afterwards (E0382).
+"""

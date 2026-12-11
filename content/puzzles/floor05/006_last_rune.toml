@@ -1,0 +1,62 @@
+id = "f05-006-last-rune"
+title = "The Last Rune"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "option"]
+difficulty = 2
+xp = 20
+prompt = """
+Each warning tablet's first line ends in a rune that says how bad the
+quake will be. A tablet may be blank.
+
+`last_rune(text)` returns the last `char` of the first line, or `None`
+if there is no line or it's empty. `?` works on `Option` too.
+"""
+starter = '''
+fn last_rune(text: &str) -> Option<char> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", last_rune("tremor ahead: X\nstay calm"));
+    println!("{:?}", last_rune(""));
+}
+'''
+solution = '''
+fn last_rune(text: &str) -> Option<char> {
+    let line = text.lines().next()?;
+    line.chars().last()
+}
+
+fn main() {
+    println!("{:?}", last_rune("tremor ahead: X\nstay calm"));
+    println!("{:?}", last_rune(""));
+}
+'''
+hints = [
+    "`text.lines().next()` gives the first line as an `Option<&str>`: `None` if there are no lines.",
+    "Put `?` after it: on `None` the function returns `None` right there.",
+    "`let line = text.lines().next()?; line.chars().last()`",
+]
+lesson = """
+`?` on an `Option` returns `None` early, just like it returns `Err` for a
+`Result`. Each `?` is one "if this is missing, stop": two lines instead
+of two nested `match`es. (You can't mix them: `?` on an `Option` needs a
+function that returns an `Option`.)
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn rune_of_the_first_line() {
+        assert_eq!(last_rune("tremor ahead: X\nstay calm"), Some('X'));
+        assert_eq!(last_rune("one line!"), Some('!'));
+    }
+
+    #[test]
+    fn nothing_to_read() {
+        assert_eq!(last_rune(""), None);
+        assert_eq!(last_rune("\nsecond line"), None);
+    }
+'''

@@ -1,0 +1,9 @@
+id = "qes02-004-por-que"
+floor = 2
+after = "es02-004-preguntas"
+
+[exercise]
+kind = "fill"
+prompt = "\"Why?\" asks the bug. Type it."
+sentence = "¿___?"
+answers = ["Por qué"]

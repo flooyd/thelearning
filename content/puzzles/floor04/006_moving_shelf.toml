@@ -1,0 +1,44 @@
+id = "f04-006-moving-shelf"
+title = "The Moving Shelf"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+difficulty = 2
+xp = 20
+prompt = """
+You're holding a reference to the first book when a new one is pushed
+onto the shelf. The compiler won't allow it!
+
+Fix it so it prints `first: atlas, now 3 books`.
+"""
+starter = '''
+fn main() {
+    let mut shelf = vec![String::from("atlas"), String::from("bestiary")];
+    let first = &shelf[0];
+    shelf.push(String::from("codex"));
+    println!("first: {first}, now {} books", shelf.len());
+}
+'''
+solution = '''
+fn main() {
+    let mut shelf = vec![String::from("atlas"), String::from("bestiary")];
+    shelf.push(String::from("codex"));
+    let first = &shelf[0];
+    println!("first: {first}, now {} books", shelf.len());
+}
+'''
+hints = [
+    "E0502: `first` borrows the vector, and `push` needs to change it while that borrow is alive.",
+    "A `push` may move the whole vector to a bigger place in memory, leaving `first` pointing at nothing.",
+    "Push first, then take the reference.",
+]
+lesson = """
+Why can't you push while holding `&shelf[0]`? A `Vec` keeps its items
+side by side; when it runs out of room it moves them all somewhere
+bigger. The old reference would dangle, so the borrow rules forbid it.
+Book 8.1.
+"""
+
+[check]
+kind = "stdout"
+expected = "first: atlas, now 3 books"

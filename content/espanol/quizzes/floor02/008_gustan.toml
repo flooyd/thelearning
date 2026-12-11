@@ -1,0 +1,9 @@
+id = "qes02-008-gustan"
+floor = 2
+after = "es02-008-gustar"
+
+[exercise]
+kind = "fill"
+prompt = "The bug loves eggs: \"I like eggs!\""
+sentence = "¡Me ___ los huevos!"
+answers = ["gustan"]

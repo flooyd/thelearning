@@ -1,0 +1,47 @@
+id = "f05-007-main-can-fail"
+title = "Main Can Fail"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "result"]
+difficulty = 2
+xp = 20
+prompt = """
+Someone used `?` right inside `main`, and the compiler objects: `main`
+returns `()`, so there's nowhere for an error to go.
+
+Change `main`'s signature so `?` works there, and make it print
+`total depth: 75`.
+"""
+starter = '''
+use std::num::ParseIntError;
+
+fn main() {
+    let a: i32 = "40".parse()?;
+    let b: i32 = "35".parse()?;
+    println!("total depth: {}", a + b);
+}
+'''
+solution = '''
+use std::num::ParseIntError;
+
+fn main() -> Result<(), ParseIntError> {
+    let a: i32 = "40".parse()?;
+    let b: i32 = "35".parse()?;
+    println!("total depth: {}", a + b);
+    Ok(())
+}
+'''
+hints = [
+    "The error says `?` can only be used in a function that returns `Result` or `Option`.",
+    "`main` may return `Result<(), E>`. Which error type does `parse` give here? It's already imported.",
+    "`fn main() -> Result<(), ParseIntError> {` ... and end with `Ok(())`.",
+]
+lesson = """
+`main` can return `Result<(), E>`. Returning `Ok(())` exits normally;
+returning an `Err` prints it and exits with a failure code, which is how
+command-line tools report errors to the shell.
+"""
+
+[check]
+kind = "stdout"
+expected = "total depth: 75"

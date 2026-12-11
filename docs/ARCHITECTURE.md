@@ -18,6 +18,7 @@ src/
   platform/          desktop vs browser: config, storage, HTTP
     native.rs        env vars, save files in the user data dir
     web.rs           FFI to web/tlor.js: URL/TLOR_CONFIG, localStorage, fetch
+  rank.rs            levels and titles from XP (pure): Rank::of(track, xp)
   save.rs            SaveData (versioned JSON), load, autosave
   codex.rs           Codex pages (content/codex), unlock/unread rules (pure)
   boss.rs            bosses (content/bosses): stages, lines, progress (pure)
@@ -39,9 +40,17 @@ src/
     jailer.rs        the Jailer (floor 1 boss)
     borrow_checker.rs  the Borrow Checker (floor 2 boss)
     shape_golem.rs   the Shape Golem (floor 3 boss)
+    grand_index.rs   the Grand Index (floor 4 boss): a floating open tome
     bug.rs           bugs, the roaming quiz enemies + BugPose
+    lupita.rs        Lupita, the Spanish track's hero + LupitaPose
+    tilde.rs         Tilde, her floating "~" sidekick (Doc's counterpart)
+    pinata.rs        La Piñata Parlanchina (Spanish floor 1 boss)
+    bascula.rs       La Báscula Regateadora (Spanish floor 2 boss)
+    olla.rs          La Olla Gruñona (Spanish floor 3 boss): a grumpy clay pot
+    unwrapper.rs     the Unwrapper (floor 5 boss): an unravelling mummy
     tiles.rs         floor/wall/terminal/torch drawing + glow lights; a Theme
-                     per floor (Cell, Vault, Forge)
+                     per floor (Cell, Vault, Forge, Archive; Hacienda and
+                     Mercado for Spanish), chalkboards
     particles.rs     sparks/confetti bursts, dust puffs, torch embers
   editor/
     buffer.rs        text model: cursor, selection, undo, indent, pairing (pure)
@@ -52,6 +61,10 @@ src/
     synth.rs         DSP: band-limited oscillators, SVF filter, envelopes, WAV encode (pure)
     music.rs         the two Songs (Explore, Boss), composed in code (pure;
                      Renderer renders bar by bar so the web build can spread it out)
+    voices.rs        acoustic voices (pure): Karplus-Strong pluck, brass,
+                     bowed strings, marimba, shaker, cajón
+    fiesta.rs        the Spanish songs (3/4): arrangement tables + bar renderer,
+                     sharing music.rs's Mix, delay and loop wrap
     sfx.rs           sound effects (pure)
     mod.rs           runtime: load, play(Sfx), music render jobs, set_song +
                      crossfade, F10 toggle
@@ -69,15 +82,24 @@ scripts/
 build.rs             embeds content/ (see content.rs)
   puzzle/mod.rs      Puzzle schema (TOML), Check kinds (compiles, stdout,
                      tests, mutants), forbid lists, grading → Verdict
+  spanish/mod.rs     Spanish track (pure): Track, Lesson/Exercise/Quiz schema,
+                     grading (accents, typos), vocab levels, LineInput
   world/mod.rs       Room from ASCII map, Tile, collision; rooms chain by
-                     `next` (FIRST_ROOM, Room::load_id)
+                     `next` (FIRST_ROOM, Room::load_id); side `[exits]`, way back `<`
+  world/graph.rs     pure room graph: parents, arrival spots, floor map layout
   scenes/
     mod.rs           Scene enum, Transition, GameState (shared across scenes)
-    title.rs         title screen
+    title.rs         title screen: pick a track (Ferris/Rust or Lupita/Spanish)
+    leccion.rs       Spanish lesson screen (also boss rounds and bug quizzes)
+    cuaderno.rs      Tilde's notebook (Tab on the Spanish track): word table
+                     filtered by topic and proficiency; hosts the flashcards
+    tarjetas.rs      Tilde's flashcards (the notebook's second tab)
     explore.rs       dungeon exploration; owns Doc, the open TerminalScreen
                      and the open CodexView (drawn on top of both)
     codex.rs         the Codex overlay: page list + page + Doc's remark
     pause.rs         the pause menu overlay (ESC): settings, Codex, title, quit
+    floormap.rs      the map overlay (M): every floor, its rooms, room details
+                     (puzzles/lessons, boss) and fast travel to visited rooms
     study.rs         the "Read first" card: links to the room's Book sections,
                      their chapters and the whole Book (auto on new sections, R)
     quiz.rs          the bug quiz overlay: code, shuffled choices, explanation
@@ -88,6 +110,7 @@ content/
   codex/CCSS_slug.toml             one Codex page per concept tag (CC = chapter)
   bosses/fNN_name.toml             a boss: stage puzzle ids, taunts, reactions
   quizzes/floorNN/NNN_slug.toml    a bug quiz: predict the output / spot the error
+  espanol/lessons|quizzes/floorNN/ Spanish lessons and bug quizzes (docs/SPANISH.md)
 assets/fonts/        Grenze, Atkinson Hyperlegible Next, JetBrains Mono (Latin
                      subsets) + OFL licences, embedded with include_bytes!
 docs/design/         UI design spec (DESIGN.md, SCREENS.md) + mockup PNGs
@@ -95,7 +118,7 @@ tests/
   puzzles.rs         validates ALL content against the real compiler
 examples/
   export_audio.rs    render music + SFX to WAV and print a loudness/loop analysis
-docs/                DESIGN, CURRICULUM, ARCHITECTURE, ROADMAP, WEB
+docs/                DESIGN, CURRICULUM, SPANISH, ARCHITECTURE, ROADMAP, WEB
 .claude/skills/      workflows for Claude sessions
 ```
 
@@ -139,6 +162,12 @@ loop {
 |---|---|
 | `TLOR_SCENE=study` (+ `TLOR_ROOM`) | The "Read first" card for that room, every section new. Other dev scenes mark all sections seen so the card stays away |
 | `TLOR_SCENE=explore\|explore-near\|terminal\|terminal-error\|terminal-tests\|terminal-solved` | Start in floor 1; `terminal*` opens a terminal, the suffixed ones also compile starter/solution |
+| `TLOR_SCENE=boss-beaten` (+ `TLOR_ROOM`) | The boss room with every round won (defeat pose) |
+| `TLOR_TRACK=spanish` | Play the Spanish track (`TLOR_ROOM` then names an `es…` room) |
+| `TLOR_SCENE=leccion\|leccion-right\|leccion-wrong\|leccion-type` | Spanish: open station `TLOR_STATION` at exercise `TLOR_EXERCISE` (notes if unset), answered or with `TLOR_TEXT` typed |
+| `TLOR_SCENE=rank-up` (+ `TLOR_XP=350`) | the level-up banner; `TLOR_XP` alone sets the track's XP in any scene |
+| `TLOR_SCENE=tarjetas` (+ `TLOR_FLIP=1`) | Spanish: flashcards with every word met |
+| `TLOR_SCENE=cuaderno` (+ `TLOR_TOPIC=Food`, `TLOR_BAND=learning`) | Spanish: the notebook's word table, filtered (the filters also pick the `tarjetas` deck) |
 | `TLOR_HINTS=n` | Reveal n hints in the opened terminal |
 | `TLOR_SAVE=1` / `TLOR_NO_SAVE=1` | Force saving on (even in dev scenes) / off |
 | `TLOR_DATA_DIR=dir` | Where the desktop save lives |

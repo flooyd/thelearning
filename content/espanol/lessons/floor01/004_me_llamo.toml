@@ -1,0 +1,55 @@
+id = "es01-004-me-llamo"
+title = "Me llamo..."
+title_en = "My name is..."
+floor = 1
+topic = "Names"
+xp = 20
+notes = """
+Introducing yourself: **me llamo Lupita**. Literally, "I call myself Lupita".
+
+To ask: **¿cómo te llamas?**, "how do you call yourself?"
+
+Meeting someone? Say **mucho gusto** (a lot of pleasure!). They answer **igualmente**: likewise.
+"""
+words = [
+    { es = "me llamo", en = "my name is", note = "I call myself" },
+    { es = "¿cómo te llamas?", en = "what's your name?" },
+    { es = "mucho gusto", en = "nice to meet you" },
+    { es = "igualmente", en = "likewise" },
+    { es = "yo", en = "I" },
+    { es = "tú", en = "you", note = "to a friend" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **My name is Lupita.**"
+answers = ["Me llamo Lupita.", "Yo me llamo Lupita.", "Soy Lupita.", "Mi nombre es Lupita."]
+
+[[exercises]]
+kind = "choose"
+prompt = "Someone says **mucho gusto**. You reply..."
+choices = ["Igualmente.", "Lo siento.", "Hasta luego."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "Ask someone's name."
+sentence = "¿Cómo te ___?"
+answers = ["llamas"]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Me llamo** literally means..."
+choices = ["I call myself", "I like my", "I have a name"]
+answer = 0
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Hello, my name is Tilde.**"
+words = ["Hola,", "me", "llamo", "Tilde."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What's your name?**"
+answers = ["¿Cómo te llamas?", "¿Cuál es tu nombre?"]
+hint = "¿Cómo te ...? Remember the accent on cómo."

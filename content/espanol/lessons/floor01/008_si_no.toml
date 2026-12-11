@@ -1,0 +1,54 @@
+id = "es01-008-si-no"
+title = "Sí y no"
+title_en = "Yes and no"
+floor = 1
+topic = "Yes & no"
+xp = 20
+notes = """
+**Sí** (yes) has an accent. Without it, **si** means "if"!
+
+**No** means both "no" and "not", and it goes right before the verb: **no hay gatos**, there are no cats.
+
+Join ideas with **y** (and) and **pero** (but).
+"""
+words = [
+    { es = "sí", en = "yes" },
+    { es = "no", en = "no, not" },
+    { es = "y", en = "and" },
+    { es = "pero", en = "but" },
+    { es = "también", en = "also, too" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**No hay llaves** means..."
+choices = ["There are no keys.", "There are keys.", "No, keys."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **yes**"
+answers = ["sí"]
+hint = "Accent on the i, or it means \"if\"."
+
+[[exercises]]
+kind = "fill"
+prompt = "There are cats and keys."
+sentence = "Hay gatos ___ llaves."
+answers = ["y"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are no cats.**"
+answers = ["No hay gatos."]
+
+[[exercises]]
+kind = "choose"
+prompt = "Which one means **if**?"
+choices = ["sí", "si"]
+answer = 1
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Yes, there are three keys.**"
+words = ["Sí,", "hay", "tres", "llaves."]

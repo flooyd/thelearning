@@ -1,0 +1,22 @@
+id = "q05-004-question-in-unit-fn"
+floor = 5
+book = "9.2"
+concepts = ["question-mark"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn show(text: &str) {
+    let n: i32 = text.parse()?;
+    println!("{n}");
+}
+
+fn main() {
+    show("5");
+}
+'''
+choices = ["`?` needs `show` to return a `Result` or `Option`", "`n` should be a `u32`", "`show` must be called with `&String`"]
+answer = 0
+error_line = 2
+explanation = """
+`?` returns the error from the function, but `show` returns `()`: there's nowhere for the error to go (E0277). Return a `Result`, or `match` instead.
+"""

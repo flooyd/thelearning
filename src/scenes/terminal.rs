@@ -102,6 +102,11 @@ pub struct TerminalScreen {
     quip: Option<(String, f32)>,
     /// Set when this terminal is a boss fight: the boss replaces Ferris.
     boss: Option<BossFight>,
+    /// A rematch with a beaten boss: start from the starter, keep the
+    /// saved draft, no XP; a pass still reports `Solved`.
+    rematch: bool,
+    /// Passed since opening (rematch: the boss kneels, the bar drops).
+    won: bool,
     /// Editor revision last copied into `gs.drafts` (and so autosaved).
     synced_rev: u64,
     /// Revision seen last frame, and seconds since it changed: drafts are
@@ -139,6 +144,8 @@ impl TerminalScreen {
             flash: 0.0,
             quip: Some(("Let's crack this one!".into(), 2.5)),
             boss: None,
+            rematch: false,
+            won: false,
             synced_rev: rev,
             last_rev: rev,
             edit_idle: 0.0,
@@ -146,10 +153,22 @@ impl TerminalScreen {
         }
     }
 
+    /// This boss stage again, for fun: from the starter code, and nothing
+    /// it does touches the save (drafts, XP, progress).
+    pub fn open_rematch(b: &Boss, stage: usize, gs: &GameState) -> Self {
+        let mut t = Self::open_boss(b, stage, gs);
+        t.rematch = true;
+        let starter = gs.puzzles[&b.stages[stage].puzzle].starter.clone();
+        t.editor.buffer.set_text(&starter);
+        t.synced_rev = t.editor.buffer.revision();
+        t.last_rev = t.synced_rev;
+        t
+    }
+
     /// Copy the editor's text into `gs.drafts` (and mark the save dirty).
     fn sync_draft(&mut self, gs: &mut GameState) {
         let rev = self.editor.buffer.revision();
-        if rev != self.synced_rev {
+        if rev != self.synced_rev && !self.rematch {
             gs.drafts
                 .insert(self.puzzle_id.clone(), self.editor.buffer.text());
             gs.save.dirty = true;
@@ -250,8 +269,9 @@ impl TerminalScreen {
         self.mascot.update(dt, Vec2::ZERO, 1.0);
         if let Some(f) = &mut self.boss {
             // Kneels once the final stage (this one) is solved.
+            let won = !self.rematch || self.won;
             let beaten = boss::find(gs, &f.boss_id).is_some_and(|b| {
-                b.defeated(gs) && b.stages.last().is_some_and(|s| s.puzzle == self.puzzle_id)
+                won && b.defeated(gs) && b.stages.last().is_some_and(|s| s.puzzle == self.puzzle_id)
             });
             f.pose.update(dt, beaten);
         }
@@ -287,7 +307,12 @@ impl TerminalScreen {
                     );
                     self.particles
                         .burst(MASCOT, 30, 380.0, &[FERRIS_LIGHT, WARN_GOLD]);
-                    if gs.solved.insert(self.puzzle_id.clone()) {
+                    if self.rematch {
+                        if !self.won {
+                            event = Some(TerminalEvent::Solved);
+                        }
+                        self.won = true;
+                    } else if gs.solved.insert(self.puzzle_id.clone()) {
                         // No hints revealed: this counts toward Codex mastery.
                         if gs.hints_revealed.get(&self.puzzle_id).copied().unwrap_or(0) == 0 {
                             gs.clean.insert(self.puzzle_id.clone());
@@ -456,7 +481,11 @@ impl TerminalScreen {
 
     pub fn draw(&self, gs: &GameState) {
         let p = self.puzzle(gs);
-        let solved = gs.solved.contains(&self.puzzle_id);
+        let solved = if self.rematch {
+            self.won
+        } else {
+            gs.solved.contains(&self.puzzle_id)
+        };
         draw_rectangle(0.0, 0.0, view::W, view::H, with_alpha(VOID, 0.82));
         ui::plate(PANEL.x, PANEL.y, PANEL.w, PANEL.h, 6.0, true);
 
@@ -516,7 +545,11 @@ impl TerminalScreen {
                 ERROR_RED,
             );
             // Health bar after the title.
-            let health = boss::find(gs, &f.boss_id).map_or(1.0, |b| b.health(gs));
+            let health = if self.rematch {
+                1.0 - (n - 1 + usize::from(self.won)) as f32 / total as f32
+            } else {
+                boss::find(gs, &f.boss_id).map_or(1.0, |b| b.health(gs))
+            };
             let x = LEFT_X + title.width + 24.0;
             let y = 52.0 + view::cap_height(32.0, Face::Heading) / 2.0;
             ui::progress_bar(x, y - 4.0, 180.0, 8.0, health, ERROR_RED);
@@ -544,7 +577,11 @@ impl TerminalScreen {
         // Right side, laid out right to left, centred on y=58.
         let cy = 58.0;
         let mut x = RIGHT_X;
-        let xp = format!("+{} XP", p.xp);
+        let xp = if self.rematch {
+            "Rematch · no XP".to_string()
+        } else {
+            format!("+{} XP", p.xp)
+        };
         x -= ui::chip_width(&xp, false);
         ui::chip(&xp, WARN_GOLD, x, cy - 12.0, false);
         x -= 16.0;
@@ -886,7 +923,10 @@ impl TerminalScreen {
                 Tab::Problems => self.draw_problems(body, &diags),
                 Tab::Tests => scrolled(body, scroll, tests_layout(o).1, |y| draw_tests(body, y, o)),
                 Tab::Output => {
-                    let v = output_view(p, o, verdict);
+                    let mut v = output_view(p, o, verdict);
+                    if let (true, OutputView::Solved { xp, .. }) = (self.rematch, &mut v) {
+                        *xp = 0;
+                    }
                     scrolled(body, scroll, v.content_h(body.h), |y| v.draw(body, y));
                 }
             }
@@ -1307,7 +1347,11 @@ impl OutputView {
                     TEXT_DIM,
                     Face::Body,
                 );
-                let xp = format!("+{xp} XP");
+                let xp = if *xp == 0 {
+                    "Rematch won".to_string()
+                } else {
+                    format!("+{xp} XP")
+                };
                 let xw = view::measure_face(&xp, 30.0, Face::Display).width;
                 view::text_face(&xp, x + w - xw, base, 30.0, WARN_GOLD, Face::Display);
                 let h = self.box_h(SOLVED_TOP, lines.len(), body.h);

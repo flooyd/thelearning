@@ -1,0 +1,106 @@
+id = "f05-008-name-the-fault"
+title = "Name the Fault"
+floor = 5
+book = "9.2"
+concepts = ["custom-errors", "result"]
+difficulty = 3
+xp = 25
+prompt = """
+"Error" isn't enough down here: the crew needs to know *what* went wrong.
+
+`parse_depth(text)` (after trimming) returns `Err(Fault::Blank)` for
+empty text, `Err(Fault::NotANumber)` if it won't parse as `u32`,
+`Err(Fault::TooDeep)` above 1000, and `Ok(depth)` otherwise.
+"""
+starter = '''
+#[derive(Debug)]
+enum Fault {
+    Blank,
+    NotANumber,
+    TooDeep,
+}
+
+fn parse_depth(text: &str) -> Result<u32, Fault> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", parse_depth(" 250 "));
+    println!("{:?}", parse_depth("deep"));
+}
+'''
+solution = '''
+#[derive(Debug)]
+enum Fault {
+    Blank,
+    NotANumber,
+    TooDeep,
+}
+
+fn parse_depth(text: &str) -> Result<u32, Fault> {
+    let text = text.trim();
+    if text.is_empty() {
+        return Err(Fault::Blank);
+    }
+    let depth: u32 = match text.parse() {
+        Ok(d) => d,
+        Err(_) => return Err(Fault::NotANumber),
+    };
+    if depth > 1000 {
+        return Err(Fault::TooDeep);
+    }
+    Ok(depth)
+}
+
+fn main() {
+    println!("{:?}", parse_depth(" 250 "));
+    println!("{:?}", parse_depth("deep"));
+}
+'''
+hints = [
+    "Check in order: trim, then empty? then parse, then too deep? Each failure is an early `return Err(...)`.",
+    "Turn the parse error into yours: `match text.parse() { Ok(d) => d, Err(_) => return Err(Fault::NotANumber) }`.",
+    "Finish with `if depth > 1000 { return Err(Fault::TooDeep); }` and `Ok(depth)`.",
+]
+lesson = """
+Your own error **enum** says exactly what can go wrong, and the caller
+can `match` on it to react differently to each case. Converting a
+library's error into yours (`Err(_) => return Err(Fault::NotANumber)`)
+keeps the details your caller cares about and drops the rest.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    fn fault(text: &str) -> &'static str {
+        match parse_depth(text) {
+            Ok(_) => "ok",
+            Err(Fault::Blank) => "blank",
+            Err(Fault::NotANumber) => "nan",
+            Err(Fault::TooDeep) => "deep",
+        }
+    }
+
+    #[test]
+    fn good_depths() {
+        assert!(matches_ok(parse_depth(" 250 "), 250));
+        assert!(matches_ok(parse_depth("1000"), 1000));
+        assert!(matches_ok(parse_depth("0"), 0));
+    }
+
+    fn matches_ok(r: Result<u32, Fault>, want: u32) -> bool {
+        match r {
+            Ok(d) => d == want,
+            Err(_) => false,
+        }
+    }
+
+    #[test]
+    fn each_fault_by_name() {
+        assert_eq!(fault(""), "blank");
+        assert_eq!(fault("   "), "blank");
+        assert_eq!(fault("deep"), "nan");
+        assert_eq!(fault("-3"), "nan");
+        assert_eq!(fault("1001"), "deep");
+    }
+'''

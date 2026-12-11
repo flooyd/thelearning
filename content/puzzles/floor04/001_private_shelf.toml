@@ -1,0 +1,49 @@
+id = "f04-001-private-shelf"
+title = "The Private Shelf"
+floor = 4
+book = "7.2"
+concepts = ["modules"]
+difficulty = 1
+xp = 15
+prompt = """
+The Archives keep their tools in **modules**. The `catalogue` module has
+a count of every scroll, but nobody outside it may ask.
+
+Let `main` call it, so it prints `The catalogue lists 412 scrolls`.
+"""
+starter = '''
+mod catalogue {
+    fn total_scrolls() -> u32 {
+        412
+    }
+}
+
+fn main() {
+    println!("The catalogue lists {} scrolls", catalogue::total_scrolls());
+}
+'''
+solution = '''
+mod catalogue {
+    pub fn total_scrolls() -> u32 {
+        412
+    }
+}
+
+fn main() {
+    println!("The catalogue lists {} scrolls", catalogue::total_scrolls());
+}
+'''
+hints = [
+    "Read the error (E0603): the function exists, but it's **private**.",
+    "Everything in a module is private to it unless marked public.",
+    "Write `pub fn total_scrolls`.",
+]
+lesson = """
+Items in a module are private by default: only that module (and its
+children) can use them. `pub` opens one item to the outside, so a module
+decides exactly what it shows the world. Book 7.2 and 7.3.
+"""
+
+[check]
+kind = "stdout"
+expected = "The catalogue lists 412 scrolls"

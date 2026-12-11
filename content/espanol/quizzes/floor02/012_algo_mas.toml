@@ -1,0 +1,9 @@
+id = "qes02-012-algo-mas"
+floor = 2
+after = "es02-012-en-la-tienda"
+
+[exercise]
+kind = "fill"
+prompt = "The bug sells you a lime: \"Anything else?\""
+sentence = "¿Algo ___?"
+answers = ["más"]

@@ -2,7 +2,7 @@ id = "f03-proving-grounds"
 name = "The Proving Grounds"
 next = "f03-golems-crucible"
 map = """
-###^#####^#####^###
+###^####<^#####^###
 #.................#
 #..a....@......b..#
 #....#.......#....#

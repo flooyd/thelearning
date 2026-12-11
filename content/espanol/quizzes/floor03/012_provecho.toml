@@ -1,0 +1,9 @@
+id = "qes03-012-provecho"
+floor = 3
+after = "es03-012-a-la-mesa"
+
+[exercise]
+kind = "choose"
+prompt = "Before eating, everyone says..."
+choices = ["¡Buen provecho!", "¡Buenas noches!", "¡Hasta luego!"]
+answer = 0

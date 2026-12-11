@@ -1,0 +1,20 @@
+id = "q05-007-main-result"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "result"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+use std::num::ParseIntError;
+
+fn main() -> Result<(), ParseIntError> {
+    let n: i32 = "12".parse()?;
+    println!("{n}");
+}
+'''
+choices = ["`main` can never return a `Result`", "`main` must end with `Ok(())`", "`n` needs a type annotation"]
+answer = 1
+error_line = 3
+explanation = """
+`main` now promises a `Result`, but its last expression is `println!`, which is `()`. End with `Ok(())` (E0308).
+"""

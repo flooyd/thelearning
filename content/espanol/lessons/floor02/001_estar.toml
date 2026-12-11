@@ -1,0 +1,59 @@
+id = "es02-001-estar"
+title = "¿Dónde está?"
+title_en = "Where is it?"
+floor = 2
+topic = "Estar"
+xp = 20
+notes = """
+Spanish has **two** verbs for "to be". You know **ser**: what something *is* (**soy Lupita**). The other is **estar**: *where* something is, and *how* it is right now.
+
+You've used it since day one: **¿cómo estás?** is estar.
+
+**estoy** I am · **estás** you are · **está** he, she, it is · **están** they are.
+
+**Aquí** is here, **allí** is there: **el gato está allí**.
+"""
+words = [
+    { es = "estar", en = "to be", note = "where, and how right now" },
+    { es = "estoy", en = "I am" },
+    { es = "estás", en = "you are" },
+    { es = "está", en = "he is, she is, it is" },
+    { es = "están", en = "they are" },
+    { es = "aquí", en = "here" },
+    { es = "allí", en = "there" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Estoy aquí** means..."
+choices = ["I am here.", "I am there.", "She is here."]
+answer = 0
+
+[[exercises]]
+kind = "fill"
+prompt = "The cat is there."
+sentence = "El gato ___ allí."
+answers = ["está"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I am here.**"
+answers = ["Estoy aquí.", "Yo estoy aquí."]
+hint = "Estar for where you are. Aquí has an accent on the i."
+
+[[exercises]]
+kind = "choose"
+prompt = "**¿Cómo estás?** uses which verb?"
+choices = ["ser", "estar"]
+answer = 1
+explain = "How you are right now is a state, so it's **estar**: **estás**."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The dog is there.**"
+answers = ["El perro está allí."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The key is here.**"
+words = ["La", "llave", "está", "aquí."]

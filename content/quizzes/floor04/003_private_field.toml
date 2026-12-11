@@ -1,0 +1,28 @@
+id = "q04-003-private-field"
+floor = 4
+book = "7.3"
+concepts = ["modules"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+mod archive {
+    pub struct Tome {
+        pub title: String,
+        pages: u32,
+    }
+}
+
+fn main() {
+    let t = archive::Tome {
+        title: String::from("Maps"),
+        pages: 40,
+    };
+    println!("{}", t.title);
+}
+'''
+choices = ["`title` must be a `&str`", "`main` can't set the private field `pages`", "`Tome` needs `#[derive(Debug)]`"]
+answer = 1
+error_line = 11
+explanation = """
+Outside `archive`, a struct with a private field can't be built by hand (E0451). That's what a `pub fn new` is for.
+"""

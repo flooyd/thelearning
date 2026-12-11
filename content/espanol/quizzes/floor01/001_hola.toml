@@ -1,0 +1,9 @@
+id = "qes01-001-hola"
+floor = 1
+after = "es01-001-hola"
+
+[exercise]
+kind = "choose"
+prompt = "A bug blocks the way! It's night. Greet it:"
+choices = ["Buenos días", "Buenas noches", "Adiós"]
+answer = 1

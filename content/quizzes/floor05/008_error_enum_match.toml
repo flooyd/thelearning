@@ -1,0 +1,32 @@
+id = "q05-008-error-enum-match"
+floor = 5
+book = "9.2"
+concepts = ["custom-errors"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+#[derive(Debug)]
+enum Fault {
+    Blank,
+    TooDeep(u32),
+}
+
+fn check(d: u32) -> Result<u32, Fault> {
+    if d == 0 {
+        Err(Fault::Blank)
+    } else if d > 100 {
+        Err(Fault::TooDeep(d))
+    } else {
+        Ok(d)
+    }
+}
+
+fn main() {
+    println!("{:?}", check(250));
+}
+'''
+choices = ["Err(TooDeep(250))", "TooDeep", "Err(Blank)"]
+answer = 0
+explanation = """
+`{:?}` prints the whole value: the `Err` wrapper, the variant and its data. Error variants can carry details, like the bad depth.
+"""

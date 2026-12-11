@@ -1,0 +1,8 @@
+id = "qes01-010-eres"
+floor = 1
+after = "es01-012-ser"
+
+[exercise]
+kind = "order"
+prompt = "Tell it the truth: **You are a bug.**"
+words = ["Eres", "un", "bicho."]

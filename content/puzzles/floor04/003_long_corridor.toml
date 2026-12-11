@@ -1,0 +1,68 @@
+id = "f04-003-long-corridor"
+title = "The Long Corridor"
+floor = 4
+book = "7.4"
+concepts = ["use"]
+difficulty = 2
+xp = 20
+prompt = """
+The shelf tools live deep in the archive: `archive::east_wing::shelves`.
+`main` calls them by their short names and can't find them.
+
+Bring them into scope with `use`, so it prints `7 shelves of Maps`.
+"""
+starter = '''
+mod archive {
+    pub mod east_wing {
+        pub mod shelves {
+            pub fn count() -> u32 {
+                7
+            }
+
+            pub fn label() -> String {
+                String::from("Maps")
+            }
+        }
+    }
+}
+
+fn main() {
+    println!("{} shelves of {}", count(), label());
+}
+'''
+solution = '''
+mod archive {
+    pub mod east_wing {
+        pub mod shelves {
+            pub fn count() -> u32 {
+                7
+            }
+
+            pub fn label() -> String {
+                String::from("Maps")
+            }
+        }
+    }
+}
+
+use archive::east_wing::shelves::{count, label};
+
+fn main() {
+    println!("{} shelves of {}", count(), label());
+}
+'''
+hints = [
+    "E0425: `count` isn't in scope in `main`. Its full path is `archive::east_wing::shelves::count`.",
+    "A `use` line at the top level makes a path available by its last name.",
+    "`use archive::east_wing::shelves::{count, label};` brings both at once.",
+]
+lesson = """
+`use` creates a shortcut to a path. The idiom: bring a function's
+**parent module** into scope (`use ...::shelves;` then `shelves::count()`)
+so it's clear where it comes from; bring structs and enums in by name.
+Book 7.4.
+"""
+
+[check]
+kind = "stdout"
+expected = "7 shelves of Maps"

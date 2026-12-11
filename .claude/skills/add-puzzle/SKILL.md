@@ -25,6 +25,14 @@ dungeon.
    - `Option`/`match` before 6.x
    Hidden tests count too: use plain `assert_eq!` on simple values.
    If a puzzle needs a later feature, either rewrite it or move it later.
+   Traps that bit earlier floors (see ROADMAP Log):
+   - ch ≤ 8: no closures anywhere, including hidden tests. Take `&Vec<T>`
+     parameters as the Book's 8.x examples do.
+   - ch 9: no `collect`, no `map_err`; compare errors with `match` in
+     tests unless the starter derives `PartialEq`.
+   - before 11.x: no `#[should_panic]` in hidden tests.
+   - Floor-wide rules go in every puzzle's `forbid` (floor 5 forbids
+     `unwrap(`, `expect(` and `panic!`).
 
 ## 2. Write the TOML
 
@@ -104,6 +112,8 @@ the prompt. Mind substrings: `forbid = ["match"]` also bans `rematch`.
   quadratic.
 - **Single file, std only.** There are no external crates. For `rand`-like
   needs, use fixed values (or `support` code once it exists; see ROADMAP).
+- **Latin-1 text only** in prompts, hints and lessons: "√", "→" and emoji
+  render as boxes (a content test rejects them). Use `sqrt`, `->`, `»`.
 
 ## 4. Validate (required)
 
@@ -133,7 +143,8 @@ rustc --edition 2024 /tmp/p/main.rs -o /tmp/p/out
 Every concept tag needs a page in `content/codex/` (Doc's encyclopedia), or
 `tests/puzzles.rs` fails. Reuse an existing tag when the idea is the same.
 For a new one, add `content/codex/CCSS_slug.toml` (CC = Book chapter, SS =
-a running number, so files sort in Book order):
+a running number, so files sort in Book order; within a chapter they must
+sort by section, so an 8.1 DSA page comes before 8.2's pages):
 
 ```toml
 id = "references"            # = the concept tag; permanent (saves use it)

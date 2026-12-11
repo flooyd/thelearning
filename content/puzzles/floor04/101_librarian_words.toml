@@ -1,0 +1,75 @@
+id = "f04-101-librarian-words"
+title = "The Librarian's Words"
+floor = 4
+book = "8.2"
+concepts = ["strings", "vectors"]
+difficulty = 4
+xp = 40
+prompt = """
+The Librarian indexes every word, but punctuation gets in the way.
+A **word** is a run of letters; anything else separates words.
+
+`words(line)` returns them lowercased: `"The cat's hat!"` gives
+`["the", "cat", "s", "hat"]`. Text is ASCII.
+"""
+starter = '''
+fn words(line: &str) -> Vec<String> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", words("The cat's hat!"));
+}
+'''
+solution = '''
+fn words(line: &str) -> Vec<String> {
+    let mut out = Vec::new();
+    let mut current = String::new();
+    for c in line.chars() {
+        if c.is_ascii_alphabetic() {
+            current.push(c.to_ascii_lowercase());
+        } else if !current.is_empty() {
+            out.push(current);
+            current = String::new();
+        }
+    }
+    if !current.is_empty() {
+        out.push(current);
+    }
+    out
+}
+
+fn main() {
+    println!("{:?}", words("The cat's hat!"));
+}
+'''
+hints = [
+    "Build the current word in a `String`; on a non-letter, push it to the list (if it's not empty) and start a new one.",
+    "`c.is_ascii_alphabetic()` tests a letter; `c.to_ascii_lowercase()` lowers it.",
+    "After the loop, the last word may still be in `current`: push it too.",
+]
+lesson = """
+That's a **tokenizer**: walk the characters, grow a token, emit it at a
+boundary, and don't forget the last one. Moving `current` into the `Vec`
+and starting a fresh `String` avoids any copying.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn splits_and_lowers() {
+        assert_eq!(words("The cat's hat!"), vec!["the", "cat", "s", "hat"]);
+    }
+
+    #[test]
+    fn many_separators() {
+        assert_eq!(words("--ink,,quill  & scroll."), vec!["ink", "quill", "scroll"]);
+    }
+
+    #[test]
+    fn no_words() {
+        assert!(words("").is_empty());
+        assert!(words("42 ... !").is_empty());
+    }
+'''

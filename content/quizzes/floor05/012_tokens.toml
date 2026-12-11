@@ -1,0 +1,23 @@
+id = "q05-012-tokens"
+floor = 5
+book = "9.2"
+concepts = ["parsing"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let b = "12+3".as_bytes();
+    let mut n = 0;
+    let mut i = 0;
+    while i < b.len() && b[i].is_ascii_digit() {
+        n = n * 10 + (b[i] - b'0') as u32;
+        i += 1;
+    }
+    println!("{n} then {}", b[i] as char);
+}
+'''
+choices = ["1 then 2", "12 then +", "123 then +"]
+answer = 1
+explanation = """
+The inner loop reads digits until a non-digit: '1' then '2' make 12, and it stops at '+'. That's how a tokenizer reads a number.
+"""

@@ -1,0 +1,44 @@
+id = "f04-009-wing-sign"
+title = "The Wing Sign"
+floor = 4
+book = "8.2"
+concepts = ["strings"]
+difficulty = 2
+xp = 20
+prompt = """
+The sign painter joins strings with `+`... and then can't use `wing`
+any more. Why?
+
+Fix it so it prints `East Wing: Map Room (wing East)`.
+"""
+starter = '''
+fn main() {
+    let wing = String::from("East");
+    let room = String::from("Map Room");
+    let sign = wing + " Wing: " + &room;
+    println!("{sign} (wing {wing})");
+}
+'''
+solution = '''
+fn main() {
+    let wing = String::from("East");
+    let room = String::from("Map Room");
+    let sign = format!("{wing} Wing: {room}");
+    println!("{sign} (wing {wing})");
+}
+'''
+hints = [
+    "E0382: `+` takes ownership of the `String` on its left, so `wing` is moved.",
+    "`format!` works like `println!` but returns a `String`, and only borrows what it uses.",
+    "`let sign = format!(\"{wing} Wing: {room}\");`",
+]
+lesson = """
+`a + &b` takes `a`, appends `b` and hands back the same buffer: fast,
+but `a` is gone. `format!` builds a fresh `String` and borrows
+everything, so it's the clearer choice for joining several pieces.
+Book 8.2.
+"""
+
+[check]
+kind = "stdout"
+expected = "East Wing: Map Room (wing East)"

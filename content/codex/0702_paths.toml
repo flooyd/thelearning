@@ -1,0 +1,27 @@
+id = "paths"
+title = "Paths"
+book = "7.3"
+summary = "Name an item by where it lives: `crate::a::b`, or relative with `super::`."
+body = """
+A path names an item through the module tree, with `::` between levels. An **absolute** path starts at the crate root: `crate::returns::late_fee`. A **relative** path starts where you are: `returns::late_fee`, or `super::fine` for the parent module.
+
+`super` is like `..` in a file path. It keeps working when a module and its parent move together.
+
+Every module on the way must be visible to you: a `pub fn` inside a private module is still out of reach from outside.
+"""
+example = """
+fn fine(days: u32) -> u32 {
+    days * 2
+}
+
+mod returns {
+    pub fn late_fee(days: u32) -> u32 {
+        super::fine(days) + 1
+    }
+}
+
+fn main() {
+    println!("{}", crate::returns::late_fee(5));
+}
+"""
+doc_says = "`super::` is the stairs up one floor. Handy, and it never gets lost."

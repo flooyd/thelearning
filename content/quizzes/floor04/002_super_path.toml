@@ -1,0 +1,26 @@
+id = "q04-002-super-path"
+floor = 4
+book = "7.3"
+concepts = ["paths"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn shelf() -> u32 {
+    3
+}
+
+mod wing {
+    pub fn shelves() -> u32 {
+        super::shelf() * 4
+    }
+}
+
+fn main() {
+    println!("{}", wing::shelves());
+}
+'''
+choices = ["3", "12", "It doesn't compile: `shelf` is private"]
+answer = 1
+explanation = """
+A child module can use its parent's private items: `super::shelf()` is 3, times 4 is 12.
+"""

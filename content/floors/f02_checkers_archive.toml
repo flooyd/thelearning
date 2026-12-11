@@ -3,7 +3,7 @@ name = "The Checker's Archive"
 boss = "f02-borrow-checker"
 next = "f03-forge-gate"
 map = """
-###^#####^#####^###
+###^####<^#####^###
 #.................#
 #........@........#
 #.................#

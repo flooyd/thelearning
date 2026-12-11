@@ -1,4 +1,7 @@
 use super::codex::CodexView;
+use super::cuaderno::Notebook;
+use super::floormap::{FloorMap, MapAction};
+use super::leccion::{LessonEvent, LessonScreen};
 use super::pause::{PauseAction, PauseMenu};
 use super::quiz::{QuizOutcome, QuizView};
 use super::study::StudyCard;
@@ -8,7 +11,8 @@ use crate::abilities::{self, Ability};
 use crate::art::particles::Particles;
 use crate::art::tiles::Theme;
 use crate::art::{
-    BossPose, DocPose, FerrisPose, Mood, draw_boss, draw_doc, draw_ferris, palette::*, tiles,
+    BossPose, DocPose, FerrisPose, LupitaPose, Mood, TildePose, draw_boss, draw_doc, draw_ferris,
+    draw_lupita, draw_tilde, palette::*, tiles,
 };
 use crate::art::{BugPose, draw_bug};
 use crate::audio::{self, Sfx};
@@ -16,8 +20,10 @@ use crate::boss::{self, Boss};
 use crate::codex;
 use crate::companion::{Follower, Speech};
 use crate::fx;
+use crate::rank::Rank;
 use crate::ui;
 use crate::view::{self, Face};
+use crate::world::graph;
 use crate::world::{FIRST_ROOM, Gates, Room, TILE, Tile};
 use macroquad::prelude::*;
 
@@ -32,7 +38,19 @@ pub struct ExploreScene {
     ferris: FerrisPose,
     time: f32,
     open: Option<TerminalScreen>,
+    /// The open Spanish lesson (or Spanish boss round, or Spanish bug
+    /// quiz: then with the bug's index).
+    leccion: Option<LessonScreen>,
+    leccion_bug: Option<usize>,
+    /// Tilde's flashcards (Tab on the Spanish track).
+    tarjetas: Option<Notebook>,
+    /// On the Spanish track the player is Lupita (Ferris's position and
+    /// physics, her look) and the companion is Tilde (Doc's follower).
+    lupita_pose: LupitaPose,
+    tilde_pose: TildePose,
     banner: Option<Banner>,
+    /// The level last announced (`None` until the first frame).
+    rank_seen: Option<u32>,
     /// Seconds since Ferris first moved (fades the controls hint), if ever.
     moved: Option<f32>,
     /// Doc, the companion: where it hovers, how it looks, what it's saying.
@@ -47,6 +65,8 @@ pub struct ExploreScene {
     study_checked: bool,
     /// The pause menu (ESC), over the dungeon.
     pause: Option<PauseMenu>,
+    /// The floor map (M).
+    map: Option<FloorMap>,
     /// Doc has introduced itself this visit.
     intro_said: bool,
     /// Seconds Ferris has stood still (Doc offers a tip after a while).
@@ -57,12 +77,22 @@ pub struct ExploreScene {
     fade: f32,
     /// Walking out through the door: seconds since, toward the next room.
     leaving: Option<f32>,
+    /// Which way out `leaving` is heading.
+    exit: Leave,
     /// The room's boss (if any): pose, and the fight's flow.
     boss_pose: BossPose,
     /// Seconds until the next boss stage loads (after one is beaten).
     next_stage: Option<f32>,
     /// The final stage fell: celebrate when the terminal closes.
     boss_beaten: bool,
+    /// A rematch with the beaten boss is on, at this stage. It's just for
+    /// fun: no XP, and the save's progress is untouched.
+    rematch: Option<usize>,
+    /// The boss pose has been set for the room (a boss beaten earlier
+    /// starts fallen, rather than replaying its defeat on every visit).
+    boss_settled: bool,
+    /// The rematch was just won (the banner says so).
+    rematch_won: bool,
     /// Ferris's clone (Clone ability), where it stands.
     clone: Option<Vec2>,
     clone_pose: FerrisPose,
@@ -106,6 +136,17 @@ const BUG_XP: u32 = 10;
 const BUG_RADIUS: f32 = 12.0;
 
 /// A roaming bug. Catch it (touch it) and it asks a quiz.
+/// A way out of a room.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Leave {
+    /// The exit door, to `next`.
+    Next,
+    /// The way back `<`, to the room this one is reached from.
+    Back,
+    /// A side passage, by index into `Room::exits`.
+    Side(usize),
+}
+
 struct Bug {
     pos: Vec2,
     vel: Vec2,
@@ -130,13 +171,18 @@ struct Banner {
 impl ExploreScene {
     /// The room the player is in (`gs.room`), or the first one.
     pub fn resume(gs: &GameState) -> Self {
-        let id = if gs.room.is_empty() {
-            FIRST_ROOM
+        let first = if gs.spanish() {
+            crate::spanish::FIRST_ROOM
         } else {
-            &gs.room
+            FIRST_ROOM
+        };
+        let id = if gs.room_id().is_empty() {
+            first
+        } else {
+            gs.room_id()
         };
         let room = Room::load_id(id)
-            .or_else(|_| Room::load_id(FIRST_ROOM))
+            .or_else(|_| Room::load_id(first))
             .expect("the first room should load");
         Self::new(room)
     }
@@ -148,8 +194,12 @@ impl ExploreScene {
         );
         let banner = Some(Banner {
             title: room.name.clone(),
-            subtitle: if room.boss.is_some() {
+            subtitle: if room.tiles_of(Tile::Door).next().is_none() {
+                "A side room: optional, and worth it".into()
+            } else if room.boss.is_some() {
                 "Defeat the boss to unbar the door".into()
+            } else if room.id.starts_with("es") {
+                "Finish every lesson to unbar the door".into()
             } else {
                 "Solve every terminal to unbar the door".into()
             },
@@ -163,7 +213,13 @@ impl ExploreScene {
             ferris: FerrisPose::default(),
             time: 0.0,
             open: None,
+            leccion: None,
+            leccion_bug: None,
+            tarjetas: None,
+            lupita_pose: LupitaPose::default(),
+            tilde_pose: TildePose::default(),
             banner,
+            rank_seen: None,
             moved: None,
             doc: Follower::new(pos),
             doc_pose: DocPose::default(),
@@ -172,14 +228,19 @@ impl ExploreScene {
             study: None,
             study_checked: false,
             pause: None,
+            map: None,
             intro_said: false,
             still: 0.0,
             tip: 0,
             fade: 1.0,
             leaving: None,
+            exit: Leave::Next,
             boss_pose: BossPose::default(),
             next_stage: None,
             boss_beaten: false,
+            rematch: None,
+            boss_settled: false,
+            rematch_won: false,
             clone: None,
             clone_pose: FerrisPose::default(),
             carrying: false,
@@ -197,6 +258,36 @@ impl ExploreScene {
             door_was: None,
             overlay_t: 1.0,
             hinted_bug: false,
+        }
+    }
+
+    /// `room`, standing at grid `at` instead of its spawn (walking back, or
+    /// into a side room).
+    pub fn arrive(room: Room, at: (i32, i32)) -> Self {
+        let mut s = Self::new(room);
+        s.pos = vec2(at.0 as f32 + 0.5, at.1 as f32 + 0.5) * TILE;
+        s.doc = Follower::new(s.pos);
+        s
+    }
+
+    /// The room `leave` leads to, and where to stand in it.
+    fn destination(&self, leave: Leave) -> Option<(Room, Option<(i32, i32)>)> {
+        match leave {
+            Leave::Next => {
+                let room = Room::load_id(self.room.next.as_deref()?).ok()?;
+                Some((room, None))
+            }
+            Leave::Side(i) => {
+                let room = Room::load_id(&self.room.exits.get(i)?.to).ok()?;
+                let at = graph::arrival_side(&room);
+                Some((room, Some(at)))
+            }
+            Leave::Back => {
+                let rooms = graph::all_rooms();
+                let (p, via) = graph::parent(&rooms, &self.room.id)?;
+                let at = graph::arrival_back(p, via);
+                Some((p.clone(), Some(at)))
+            }
         }
     }
 
@@ -276,6 +367,29 @@ impl ExploreScene {
     /// Bug `i` asks a quiz (`id`, or one that fits what Ferris has learned).
     pub fn open_quiz(&mut self, i: usize, gs: &GameState, id: Option<&str>) {
         let floor = room_floor(&self.room, gs);
+        if gs.spanish() {
+            let seed = rand::gen_range(0, 10_000);
+            let q = match id {
+                Some(id) => gs.es_quizzes.iter().find(|q| q.id == id),
+                None => crate::spanish::pick_quiz(
+                    &gs.es_quizzes,
+                    floor,
+                    &gs.solved,
+                    &gs.quizzes_done,
+                    seed,
+                ),
+            };
+            let Some(q) = q else {
+                self.bugs[i].cooldown = 5.0;
+                return;
+            };
+            self.speech = None;
+            self.vel = Vec2::ZERO;
+            self.leccion = Some(LessonScreen::open_bug(q, gs));
+            self.leccion_bug = Some(i);
+            self.overlay_t = 0.0;
+            return;
+        }
         let upto = taught_upto(gs);
         let seed = rand::gen_range(0, 10_000);
         let q = match id {
@@ -297,8 +411,7 @@ impl ExploreScene {
             QuizOutcome::Correct => {
                 gs.quizzes_done.insert(quiz_id);
                 gs.bugs_squashed.insert(self.bug_key(i));
-                gs.xp += BUG_XP;
-                gs.save.dirty = true;
+                gs.add_xp(BUG_XP);
                 self.bugs[i].squashed = Some(0.0);
                 self.bugs[i].vel = Vec2::ZERO;
                 let at = self.bugs[i].pos + self.camera_offset();
@@ -310,13 +423,21 @@ impl ExploreScene {
                 );
                 self.ferris.trigger_joy();
                 fx::shake(0.3);
-                self.say(format!("Squashed! **+{BUG_XP} XP**."));
+                self.say(if self.spanish() {
+                    format!("¡Aplastado! Squashed! **+{BUG_XP} XP**.")
+                } else {
+                    format!("Squashed! **+{BUG_XP} XP**.")
+                });
             }
             QuizOutcome::Wrong => {
                 self.bugs[i].flee = 2.5;
                 fx::shake(0.2);
                 self.bugs[i].cooldown = 6.0;
-                self.say("It got away! Bugs don't go far. Catch it again when you're ready.");
+                self.say(if self.spanish() {
+                    "¡Se escapó! It got away. Bichos don't go far: catch it again when you're ready."
+                } else {
+                    "It got away! Bugs don't go far. Catch it again when you're ready."
+                });
             }
             QuizOutcome::Fled => {
                 self.bugs[i].flee = 2.0;
@@ -474,12 +595,15 @@ impl ExploreScene {
             .and_then(|b| boss::find(gs, &b.boss_id))
     }
 
-    /// The boss track while an undefeated boss is in the room.
+    /// The boss track while an undefeated boss is in the room; each track
+    /// (Rust, Spanish) has its own pair.
     pub fn song(&self, gs: &GameState) -> audio::Song {
-        if self.room.boss.is_some() && !self.boss_defeated(gs) {
-            audio::Song::Boss
-        } else {
-            audio::Song::Explore
+        let boss = self.room.boss.is_some() && (!self.boss_defeated(gs) || self.rematch.is_some());
+        match (self.spanish(), boss) {
+            (false, false) => audio::Song::Explore,
+            (false, true) => audio::Song::Boss,
+            (true, false) => audio::Song::Fiesta,
+            (true, true) => audio::Song::Pinata,
         }
     }
 
@@ -497,27 +621,49 @@ impl ExploreScene {
         ))
     }
 
-    /// Close enough to the (unbeaten) boss to challenge it?
-    fn near_boss(&self, gs: &GameState) -> bool {
+    /// Close enough to the boss to challenge it (or, beaten, to a rematch)?
+    fn near_boss(&self) -> bool {
         let Some(b) = &self.room.boss else {
             return false;
         };
         let c = vec2((b.gx as f32 + 0.5) * TILE, (b.gy as f32 + 0.5) * TILE);
-        !self.boss_defeated(gs) && c.distance(self.pos) < INTERACT_DIST * 1.35
+        c.distance(self.pos) < INTERACT_DIST * 1.35
     }
 
-    /// Open the boss fight at its current stage.
+    /// Open the boss fight at its current stage; a beaten boss starts a
+    /// rematch from the first stage.
     pub fn open_boss(&mut self, gs: &mut GameState) {
         let Some(b) = self.boss(gs).cloned() else {
             return;
         };
-        let stage = b.current(gs);
+        if b.defeated(gs) && self.rematch.is_none() {
+            self.rematch = Some(0);
+        }
+        let stage = self.rematch.unwrap_or_else(|| b.current(gs));
+        if gs.lessons.contains_key(&b.stages[stage].puzzle) {
+            self.speech = None;
+            let l = if self.rematch.is_some() {
+                LessonScreen::open_rematch(&b, stage, gs)
+            } else {
+                LessonScreen::open_boss(&b, stage, gs)
+            };
+            if let Some(l) = l {
+                self.leccion = Some(l);
+                self.leccion_bug = None;
+                self.overlay_t = 0.0;
+            }
+            return;
+        }
         codex::unlock_for_puzzle(gs, &b.stages[stage].puzzle);
         if self.open.is_none() {
             self.mastered_before = codex::mastered(gs);
         }
         self.speech = None;
-        self.open = Some(TerminalScreen::open_boss(&b, stage, gs));
+        self.open = Some(if self.rematch.is_some() {
+            TerminalScreen::open_rematch(&b, stage, gs)
+        } else {
+            TerminalScreen::open_boss(&b, stage, gs)
+        });
         self.overlay_t = 0.0;
     }
 
@@ -560,14 +706,14 @@ impl ExploreScene {
             } else {
                 9.0
             };
-            let dust = tiles::theme(room_floor(&self.room, gs)).grout;
+            let dust = tiles::theme_for(self.spanish(), room_floor(&self.room, gs)).grout;
             self.world_fx.puff(self.pos + vec2(side, 24.0), 3, dust);
         }
     }
 
     /// Embers drifting up from the room's torches (or the vault's lanterns).
     fn embers(&mut self, dt: f32, gs: &GameState) {
-        let light = tiles::theme(room_floor(&self.room, gs)).light;
+        let light = tiles::theme_for(self.spanish(), room_floor(&self.room, gs)).light;
         for (gx, gy) in self.room.tiles_of(Tile::Torch) {
             if macroquad::rand::gen_range(0.0, 1.0) < dt * 1.4 {
                 let c = vec2(gx as f32 + 0.5, gy as f32 + 0.45) * TILE;
@@ -609,6 +755,22 @@ impl ExploreScene {
     }
 
     /// Open the pause menu.
+    pub fn room(&self) -> &Room {
+        &self.room
+    }
+
+    pub fn open_map(&mut self, gs: &GameState) {
+        self.vel = Vec2::ZERO;
+        self.map = Some(FloorMap::new(&self.room, gs));
+    }
+
+    /// Dev hook: the open map shows floor `floor` (1-based), card `card` picked.
+    pub fn debug_map(&mut self, floor: Option<usize>, card: Option<usize>) {
+        if let Some(m) = &mut self.map {
+            m.debug_show(floor, card);
+        }
+    }
+
     pub fn open_pause(&mut self) {
         self.vel = Vec2::ZERO;
         self.pause = Some(PauseMenu::new());
@@ -618,6 +780,11 @@ impl ExploreScene {
     /// Open Doc's encyclopedia, on page `focus` if given.
     pub fn open_codex(&mut self, gs: &mut GameState, focus: Option<&str>) {
         self.speech = None;
+        if self.spanish() {
+            self.tarjetas = Some(Notebook::open(gs));
+            self.overlay_t = 0.0;
+            return;
+        }
         self.codex = Some(CodexView::open(gs, focus));
         self.overlay_t = 0.0;
     }
@@ -643,7 +810,11 @@ impl ExploreScene {
         }
         if !self.intro_said && self.time > 3.2 && self.open.is_none() {
             self.intro_said = true;
-            if gs.codex_read.is_empty() {
+            if self.spanish() {
+                if gs.xp_es == 0 {
+                    self.say("¡Hola, Lupita! I'm **Tilde**, the little wave on the ñ. The Piñata Parlanchina gobbled up every word in this hacienda! Each **chalkboard** wins some back: walk up and press `E`. `Tab` opens my flashcards.");
+                }
+            } else if gs.codex_read.is_empty() {
                 self.say("Hi Ferris! I'm **Doc**, your pocket encyclopedia. Press `Tab` to open me any time.");
             }
         }
@@ -653,6 +824,25 @@ impl ExploreScene {
         } else {
             0.0
         };
+        if self.still > 14.0 && self.speech.is_none() && self.open.is_none() && self.spanish() {
+            self.still = 0.0;
+            // Tilde quizzes you on a word you've met (the weakest first).
+            let seed = self.tip as u64;
+            self.tip += 1;
+            if let Some(es) = crate::spanish::deck(&gs.vocab, 3, seed).get(self.tip % 3) {
+                let en = gs
+                    .lessons
+                    .values()
+                    .flat_map(|l| l.words.iter())
+                    .find(|w| &w.es == es)
+                    .map(|w| w.en.clone());
+                if let Some(en) = en {
+                    self.say(format!(
+                        "¿Te acuerdas? Remember **{es}**? It means \"{en}\". Say it out loud!"
+                    ));
+                }
+            }
+        }
         if self.still > 14.0 && self.speech.is_none() && self.open.is_none() {
             self.still = 0.0;
             let pages: Vec<_> = gs
@@ -666,6 +856,31 @@ impl ExploreScene {
                 self.say(format!("About **{}**: {}", e.title, e.doc_says));
             }
         }
+        let talking = self.speech.as_ref().is_some_and(Speech::typing);
+        let lp = &mut self.lupita_pose;
+        lp.time += dt;
+        lp.vx = self.vel.x;
+        lp.speed = self.vel.length();
+        if self.vel.x.abs() > 5.0 {
+            lp.look = self.vel.x.signum();
+        }
+        lp.mood = if self.ferris.joy > 0.3 {
+            Mood::Happy
+        } else {
+            Mood::Neutral
+        };
+        let tp = &mut self.tilde_pose;
+        tp.time += dt;
+        tp.talking = talking;
+        tp.vx = self.doc.vel.x;
+        tp.look = self.doc.facing(self.pos);
+        tp.mood = if self.ferris.joy > 0.3 {
+            Mood::Happy
+        } else if self.still > 10.0 {
+            Mood::Alert
+        } else {
+            Mood::Neutral
+        };
         let p = &mut self.doc_pose;
         p.time += dt;
         p.talking = self.speech.as_ref().is_some_and(Speech::typing);
@@ -739,6 +954,7 @@ impl ExploreScene {
         if let Some(m) = &mut self.moved {
             *m += dt;
         }
+        self.announce_rank(gs);
         // Fading out toward the next room: nothing else happens meanwhile.
         if let Some(t) = &mut self.leaving {
             *t += dt;
@@ -746,18 +962,24 @@ impl ExploreScene {
             self.ferris.update(dt, self.vel, SPEED);
             self.pos += self.vel * dt;
             if *t >= FADE_TIME
-                && let Some(next) = self.room.next.clone()
-                && let Ok(room) = Room::load_id(&next)
+                && let Some((room, at)) = self.destination(self.exit)
             {
-                gs.room = next;
-                gs.save.dirty = true;
-                let mut scene = ExploreScene::new(room);
+                gs.set_room(room.id.clone());
+                let mut scene = match at {
+                    Some(at) => ExploreScene::arrive(room, at),
+                    None => ExploreScene::new(room),
+                };
                 scene.intro_said = true; // Doc already said hello
                 scene.moved = self.moved;
                 // A new floor: announce it.
                 let floor = room_floor(&scene.room, gs);
-                if floor != room_floor(&self.room, gs)
-                    && let Some((name, line)) = crate::world::floor_intro(floor)
+                if self.exit == Leave::Next
+                    && floor != room_floor(&self.room, gs)
+                    && let Some((name, line)) = if gs.spanish() {
+                        crate::world::floor_intro_es(floor)
+                    } else {
+                        crate::world::floor_intro(floor)
+                    }
                 {
                     scene.banner = Some(Banner {
                         title: format!("Floor {floor}"),
@@ -795,7 +1017,16 @@ impl ExploreScene {
         self.embers(dt, gs);
         self.clone_pose.update(dt, Vec2::ZERO, SPEED);
         let beaten = self.room.boss.is_some() && self.boss_defeated(gs);
-        self.boss_pose.update(dt, beaten && self.open.is_none());
+        if !self.boss_settled {
+            // Beaten on an earlier visit: already down, no replayed defeat.
+            self.boss_settled = true;
+            if beaten {
+                self.boss_pose.defeat = 1.0;
+            }
+        }
+        // In a rematch it gets back up, until the last stage falls again.
+        let down = beaten && self.rematch.is_none() && self.open.is_none();
+        self.boss_pose.update(dt, down && self.leccion.is_none());
         self.particles.update(dt);
         if let Some((q, i)) = &mut self.quiz {
             self.ferris.update(dt, Vec2::ZERO, SPEED);
@@ -820,11 +1051,30 @@ impl ExploreScene {
             && self.open.is_none()
             && self.codex.is_none()
             && self.pause.is_none()
+            && self.map.is_none()
         {
             self.study_checked = true;
-            if gs.settings.read_first {
+            if gs.settings.read_first && !self.spanish() {
                 self.open_study(gs, true);
             }
+        }
+        if let Some(m) = &mut self.map {
+            self.ferris.update(dt, Vec2::ZERO, SPEED);
+            match m.update(dt) {
+                Some(MapAction::Close) => self.map = None,
+                Some(MapAction::Travel(id)) => {
+                    self.map = None;
+                    if let Ok(room) = Room::load_id(&id) {
+                        gs.set_room(id);
+                        let mut scene = ExploreScene::new(room);
+                        scene.intro_said = true;
+                        scene.moved = self.moved;
+                        return Some(Transition::To(Scene::Explore(Box::new(scene))));
+                    }
+                }
+                None => {}
+            }
+            return None;
         }
         if let Some(p) = &mut self.pause {
             match p.update(dt, gs) {
@@ -856,80 +1106,51 @@ impl ExploreScene {
             *t -= dt;
             if *t <= 0.0 {
                 self.next_stage = None;
-                if self.open.is_some() {
+                if self.open.is_some() || self.leccion.is_some() {
                     self.open_boss(gs);
                     clear_input_queue();
                 }
             }
+        }
+        if let Some(l) = &mut self.leccion {
+            self.ferris.update(dt, Vec2::ZERO, SPEED);
+            match l.update(dt, gs) {
+                Some(LessonEvent::Close) => {
+                    self.leccion = None;
+                    self.on_closed(gs);
+                }
+                Some(LessonEvent::Solved) => {
+                    let (id, boss_round) = (l.id.clone(), l.boss_id().is_some());
+                    self.on_solved(id, boss_round, gs);
+                }
+                Some(LessonEvent::Quiz(outcome)) => {
+                    let id = l.id.clone();
+                    self.leccion = None;
+                    if let Some(i) = self.leccion_bug.take() {
+                        self.finish_quiz(outcome, i, id, gs);
+                    }
+                }
+                None => {}
+            }
+            return None;
+        }
+        if let Some(t) = &mut self.tarjetas {
+            self.ferris.update(dt, Vec2::ZERO, SPEED);
+            if t.update(dt, gs) {
+                self.tarjetas = None;
+            }
+            return None;
         }
         if let Some(term) = &mut self.open {
             self.ferris.update(dt, Vec2::ZERO, SPEED);
             match term.update(dt, gs) {
                 Some(TerminalEvent::Close) => {
                     self.open = None;
-                    self.next_stage = None;
-                    clear_input_queue();
-                    if self.boss_beaten {
-                        self.boss_beaten = false;
-                        let (name, line) = self.boss(gs).map_or_else(Default::default, |b| {
-                            (b.name.clone(), b.doc_victory.clone())
-                        });
-                        self.banner = Some(Banner {
-                            title: format!("{name} is beaten"),
-                            subtitle: "The way out is open".into(),
-                            t: 4.0,
-                        });
-                        self.ferris.trigger_joy();
-                        audio::play(Sfx::Success);
-                        fx::shake(0.75);
-                        if let Some(f) = self.boss_feet() {
-                            let at = f + self.camera_offset() - vec2(0.0, TILE);
-                            self.particles.burst(
-                                at,
-                                60,
-                                520.0,
-                                &[WARN_GOLD, BONE, RUNE_GLOW, FERRIS_LIGHT],
-                            );
-                        }
-                        if !line.is_empty() {
-                            self.say(line);
-                        }
-                    } else if let Some(info) = self
-                        .just_solved
-                        .take()
-                        .and_then(|id| abilities::taught_by(&id))
-                    {
-                        self.banner = Some(Banner {
-                            title: format!("New ability: {}", info.name),
-                            subtitle: info.how.into(),
-                            t: 4.5,
-                        });
-                        self.ferris.trigger_joy();
-                        audio::play(Sfx::Success);
-                        let at = self.pos + self.camera_offset() - vec2(0.0, 20.0);
-                        self.particles
-                            .burst(at, 36, 340.0, &[RUNE_GLOW, BONE, FERRIS_LIGHT]);
-                        self.say(info.doc);
-                    } else if let Some(line) = self.newly_mastered(gs) {
-                        audio::play(Sfx::Hint);
-                        self.say(line);
-                    } else {
-                        self.announce_pages(gs);
-                    }
-                    self.just_solved = None;
+                    self.on_closed(gs);
                 }
                 Some(TerminalEvent::Solved) => {
-                    self.ferris.trigger_joy();
-                    self.just_solved = Some(term.puzzle_id.clone());
-                    if term.boss_id().is_some() {
-                        self.boss_pose.trigger_hit();
-                        fx::shake(0.45);
-                        if self.room.boss.is_some() && self.boss_defeated(gs) {
-                            self.boss_beaten = true;
-                        } else {
-                            self.next_stage = Some(2.6);
-                        }
-                    }
+                    let (id, boss_round) = (term.puzzle_id.clone(), term.boss_id().is_some());
+                    self.on_solved(id, boss_round, gs);
                 }
                 Some(TerminalEvent::OpenCodex) => {
                     let id = term.puzzle_id.clone();
@@ -952,10 +1173,14 @@ impl ExploreScene {
             self.open_pause();
             return None;
         }
+        if is_key_pressed(KeyCode::M) {
+            self.open_map(gs);
+            return None;
+        }
         if is_key_pressed(KeyCode::C) {
             self.use_clone(gs);
         }
-        if is_key_pressed(KeyCode::R) {
+        if is_key_pressed(KeyCode::R) && !self.spanish() {
             self.open_study(gs, false);
             return None;
         }
@@ -1010,9 +1235,25 @@ impl ExploreScene {
         }
         self.door_was = Some(open_now);
 
-        // Leaving through the door.
+        // Leaving through the door, a side passage or the way back.
+        let here = (
+            (self.pos.x / TILE).floor() as i32,
+            (self.pos.y / TILE).floor() as i32,
+        );
+        let way = match self.room.tile(here.0, here.1) {
+            Tile::Back => Some(Leave::Back),
+            Tile::Exit(i) => Some(Leave::Side(i)),
+            _ => None,
+        };
         let out = self.pos.y > self.room.height as f32 * TILE - TILE * 0.5 && open;
-        if out && self.room.next.is_some() {
+        if let Some(way) = way.filter(|&w| self.destination(w).is_some()) {
+            let (dx, dy) = graph::outward(&self.room, here);
+            self.exit = way;
+            self.leaving = Some(0.0);
+            self.vel = vec2(dx as f32, dy as f32) * SPEED * 0.6;
+            audio::play(Sfx::TerminalClose);
+        } else if out && self.room.next.is_some() {
+            self.exit = Leave::Next;
             self.leaving = Some(0.0);
             self.vel = vec2(0.0, SPEED * 0.6);
             audio::play(Sfx::TerminalClose);
@@ -1035,7 +1276,7 @@ impl ExploreScene {
                 self.use_pedestal(gs);
             } else if let Some(c) = self.near_chest(gs) {
                 self.open_chest(c, gs);
-            } else if self.near_boss(gs) {
+            } else if self.near_boss() {
                 self.open_boss(gs);
             } else {
                 audio::play(Sfx::Snap);
@@ -1044,10 +1285,158 @@ impl ExploreScene {
         None
     }
 
+    /// A new level since the last one announced: a banner, once nothing
+    /// else is on screen (it waits out terminals, lessons and banners).
+    fn announce_rank(&mut self, gs: &GameState) {
+        let rank = Rank::of(gs.track, gs.track_xp());
+        let Some(seen) = self.rank_seen else {
+            self.rank_seen = Some(rank.level);
+            return;
+        };
+        let busy = self.banner.is_some()
+            || self.open.is_some()
+            || self.leccion.is_some()
+            || self.leaving.is_some()
+            || self.boss_beaten;
+        if rank.level <= seen || busy {
+            return;
+        }
+        self.rank_seen = Some(rank.level);
+        let es = self.spanish();
+        let title = if es {
+            format!("¡Nivel {}!", rank.level)
+        } else {
+            format!("Level {}!", rank.level)
+        };
+        let subtitle = match (rank.new_title(gs.track), es) {
+            (true, true) => format!("Nuevo título: {} · {}", rank.title, rank.title_en),
+            (true, false) => format!("New title: {}", rank.title),
+            (false, _) => format!("{} · {} XP to the next level", rank.title, rank.need),
+        };
+        self.banner = Some(Banner {
+            title,
+            subtitle,
+            t: 4.0,
+        });
+        audio::play(Sfx::Success);
+        let at = self.pos + self.camera_offset() - vec2(0.0, 20.0);
+        let colors = if es {
+            [WARN_GOLD, BONE, ES_GREEN_LIGHT]
+        } else {
+            [WARN_GOLD, BONE, FERRIS_LIGHT]
+        };
+        self.particles.burst(at, 40, 380.0, &colors);
+    }
+
+    /// A terminal or lesson just closed: celebrate what happened in it.
+    fn on_closed(&mut self, gs: &GameState) {
+        self.next_stage = None;
+        // Walking away mid-rematch ends it: the boss falls back down.
+        self.rematch = None;
+        clear_input_queue();
+        if self.boss_beaten {
+            self.boss_beaten = false;
+            let (name, line) = self.boss(gs).map_or_else(Default::default, |b| {
+                (b.name.clone(), b.doc_victory.clone())
+            });
+            let again = std::mem::take(&mut self.rematch_won);
+            self.banner = Some(Banner {
+                title: if again {
+                    format!("{name} is beaten again")
+                } else {
+                    format!("{name} is beaten")
+                },
+                subtitle: if again {
+                    "Just for fun: the rematch is yours".into()
+                } else {
+                    "The way out is open".into()
+                },
+                t: 4.0,
+            });
+            self.ferris.trigger_joy();
+            audio::play(Sfx::Success);
+            fx::shake(0.75);
+            if let Some(f) = self.boss_feet() {
+                let at = f + self.camera_offset() - vec2(0.0, TILE);
+                self.particles
+                    .burst(at, 60, 520.0, &[WARN_GOLD, BONE, RUNE_GLOW, FERRIS_LIGHT]);
+            }
+            if !line.is_empty() {
+                self.say(line);
+            }
+        } else if let Some(info) = self
+            .just_solved
+            .take()
+            .and_then(|id| abilities::taught_by(&id))
+        {
+            self.banner = Some(Banner {
+                title: format!("New ability: {}", info.name),
+                subtitle: info.how.into(),
+                t: 4.5,
+            });
+            self.ferris.trigger_joy();
+            audio::play(Sfx::Success);
+            let at = self.pos + self.camera_offset() - vec2(0.0, 20.0);
+            self.particles
+                .burst(at, 36, 340.0, &[RUNE_GLOW, BONE, FERRIS_LIGHT]);
+            self.say(info.doc);
+        } else if self.spanish() {
+            // Tilde's notes stay in the lesson; nothing to announce.
+        } else if let Some(line) = self.newly_mastered(gs) {
+            audio::play(Sfx::Hint);
+            self.say(line);
+        } else {
+            self.announce_pages(gs);
+        }
+        self.just_solved = None;
+    }
+
+    /// A terminal's puzzle or a lesson was just solved (`boss_round`: one
+    /// of the room boss's stages).
+    fn on_solved(&mut self, id: String, boss_round: bool, gs: &GameState) {
+        self.ferris.trigger_joy();
+        self.just_solved = Some(id);
+        if boss_round {
+            self.boss_pose.trigger_hit();
+            fx::shake(0.45);
+            let last = match self.rematch {
+                Some(s) => {
+                    let len = self.boss(gs).map_or(0, |b| b.stages.len());
+                    self.rematch = (s + 1 < len).then_some(s + 1);
+                    self.rematch_won = s + 1 >= len;
+                    self.rematch_won
+                }
+                None => self.room.boss.is_some() && self.boss_defeated(gs),
+            };
+            if last {
+                self.boss_beaten = true;
+                if self.spanish() {
+                    // The piñata bursts; the scale spills its coins; the
+                    // pot's lid spins off.
+                    let id = self.room.boss.as_ref().map_or("", |b| b.boss_id.as_str());
+                    audio::play(match id {
+                        "es01-pinata" => Sfx::Candy,
+                        "es03-olla" => Sfx::LidOff,
+                        _ => Sfx::Coins,
+                    });
+                }
+            } else {
+                self.next_stage = Some(2.6);
+            }
+        }
+    }
+
     /// Open terminal `i` (index into the room's terminals). Meeting its
     /// puzzle unlocks the Codex pages for its concepts.
     pub fn open_terminal(&mut self, i: usize, gs: &mut GameState) {
         let id = self.room.terminals[i].puzzle_id.clone();
+        if gs.lessons.contains_key(&id) {
+            self.speech = None;
+            self.leccion = LessonScreen::open(&id, (i + 1, self.room.terminals.len()), gs);
+            self.leccion_bug = None;
+            self.overlay_t = 0.0;
+            return;
+        }
         let fresh = codex::unlock_for_puzzle(gs, &id);
         self.mastered_before = codex::mastered(gs);
         let mut term = TerminalScreen::open(&id, (i + 1, self.room.terminals.len()), gs);
@@ -1057,6 +1446,46 @@ impl ExploreScene {
         self.speech = None;
         self.open = Some(term);
         self.overlay_t = 0.0;
+    }
+
+    /// A Spanish room? (Spanish rooms' ids start with "es".)
+    fn spanish(&self) -> bool {
+        self.room.id.starts_with("es")
+    }
+
+    /// Dev hook: announce the current level as if just reached.
+    pub fn debug_rank_up(&mut self, gs: &GameState) {
+        self.banner = None;
+        self.rank_seen = Some(Rank::of(gs.track, gs.track_xp()).level - 1);
+    }
+
+    /// Dev hook: flip the open flashcard.
+    pub fn debug_flip(&mut self) {
+        if let Some(t) = &mut self.tarjetas {
+            t.debug_flip();
+        }
+    }
+
+    /// Dev hook: open the notebook, on the flashcards or filtered.
+    pub fn debug_notebook(
+        &mut self,
+        gs: &GameState,
+        cards: bool,
+        topic: Option<&str>,
+        band: Option<&str>,
+    ) {
+        let mut n = Notebook::open(gs);
+        n.debug_filter(topic, band);
+        if cards {
+            n.debug_cards(gs);
+        }
+        self.tarjetas = Some(n);
+        self.overlay_t = 0.0;
+    }
+
+    /// The open lesson, if any (dev hooks).
+    pub fn lesson_mut(&mut self) -> Option<&mut LessonScreen> {
+        self.leccion.as_mut()
     }
 
     pub fn busy(&self) -> bool {
@@ -1095,7 +1524,7 @@ impl ExploreScene {
             None
         };
 
-        let th = tiles::theme(room_floor(&self.room, gs));
+        let th = tiles::theme_for(self.spanish(), room_floor(&self.room, gs));
         self.draw_tiles(off, open, near, gs, th);
         self.world_fx.draw_at(off);
 
@@ -1116,6 +1545,9 @@ impl ExploreScene {
         actors.sort_by(|a, b| a.0.total_cmp(&b.0));
         for (_, who) in actors {
             match who {
+                0 if self.spanish() => {
+                    draw_lupita(self.pos + off + vec2(0.0, RADIUS), 0.8, &self.lupita_pose);
+                }
                 0 => {
                     draw_ferris(self.pos + off, 1.15, &self.ferris);
                     if self.carrying {
@@ -1125,6 +1557,7 @@ impl ExploreScene {
                         tiles::draw_relic(c, 10.0);
                     }
                 }
+                1 if self.spanish() => draw_tilde(self.doc.pos + off, 1.0, &self.tilde_pose),
                 1 => draw_doc(self.doc.pos + off, 1.0, &self.doc_pose),
                 i if i >= 10 => {
                     let b = &self.bugs[i - 10];
@@ -1152,13 +1585,18 @@ impl ExploreScene {
         }
         self.particles.draw();
         // The boss's pill floats above its head.
-        let boss_pill = (self.open.is_none() && near.is_none() && self.near_boss(gs))
+        let boss_pill = (self.open.is_none() && near.is_none() && self.near_boss())
             .then_some(self.room.boss.as_ref())
             .flatten()
             .and_then(|spot| {
                 let b = self.boss(gs)?;
                 let tile = off + vec2(spot.gx as f32, spot.gy as f32 - 2.1) * TILE;
-                Some((b.challenge.clone(), tile))
+                let label = if b.defeated(gs) {
+                    format!("Rematch: {}", b.name)
+                } else {
+                    b.challenge.clone()
+                };
+                Some((label, tile))
             });
         // Pedestal and chest pills.
         let thing_pill = (self.open.is_none() && near.is_none())
@@ -1170,9 +1608,9 @@ impl ExploreScene {
         let pill = near
             .and_then(|i| {
                 let t = &self.room.terminals[i];
-                let p = gs.puzzles.get(&t.puzzle_id)?;
+                let p = gs.station(&t.puzzle_id)?;
                 let tile = off + vec2(t.gx as f32, t.gy as f32) * TILE;
-                Some(pill_rect(&p.title, &format!("§{}", p.book), tile))
+                Some(pill_rect(p.title, &p.tag, tile))
             })
             .or_else(|| {
                 thing_pill
@@ -1205,6 +1643,12 @@ impl ExploreScene {
         if let Some(term) = &self.open {
             term.draw(gs);
         }
+        if let Some(l) = &self.leccion {
+            l.draw(gs);
+        }
+        if let Some(t) = &self.tarjetas {
+            t.draw(gs);
+        }
         if let Some(c) = &self.codex {
             c.draw(gs);
         }
@@ -1217,11 +1661,17 @@ impl ExploreScene {
         if let Some(p) = &self.pause {
             p.draw(gs);
         }
+        if let Some(m) = &self.map {
+            m.draw();
+        }
         view::zoom(1.0);
         let any = self.open.is_some()
+            || self.leccion.is_some()
+            || self.tarjetas.is_some()
             || self.codex.is_some()
             || self.quiz.is_some()
             || self.pause.is_some()
+            || self.map.is_some()
             || self.study.is_some();
         if any && e < 1.0 {
             draw_rectangle(
@@ -1254,6 +1704,10 @@ impl ExploreScene {
                         tiles::draw_wall(x, y, TILE, gx, gy, below_open, th);
                         tiles::draw_torch(x, y, TILE, self.time, gx, th);
                     }
+                    Tile::Back | Tile::Exit(_) => {
+                        let dir = graph::outward(&self.room, (gx, gy));
+                        tiles::draw_passage(x, y, TILE, dir, self.time, th);
+                    }
                     Tile::Door => {
                         if !open {
                             draw_rectangle(x + 4.0, y, TILE - 8.0, TILE, RUST_STAIN);
@@ -1265,7 +1719,11 @@ impl ExploreScene {
                     }
                     Tile::Terminal(i) => {
                         let solved = gs.solved.contains(&self.room.terminals[i].puzzle_id);
-                        tiles::draw_terminal(x, y, TILE, self.time, solved);
+                        if self.spanish() {
+                            tiles::draw_chalkboard(x, y, TILE, self.time, solved);
+                        } else {
+                            tiles::draw_terminal(x, y, TILE, self.time, solved);
+                        }
                     }
                     Tile::Plate => {
                         let down = if self.plate_pressed((gx, gy)) {
@@ -1296,7 +1754,25 @@ impl ExploreScene {
                     Tile::Torch => tiles::draw_torch_light(x, y, TILE, self.time, gx, th),
                     Tile::Terminal(i) => {
                         let solved = gs.solved.contains(&self.room.terminals[i].puzzle_id);
-                        tiles::draw_terminal_glow(x, y, TILE, self.time, solved, near == Some(i));
+                        if self.spanish() {
+                            tiles::draw_chalkboard_glow(
+                                x,
+                                y,
+                                TILE,
+                                self.time,
+                                solved,
+                                near == Some(i),
+                            );
+                        } else {
+                            tiles::draw_terminal_glow(
+                                x,
+                                y,
+                                TILE,
+                                self.time,
+                                solved,
+                                near == Some(i),
+                            );
+                        }
                     }
                     Tile::Pedestal if !self.carrying => {
                         let c = vec2(x + TILE / 2.0, y + TILE * 0.12);
@@ -1417,42 +1893,37 @@ impl ExploreScene {
 
     fn draw_hud(&self, gs: &GameState, open: bool) {
         // Plate: floor, room name, XP bar, terminal pips.
-        let (x, y, w, h) = (16.0, 16.0, 300.0, 76.0);
+        let (x, y, w, h) = (16.0, 16.0, 300.0, 104.0);
         ui::plate(x, y, w, h, 6.0, false);
         ui::eyebrow(&format!("Floor {}", self.floor(gs)), 32.0, 30.0, TEXT_DIM);
         view::text_top(&self.room.name, 32.0, 46.0, 26.0, BONE, Face::Heading);
 
-        let boss_stages = self.boss(gs).map_or(&[][..], |b| &b.stages[..]);
-        let puzzles = || {
-            self.room
-                .terminals
-                .iter()
-                .map(|t| &t.puzzle_id)
-                .chain(boss_stages.iter().map(|s| &s.puzzle))
-                .filter_map(|id| gs.puzzles.get(id))
-        };
-        let available: u32 = puzzles().map(|p| p.xp).sum();
-        let earned: u32 = puzzles()
-            .filter(|p| gs.solved.contains(&p.id))
-            .map(|p| p.xp)
-            .sum();
-        let frac = if available == 0 {
-            0.0
-        } else {
-            earned as f32 / available as f32
-        };
-        ui::progress_bar(32.0, 78.0, 184.0, 6.0, frac, WARN_GOLD);
-        let label = format!("{} XP", gs.xp);
-        let base = 81.0 + view::cap_height(12.0, Face::MonoBold) / 2.0;
-        view::text_face(&label, 226.0, base, 12.0, WARN_GOLD, Face::MonoBold);
+        // Rank: level and title, and a bar that fills toward the next level.
+        let rank = Rank::of(gs.track, gs.track_xp());
+        let row = 80.0 + view::cap_height(13.0, Face::MonoBold);
+        let lv = format!("LV {}", rank.level);
+        let lw = view::measure_face(&lv, 13.0, Face::MonoBold).width;
+        view::text_face(&lv, 32.0, row, 13.0, WARN_GOLD, Face::MonoBold);
+        let xp = format!("{} / {} XP", rank.into, rank.need);
+        let xw = view::measure_face(&xp, 11.0, Face::Mono).width;
+        view::text_face(&xp, x + w - 16.0 - xw, row, 11.0, TEXT_DIM, Face::Mono);
+        let room_for = x + w - 16.0 - xw - 12.0 - (32.0 + lw + 10.0);
+        let (title, size) = ui::fit(rank.title, room_for, 14.0, 11.0, Face::BodyBold);
+        view::text_face(&title, 32.0 + lw + 10.0, row, size, BONE, Face::BodyBold);
+        ui::progress_bar(32.0, 100.0, w - 32.0, 6.0, rank.frac(), WARN_GOLD);
 
         let n = self.room.terminals.len();
         for (i, t) in self.room.terminals.iter().enumerate() {
             let cx = x + w - 20.0 - (n - 1 - i) as f32 * 18.0;
-            if gs.solved.contains(&t.puzzle_id) {
-                ui::diamond(cx, 30.0, 7.0, RUNE_SOLVED, true);
+            let (done, todo) = if self.spanish() {
+                (WARN_GOLD, ES_GREEN)
             } else {
-                ui::diamond(cx, 30.0, 7.0, RUNE_GLOW, false);
+                (RUNE_SOLVED, RUNE_GLOW)
+            };
+            if gs.solved.contains(&t.puzzle_id) {
+                ui::diamond(cx, 30.0, 7.0, done, true);
+            } else {
+                ui::diamond(cx, 30.0, 7.0, todo, false);
             }
         }
 
@@ -1465,7 +1936,11 @@ impl ExploreScene {
             if abilities::has(&gs.solved, Ability::Clone) {
                 items.push(("C", "clone"));
             }
-            items.extend([("R", "read"), ("TAB", "Doc"), ("ESC", "menu")]);
+            if self.spanish() {
+                items.extend([("TAB", "words"), ("M", "map"), ("ESC", "menu")]);
+            } else {
+                items.extend([("R", "read"), ("TAB", "Doc"), ("M", "map"), ("ESC", "menu")]);
+            }
             let cw = ui::key_hints_width(&items, 13.0, 16.0);
             if a < 1.0 {
                 // Keycaps are opaque; cover them with the backdrop as they fade.
@@ -1490,7 +1965,19 @@ impl ExploreScene {
             .filter(|t| !gs.solved.contains(&t.puzzle_id))
             .count();
         let fight = self.boss(gs).filter(|b| !b.defeated(gs));
-        let (msg, dc) = if open {
+        let side_room = self.room.tiles_of(Tile::Door).next().is_none();
+        let (msg, dc) = if side_room && remaining == 0 {
+            (
+                "Side room cleared. The way back is open.".to_string(),
+                RUNE_SOLVED,
+            )
+        } else if side_room {
+            let s = if remaining == 1 { "" } else { "s" };
+            (
+                format!("Optional: **{remaining} bonus puzzle{s}** here"),
+                WARN_GOLD,
+            )
+        } else if open {
             ("The door is open. Head south.".to_string(), RUNE_SOLVED)
         } else if let Some(b) = fight.filter(|_| remaining == 0) {
             let left = b.stages.len() - b.progress(gs);
@@ -1501,8 +1988,9 @@ impl ExploreScene {
             )
         } else {
             let s = if remaining == 1 { "" } else { "s" };
+            let what = if self.spanish() { "lesson" } else { "terminal" };
             (
-                format!("Solve **{remaining} more terminal{s}** to unbar the door"),
+                format!("Finish **{remaining} more {what}{s}** to unbar the door"),
                 WARN_GOLD,
             )
         };
@@ -1527,11 +2015,12 @@ impl ExploreScene {
     /// Interact pill + dashed target square for terminal `i`.
     fn draw_interact(&self, i: usize, off: Vec2, gs: &GameState) {
         let t = &self.room.terminals[i];
-        let Some(p) = gs.puzzles.get(&t.puzzle_id) else {
+        let Some(p) = gs.station(&t.puzzle_id) else {
             return;
         };
         let tile = off + vec2(t.gx as f32, t.gy as f32) * TILE;
         let pulse = 0.75 + 0.25 * (self.time * 4.0).sin();
+        let edge = if self.spanish() { ES_GREEN } else { RUNE_GLOW };
         ui::dashed_rect(
             tile.x + 6.0,
             tile.y + 6.0,
@@ -1540,9 +2029,16 @@ impl ExploreScene {
             2.0,
             6.0,
             5.0,
-            with_alpha(RUNE_GLOW, pulse),
+            with_alpha(edge, pulse),
         );
-        draw_pill(&p.title, &format!("§{}", p.book), RUNE_GLOW, tile);
+        draw_pill(p.title, &p.tag, edge, tile);
+    }
+
+    /// Dev hook: put the hero just below the boss (its pill shows).
+    pub fn debug_place_near_boss(&mut self) {
+        if let Some(b) = &self.room.boss {
+            self.pos = vec2((b.gx as f32 + 0.5) * TILE, (b.gy as f32 + 1.6) * TILE);
+        }
     }
 
     /// Dev hook: put Ferris just below terminal `i`.
@@ -1556,7 +2052,7 @@ impl ExploreScene {
 fn room_floor(room: &Room, gs: &GameState) -> u32 {
     room.terminals
         .first()
-        .and_then(|t| gs.puzzles.get(&t.puzzle_id))
+        .and_then(|t| gs.station(&t.puzzle_id))
         .map(|p| p.floor)
         .or_else(|| {
             let b = room.boss.as_ref()?;

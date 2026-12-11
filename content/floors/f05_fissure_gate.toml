@@ -1,0 +1,22 @@
+# Floor 5, the Fault Lines (Book ch. 9: panic!, Result, ?).
+id = "f05-fissure-gate"
+name = "The Fissure Gate"
+next = "f05-seismograph"
+map = """
+###^####<^#####^###
+#.................#
+#..a.....@.....b..#
+#.................#
+#...###.....###...#
+#.................#
+#..c....!......d..#
+#.................#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f05-001-out-of-bounds"
+b = "f05-002-one-too-far"
+c = "f05-003-read-the-gauge"
+d = "f05-004-expect-trouble"

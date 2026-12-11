@@ -1,0 +1,87 @@
+id = "f04-017-bracket-seals"
+title = "The Bracket Seals"
+floor = 4
+book = "8.1"
+concepts = ["stacks"]
+difficulty = 3
+xp = 35
+prompt = """
+A spell is safe when its brackets balance: every `(`, `[` and `{` is
+closed by the right partner, in the right order. `{[()]}` is fine,
+`([)]` is not. Other characters don't matter.
+
+Use a `Vec<char>` as a **stack**: `push` when one opens, `pop` when one
+closes.
+"""
+starter = '''
+fn balanced(spell: &str) -> bool {
+    todo!()
+}
+
+fn main() {
+    println!("{} {}", balanced("{[()]}"), balanced("([)]"));
+}
+'''
+solution = '''
+fn balanced(spell: &str) -> bool {
+    let mut stack: Vec<char> = Vec::new();
+    for c in spell.chars() {
+        match c {
+            '(' => stack.push(')'),
+            '[' => stack.push(']'),
+            '{' => stack.push('}'),
+            ')' | ']' | '}' => {
+                if stack.pop() != Some(c) {
+                    return false;
+                }
+            }
+            _ => {}
+        }
+    }
+    stack.is_empty()
+}
+
+fn main() {
+    println!("{} {}", balanced("{[()]}"), balanced("([)]"));
+}
+'''
+hints = [
+    "On an opener, push the closer you'll **expect**: `'(' => stack.push(')')`.",
+    "On a closer, `stack.pop()` must be `Some(that closer)`; otherwise it's unbalanced.",
+    "At the end, anything left on the stack was never closed: return `stack.is_empty()`.",
+]
+lesson = """
+A stack is last in, first out: exactly how nested brackets work, since
+the most recent opener must close first. `Vec`'s `push` and `pop` are a
+stack already. Compilers check your braces this way.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn nested_and_side_by_side() {
+        assert!(balanced("{[()]}"));
+        assert!(balanced("()[]{}"));
+        assert!(balanced("fn main() { let a = [1, (2)]; }"));
+    }
+
+    #[test]
+    fn wrong_order() {
+        assert!(!balanced("([)]"));
+        assert!(!balanced("}{"));
+    }
+
+    #[test]
+    fn left_open_or_extra_close() {
+        assert!(!balanced("(("));
+        assert!(!balanced("())"));
+        assert!(!balanced("]"));
+    }
+
+    #[test]
+    fn nothing_to_balance() {
+        assert!(balanced(""));
+        assert!(balanced("no brackets here"));
+    }
+'''

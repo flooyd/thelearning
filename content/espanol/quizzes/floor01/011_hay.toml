@@ -1,0 +1,8 @@
+id = "qes01-011-hay"
+floor = 1
+after = "es01-009-el-la"
+
+[exercise]
+kind = "translate"
+prompt = "Type in Spanish: **There are two dogs.**"
+answers = ["Hay dos perros."]

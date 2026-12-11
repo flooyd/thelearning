@@ -1,0 +1,18 @@
+id = "q05-002-parse-needs-handling"
+floor = 5
+book = "9.2"
+concepts = ["result"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let depth: u32 = "40".parse();
+    println!("{}", depth + 1);
+}
+'''
+choices = ["`parse` returns a `Result`, not a `u32`", "`\"40\"` needs `.trim()` first", "`depth` must be `mut`"]
+answer = 0
+error_line = 2
+explanation = """
+`parse` can fail, so it returns `Result<u32, ParseIntError>`. Handle it: `match`, `?`, or (when you're sure) `.expect("...")`.
+"""

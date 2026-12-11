@@ -195,6 +195,23 @@ pub fn wav_bytes(samples: &[f32], channels: u16) -> Vec<u8> {
     b
 }
 
+/// A stereo-linked compressor over interleaved samples: above `threshold`
+/// (linear) the level rises at `1/ratio`; fast attack, slower release.
+pub fn compress(stereo: &mut [f32], threshold: f32, ratio: f32) {
+    let att = 1.0 - (-1.0 / (0.0004 * SRF)).exp();
+    let rel = 1.0 - (-1.0 / (0.12 * SRF)).exp();
+    let mut env = 0.0f32;
+    for f in stereo.as_chunks_mut::<2>().0 {
+        let level = f[0].abs().max(f[1].abs());
+        env += (level - env) * if level > env { att } else { rel };
+        if env > threshold {
+            let gain = (threshold * (env / threshold).powf(1.0 / ratio)) / env;
+            f[0] *= gain;
+            f[1] *= gain;
+        }
+    }
+}
+
 /// Scale so the loudest sample hits `peak`.
 pub fn normalize(samples: &mut [f32], peak: f32) {
     let max = samples.iter().fold(0.0f32, |m, s| m.max(s.abs()));

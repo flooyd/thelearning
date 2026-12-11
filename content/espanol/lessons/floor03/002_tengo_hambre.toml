@@ -1,0 +1,52 @@
+id = "es03-002-tengo-hambre"
+title = "Tengo hambre"
+title_en = "I'm hungry"
+floor = 3
+topic = "Tener"
+xp = 25
+notes = """
+**Tener** means to have: **tengo** (I have), **tienes** (you have), **tiene** (he, she has).
+
+Spanish doesn't *be* hungry, it *has* hunger: **tengo hambre**, I'm hungry. Thirsty? **Tengo sed**.
+
+**¿Tienes hambre?** is the most important question in any kitchen.
+"""
+words = [
+    { es = "tengo", en = "I have" },
+    { es = "tienes", en = "you have" },
+    { es = "tiene", en = "he has, she has" },
+    { es = "el hambre", en = "hunger", note = "tengo hambre: I'm hungry" },
+    { es = "la sed", en = "thirst", note = "tengo sed: I'm thirsty" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Tengo sed.** means..."
+choices = ["I'm thirsty.", "I'm hungry.", "I'm tired."]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I'm hungry.**"
+answers = ["Tengo hambre.", "Yo tengo hambre."]
+
+[[exercises]]
+kind = "fill"
+prompt = "Do you have a spoon?"
+sentence = "¿___ una cuchara?"
+answers = ["Tienes"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Lupita has a cat.**"
+answers = ["Lupita tiene un gato."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Are you thirsty?**"
+answers = ["¿Tienes sed?", "¿Tú tienes sed?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **I have two plates and a glass.**"
+words = ["Tengo", "dos", "platos", "y", "un", "vaso."]

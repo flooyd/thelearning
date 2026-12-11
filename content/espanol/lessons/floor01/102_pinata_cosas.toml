@@ -1,0 +1,32 @@
+id = "es01-102-pinata-cosas"
+title = "¡Cuenta y describe!"
+title_en = "Count and describe!"
+floor = 1
+topic = "Boss"
+xp = 40
+words = [
+    { es = "hay", en = "there is, there are" },
+    { es = "tres", en = "three" },
+    { es = "puerta", en = "door" },
+    { es = "rojo", en = "red" },
+    { es = "es", en = "he is, she is, it is" },
+    { es = "cangrejo", en = "crab" },
+    { es = "negro", en = "black" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are three red doors.**"
+answers = ["Hay tres puertas rojas."]
+hint = "Plural noun, and the colour agrees: feminine and plural."
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Ferris is a crab.**"
+answers = ["Ferris es un cangrejo."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The black cat is not a dog.**"
+answers = ["El gato negro no es un perro."]
+hint = "No goes right before the verb."

@@ -1,0 +1,21 @@
+id = "q05-006-question-on-option"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "option"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn first_char(s: &str) -> Option<char> {
+    let c = s.chars().next()?;
+    Some(c)
+}
+
+fn main() {
+    println!("{:?} {:?}", first_char("rift"), first_char(""));
+}
+'''
+choices = ["Some('r') None", "Some('r') Some(' ')", "'r' None"]
+answer = 0
+explanation = """
+`?` works on `Option` too: an empty string has no first char, so `next()` is `None` and the function returns `None` early.
+"""

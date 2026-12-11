@@ -1,0 +1,9 @@
+id = "qes02-007-necesito"
+floor = 2
+after = "es02-007-quiero"
+
+[exercise]
+kind = "choose"
+prompt = "**Necesito un kilo de limones.** The bug..."
+choices = ["needs a kilo of limes", "wants one lime", "has a kilo of lemons"]
+answer = 0

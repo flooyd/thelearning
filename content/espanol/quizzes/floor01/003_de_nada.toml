@@ -1,0 +1,9 @@
+id = "qes01-003-de-nada"
+floor = 1
+after = "es01-002-por-favor"
+
+[exercise]
+kind = "choose"
+prompt = "\"¡Gracias, cangrejo!\" says the bug. You answer..."
+choices = ["Por favor", "Lo siento", "De nada"]
+answer = 2

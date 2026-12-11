@@ -1,0 +1,133 @@
+id = "f05-102-unwrapper-config"
+title = "The Unwrapper's Orders"
+floor = 5
+book = "9.2"
+concepts = ["custom-errors", "question-mark"]
+difficulty = 5
+xp = 45
+prompt = """
+Dig orders are `key=value` lines. The Unwrapper's reader unwraps
+everything. Make it return an `OrderError` instead, with no `unwrap`,
+`expect` or `panic!`:
+
+`NoEquals(line)` for a line without `=`, `BadNumber(key)` for a value
+that isn't a `u32`, `Missing(key)` if `width` or `depth` never appears.
+"""
+starter = '''
+#[derive(Debug, PartialEq)]
+enum OrderError {
+    NoEquals(String),
+    BadNumber(String),
+    Missing(String),
+}
+
+#[derive(Debug, PartialEq)]
+struct Orders {
+    width: u32,
+    depth: u32,
+}
+
+fn read_orders(text: &str) -> Result<Orders, OrderError> {
+    let mut width = None;
+    let mut depth = None;
+    for line in text.lines() {
+        let (key, value) = line.split_once('=').unwrap();
+        let n: u32 = value.trim().parse().unwrap();
+        match key.trim() {
+            "width" => width = Some(n),
+            "depth" => depth = Some(n),
+            _ => {}
+        }
+    }
+    Ok(Orders {
+        width: width.unwrap(),
+        depth: depth.unwrap(),
+    })
+}
+
+fn main() {
+    println!("{:?}", read_orders("width=4\ndepth=120"));
+}
+'''
+solution = '''
+#[derive(Debug, PartialEq)]
+enum OrderError {
+    NoEquals(String),
+    BadNumber(String),
+    Missing(String),
+}
+
+#[derive(Debug, PartialEq)]
+struct Orders {
+    width: u32,
+    depth: u32,
+}
+
+fn found(value: Option<u32>, key: &str) -> Result<u32, OrderError> {
+    match value {
+        Some(n) => Ok(n),
+        None => Err(OrderError::Missing(key.to_string())),
+    }
+}
+
+fn read_orders(text: &str) -> Result<Orders, OrderError> {
+    let mut width = None;
+    let mut depth = None;
+    for line in text.lines() {
+        let (key, value) = match line.split_once('=') {
+            Some(kv) => kv,
+            None => return Err(OrderError::NoEquals(line.to_string())),
+        };
+        let key = key.trim();
+        let n: u32 = match value.trim().parse() {
+            Ok(n) => n,
+            Err(_) => return Err(OrderError::BadNumber(key.to_string())),
+        };
+        match key {
+            "width" => width = Some(n),
+            "depth" => depth = Some(n),
+            _ => {}
+        }
+    }
+    Ok(Orders {
+        width: found(width, "width")?,
+        depth: found(depth, "depth")?,
+    })
+}
+
+fn main() {
+    println!("{:?}", read_orders("width=4\ndepth=120"));
+}
+'''
+hints = [
+    "Three `unwrap`s, three different failures. Replace each with a `match` that returns the right `OrderError`.",
+    "`match line.split_once('=') { Some(kv) => kv, None => return Err(OrderError::NoEquals(line.to_string())) }`",
+    "For the end, a helper `found(value: Option<u32>, key: &str) -> Result<u32, OrderError>` lets you write `width: found(width, \"width\")?`.",
+]
+lesson = """
+Each `unwrap` was a different question: "is there an `=`?", "is it a
+number?", "was it set?". A good error type answers each one by name, so
+whoever wrote the bad orders can fix them.
+"""
+forbid = ["unwrap(", "expect(", "panic!"]
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn reads_good_orders() {
+        assert_eq!(read_orders("width=4\ndepth=120"), Ok(Orders { width: 4, depth: 120 }));
+        assert_eq!(
+            read_orders(" depth = 9 \nnote=7\nwidth=2"),
+            Ok(Orders { width: 2, depth: 9 })
+        );
+    }
+
+    #[test]
+    fn names_each_problem() {
+        assert_eq!(read_orders("width 4"), Err(OrderError::NoEquals(String::from("width 4"))));
+        assert_eq!(read_orders("width=four"), Err(OrderError::BadNumber(String::from("width"))));
+        assert_eq!(read_orders("width=4"), Err(OrderError::Missing(String::from("depth"))));
+        assert_eq!(read_orders(""), Err(OrderError::Missing(String::from("width"))));
+    }
+'''

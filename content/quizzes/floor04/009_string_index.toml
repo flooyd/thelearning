@@ -1,0 +1,19 @@
+id = "q04-009-string-index"
+floor = 4
+book = "8.2"
+concepts = ["chars-vs-bytes"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+fn main() {
+    let word = String::from("quill");
+    let first = word[0];
+    println!("{first}");
+}
+'''
+choices = ["`word` must be `mut`", "Strings can't be indexed by position", "`first` needs a type"]
+answer = 1
+error_line = 3
+explanation = """
+A position might fall inside a multi-byte letter, so `String` has no `[i]` (E0277). Use `word.chars()`.
+"""

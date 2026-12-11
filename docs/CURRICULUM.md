@@ -84,7 +84,22 @@ coin values, 102 the machine struct, 103 `buy -> Option<u32>`).
 
 **Unlocks:** Match *(not built yet: the Armory reuses Clone and Borrow alcoves)*.
 
-### Floor 4: The Archives (Ch 7–8)
+### Floor 4: The Archives (Ch 7–8) *(20 puzzles in 5 rooms + the Grand Index, 3 stages, in a 6th)*
+
+Rooms: **Reading Room** (7.2–7.4: 001 private fn E0603, 002 private field
+behind a getter, 003 `use`, 004 `super::`), **Stacks** (8.1: 005 build a
+`Vec`, 006 push while borrowed E0502, 007 `get` vs `[]`, 008 dedupe
+sorted), **Scriptorium** (8.2: 009 `+` moves vs `format!`, 010 chars vs
+bytes, 011 pig latin, 012 title case), **Card Catalogue** (8.3: 013 word
+tally with `entry`, 014 median and mode, 015 first unique, 016 two-sum,
+100k keys), **Restricted Section** (DSA: 017 balanced brackets with a
+stack, 018 anagrams, 019 sliding window, 200k nights, 020 insertion sort
+with `.sort` forbidden). The boss is the **Grand Index** (the
+Librarian's book, renamed for the art): split words, build the inverted
+index, intersect two posting lists with two pointers. 12 bug quizzes.
+Not built from the ideas below: RPN calculator, bubble/selection sort,
+merge two sorted vecs (the boss's intersection covers it), modules in
+separate files (7.5 needs more than one file).
 | Book | Topic | Puzzle ideas |
 |---|---|---|
 | 7.x | Modules, `pub`, `use`, paths | Inline `mod` blocks: fix privacy errors E0603/E0616 |
@@ -92,9 +107,9 @@ coin values, 102 the machine struct, 103 `buy -> Option<u32>`).
 | 8.2 | `String`, UTF-8, chars vs bytes | Pig latin (the Book's exercise); char counting |
 | 8.3 | `HashMap`, entry API | Word frequency; median and mode (the Book's exercise) |
 | **DSA** | *core interview toolkit* | **Hashing:** two-sum, anagram check, first unique char. **Stack** (`Vec` as stack): balanced brackets, RPN calculator. **Two pointers:** merge two sorted vecs, remove duplicates. **Sliding window:** max sum subarray of size k. **Sorting:** implement bubble, insertion and selection sort. **Binary search** on `Vec` |
-| **Boss** | **The Librarian** | Build an inverted index: words → line numbers |
+| **Boss** | **The Grand Index** | Build an inverted index: words → line numbers |
 
-### Floor 5: The Fault Lines (Ch 9)
+### Floor 5: The Fault Lines (Ch 9) *(17 puzzles in 5 rooms, 2 of them in an optional side room, + the Unwrapper, 3 stages, in a 6th)*
 | Book | Topic | Puzzle ideas |
 |---|---|---|
 | 9.1 | `panic!`, backtraces | Find the panic (index out of bounds) |

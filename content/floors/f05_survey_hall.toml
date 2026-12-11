@@ -1,0 +1,23 @@
+# The passage T on the east wall leads to an optional side room.
+id = "f05-survey-hall"
+name = "The Survey Hall"
+next = "f05-fault-line"
+map = """
+###^####<^#####^###
+#.................#
+#..a.....@.....b..#
+#.................#
+#...#.........#...T
+#...#....!....#...#
+#..$#.........#c..#
+#.................#
+#########D#########
+"""
+
+[terminals]
+a = "f05-009-point-parser"
+b = "f05-010-safe-depth"
+c = "f05-011-overflowing-gauge"
+
+[exits]
+T = "f05-roman-tunnel"

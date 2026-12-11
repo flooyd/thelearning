@@ -10,7 +10,7 @@ use the_learning_of_rust::{audio, view};
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "The Learning of Rust".to_owned(),
+        window_title: "The Learning of Rust & Spanish".to_owned(),
         window_width: 1280,
         window_height: 720,
         high_dpi: true,
@@ -53,7 +53,27 @@ async fn main() {
             ..Default::default()
         },
         settings: Default::default(),
+        track: match config("track").as_deref() {
+            Some("spanish") => the_learning_of_rust::spanish::Track::Spanish,
+            _ => the_learning_of_rust::spanish::Track::Rust,
+        },
+        lessons: the_learning_of_rust::spanish::load_lessons()
+            .unwrap_or_else(|e| panic!("failed to load Spanish lessons: {e}"))
+            .into_iter()
+            .map(|l| (l.id.clone(), l))
+            .collect(),
+        es_quizzes: the_learning_of_rust::spanish::load_quizzes()
+            .unwrap_or_else(|e| panic!("failed to load Spanish quizzes: {e}")),
+        room_es: String::new(),
+        visited: Default::default(),
+        xp_es: 0,
+        vocab: Default::default(),
     };
+    // Dev hook: TLOR_TRACK=spanish plays the Spanish track; TLOR_ROOM then
+    // names a Spanish room.
+    if gs.spanish() {
+        gs.room_es = std::mem::take(&mut gs.room);
+    }
     if gs.save.enabled
         && let Some(data) = save::load()
     {
@@ -61,6 +81,14 @@ async fn main() {
     }
     if gs.save.enabled {
         gs.settings = the_learning_of_rust::settings::load();
+    }
+    // Dev hook: TLOR_XP=N sets the current track's XP (for the rank HUD).
+    if let Some(n) = config("xp").and_then(|v| v.trim().parse().ok()) {
+        if gs.spanish() {
+            gs.xp_es = n;
+        } else {
+            gs.xp = n;
+        }
     }
     // Dev hook: TLOR_CODE_SIZE=small|medium|large overrides the setting.
     if let Some(v) = config("code_size") {
@@ -74,6 +102,7 @@ async fn main() {
     // Dev hooks (used by Claude's `verify-game` skill). Desktop: env vars
     // `TLOR_<KEY>`; web: URL query `?scene=terminal-error&hints=1`.
     //   TLOR_SCENE=explore       start directly in floor 1
+    //   TLOR_SCENE=rank-up       the level-up banner (TLOR_XP=N sets the XP)
     //   TLOR_SCENE=explore-near  floor 1, Ferris next to terminal 2 (interact pill)
     //   TLOR_SCENE=terminal          floor 1 with puzzle terminal 0 open
     //   TLOR_SCENE=terminal-error    terminal 1, starter compiled (compile error)
@@ -82,6 +111,19 @@ async fn main() {
     //   TLOR_SCENE=abilities         clone on a plate, relic borrowed, by a chest
     //   TLOR_SCENE=quiz              a bug's quiz; TLOR_QUIZ=<id> picks it
     //   TLOR_SCENE=quiz-right|quiz-wrong  ... answered
+    //   TLOR_SCENE=boss-beaten       the boss room with every round won, hero by
+    //                                the boss (its "Rematch" pill)
+    //   TLOR_SCENE=boss-rematch      ... and the rematch's first stage open
+    //   TLOR_TRACK=spanish           play the Spanish track (TLOR_ROOM = es01-...)
+    //   TLOR_SCENE=leccion           Spanish: lesson TLOR_STATION (0-based) open,
+    //                                at exercise TLOR_EXERCISE (0-based; notes if unset)
+    //   TLOR_SCENE=leccion-right|leccion-wrong  ... and answered
+    //   TLOR_SCENE=leccion-type      ... with TLOR_TEXT typed in
+    //   TLOR_SCENE=tarjetas          Spanish: flashcards (every word met; TLOR_FLIP=1 flips)
+    //   TLOR_SCENE=cuaderno          Spanish: the notebook's word table; TLOR_TOPIC=Food
+    //                                and TLOR_BAND=learning filter it (also for tarjetas)
+    //   TLOR_SCENE=map               the map over TLOR_ROOM (rooms before it cleared);
+    //                                TLOR_MAP_FLOOR=n shows floor n, TLOR_MAP_CARD=i picks a room
     //   TLOR_SCENE=pause             floor 1 with the pause menu open
     //   TLOR_SCENE=codex             floor 1, every page unlocked (3 read), Codex open
     //   TLOR_SCENE=terminal-codex    terminal 1 open, then F3 (Codex on its concept)
@@ -110,6 +152,12 @@ async fn main() {
     }
     let mut scene = match scene_var.as_str() {
         "explore" => Scene::Explore(Box::new(ExploreScene::resume(&gs))),
+        // The level-up banner for the current XP (set it with TLOR_XP).
+        "rank-up" => {
+            let mut ex = ExploreScene::resume(&gs);
+            ex.debug_rank_up(&gs);
+            Scene::Explore(Box::new(ex))
+        }
         // The "Read first" card for TLOR_ROOM's Book sections, all new.
         "study" => {
             gs.book_seen.clear();
@@ -145,6 +193,72 @@ async fn main() {
             ex.debug_quiz(&gs, config("quiz").as_deref(), answer);
             Scene::Explore(Box::new(ex))
         }
+        s @ ("leccion" | "leccion-right" | "leccion-wrong" | "leccion-type") => {
+            let mut ex = ExploreScene::resume(&gs);
+            let i: usize = config("station").and_then(|v| v.parse().ok()).unwrap_or(0);
+            ex.open_terminal(i, &mut gs);
+            if let Some(l) = ex.lesson_mut() {
+                let n: Option<usize> = config("exercise").and_then(|v| v.parse().ok());
+                if let Some(n) = n {
+                    l.debug_skip(n);
+                }
+                match s {
+                    "leccion-right" => l.debug_answer(&mut gs, true),
+                    "leccion-wrong" => l.debug_answer(&mut gs, false),
+                    "leccion-type" => l.debug_type(&config("text").unwrap_or_default()),
+                    _ => {}
+                }
+            }
+            Scene::Explore(Box::new(ex))
+        }
+        s @ ("tarjetas" | "cuaderno") => {
+            let mut ex = ExploreScene::resume(&gs);
+            let words: Vec<String> = gs
+                .lessons
+                .values()
+                .flat_map(|l| l.words.iter().map(|w| w.es.clone()))
+                .collect();
+            for (i, w) in words.into_iter().enumerate() {
+                gs.vocab.insert(w, (i % 6) as u8);
+            }
+            let (topic, band) = (config("topic"), config("band"));
+            ex.debug_notebook(&gs, s == "tarjetas", topic.as_deref(), band.as_deref());
+            if flag("flip") {
+                ex.debug_flip();
+            }
+            Scene::Explore(Box::new(ex))
+        }
+        // The floor map over TLOR_ROOM, every room before it cleared.
+        "map" => {
+            use the_learning_of_rust::world::graph;
+            let ex = ExploreScene::resume(&gs);
+            let here = ex.room().id.clone();
+            let rooms = graph::all_rooms();
+            for n in graph::floor_layout(&rooms, &here) {
+                if n.id == here {
+                    break;
+                }
+                gs.visited.insert(n.id.clone());
+                let Some(r) = rooms.iter().find(|r| r.id == n.id) else {
+                    continue;
+                };
+                gs.solved
+                    .extend(r.terminals.iter().map(|t| t.puzzle_id.clone()));
+                if let Some(b) = r
+                    .boss
+                    .as_ref()
+                    .and_then(|b| the_learning_of_rust::boss::find(&gs, &b.boss_id))
+                {
+                    let stages: Vec<String> = b.stages.iter().map(|s| s.puzzle.clone()).collect();
+                    gs.solved.extend(stages);
+                }
+            }
+            let mut ex = ExploreScene::resume(&gs);
+            ex.open_map(&gs);
+            let num = |k: &str| config(k).and_then(|v| v.trim().parse().ok());
+            ex.debug_map(num("map_floor"), num("map_card"));
+            Scene::Explore(Box::new(ex))
+        }
         "pause" => {
             let mut ex = ExploreScene::resume(&gs);
             ex.open_pause();
@@ -171,12 +285,21 @@ async fn main() {
         }
         // The floor-1 boss fight at stage TLOR_STAGE (1-based; earlier
         // stages count as solved). "boss-hit" also compiles its solution.
-        s @ ("boss" | "boss-hit" | "boss-room") => {
-            if gs.room.is_empty() {
-                gs.room = "f01-jailers-hall".into();
+        s @ ("boss" | "boss-hit" | "boss-room" | "boss-beaten" | "boss-rematch") => {
+            if gs.room_id().is_empty() {
+                let first_boss = if gs.spanish() {
+                    "es01-fiesta"
+                } else {
+                    "f01-jailers-hall"
+                };
+                gs.set_room(first_boss.into());
             }
-            let stage: usize = config("stage").and_then(|v| v.parse().ok()).unwrap_or(1);
-            let boss_id = the_learning_of_rust::world::Room::load_id(&gs.room)
+            let stage: usize = if s == "boss-beaten" || s == "boss-rematch" {
+                usize::MAX
+            } else {
+                config("stage").and_then(|v| v.parse().ok()).unwrap_or(1)
+            };
+            let boss_id = the_learning_of_rust::world::Room::load_id(gs.room_id())
                 .ok()
                 .and_then(|r| r.boss)
                 .map(|b| b.boss_id);
@@ -191,10 +314,17 @@ async fn main() {
                 }
             }
             let mut ex = ExploreScene::resume(&gs);
-            if s != "boss-room" {
+            if s == "boss-beaten" {
+                ex.debug_place_near_boss();
+            }
+            if s != "boss-room" && s != "boss-beaten" {
                 ex.open_boss(&mut gs);
             }
             if s == "boss-hit"
+                && let Some(l) = ex.lesson_mut()
+            {
+                l.debug_answer(&mut gs, true);
+            } else if s == "boss-hit"
                 && let Some(term) = ex.terminal_mut()
             {
                 let sol = gs.puzzles[&term.puzzle_id].solution.clone();

@@ -1,0 +1,20 @@
+id = "q04-006-get-none"
+floor = 4
+book = "8.1"
+concepts = ["vectors"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let v = vec![5, 6, 7];
+    match v.get(3) {
+        Some(x) => println!("got {x}"),
+        None => println!("nothing there"),
+    }
+}
+'''
+choices = ["got 7", "nothing there", "It panics: index out of bounds"]
+answer = 1
+explanation = """
+Indexes start at 0, so slot 3 doesn't exist. `get` returns `None` instead of panicking.
+"""

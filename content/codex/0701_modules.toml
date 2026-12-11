@@ -1,0 +1,27 @@
+id = "modules"
+title = "Modules and privacy"
+book = "7.2"
+summary = "`mod` groups code; everything inside is private unless marked `pub`."
+body = """
+A `mod` block groups related functions, structs and other modules under one name, like a wing of the archive. You reach inside with a path: `catalogue::total()`.
+
+Everything in a module is **private by default**: only that module and its children can use it. Put `pub` in front of an item to let the outside in. A `pub struct` can still keep fields private, so outsiders must go through its methods.
+
+Privacy is how a module protects its rules: callers see a small, stable surface, and the inside can change freely.
+"""
+example = """
+mod catalogue {
+    pub fn total() -> u32 {
+        secret_count() + 1
+    }
+
+    fn secret_count() -> u32 {
+        411
+    }
+}
+
+fn main() {
+    println!("{} scrolls", catalogue::total());
+}
+"""
+doc_says = "Private by default. You open doors with `pub`, one at a time."

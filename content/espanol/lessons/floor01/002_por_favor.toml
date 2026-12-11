@@ -1,0 +1,56 @@
+id = "es01-002-por-favor"
+title = "Por favor"
+title_en = "Please"
+floor = 1
+topic = "Cortesía"
+xp = 15
+notes = """
+Good manners open more doors than keys!
+
+**Gracias** is thank you; **muchas gracias** when you really mean it. The answer is **de nada**: literally "of nothing".
+
+**Perdón** gets you past someone, or says oops. **Lo siento** is a real apology: "I feel it".
+"""
+words = [
+    { es = "por favor", en = "please" },
+    { es = "gracias", en = "thank you" },
+    { es = "muchas gracias", en = "thank you very much" },
+    { es = "de nada", en = "you're welcome" },
+    { es = "perdón", en = "excuse me, sorry" },
+    { es = "lo siento", en = "I'm sorry" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "Someone says **gracias**. You answer..."
+choices = ["Por favor", "De nada", "Perdón"]
+answer = 1
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **please**"
+answers = ["por favor"]
+
+[[exercises]]
+kind = "choose"
+prompt = "Oops, you stepped on Tilde's tail. The best apology?"
+choices = ["Lo siento", "De nada", "Hola"]
+answer = 0
+explain = "**Lo siento**: \"I feel it\". A real apology."
+
+[[exercises]]
+kind = "fill"
+prompt = "Say thank you very much."
+sentence = "Muchas ___"
+answers = ["gracias"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **excuse me** (to get past someone)"
+answers = ["perdón", "con permiso"]
+hint = "One word, with an accented o at the end."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Hello, thank you very much.**"
+words = ["Hola,", "muchas", "gracias."]

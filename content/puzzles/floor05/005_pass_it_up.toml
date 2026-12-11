@@ -1,0 +1,67 @@
+id = "f05-005-pass-it-up"
+title = "Pass It Up"
+floor = 5
+book = "9.2"
+concepts = ["question-mark", "result"]
+difficulty = 2
+xp = 20
+prompt = """
+Two gauges, one total. If either can't be read, the caller should hear
+about it: return the error, don't hide it.
+
+`combined(a, b)` parses both and returns their sum, or the first
+`ParseIntError`. Use `?` after each `parse`.
+"""
+starter = '''
+use std::num::ParseIntError;
+
+fn combined(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", combined("12", "30"));
+    println!("{:?}", combined("12", "x"));
+}
+'''
+solution = '''
+use std::num::ParseIntError;
+
+fn combined(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let x: i32 = a.trim().parse()?;
+    let y: i32 = b.trim().parse()?;
+    Ok(x + y)
+}
+
+fn main() {
+    println!("{:?}", combined("12", "30"));
+    println!("{:?}", combined("12", "x"));
+}
+'''
+hints = [
+    "`?` after a `Result`: on `Ok` it gives you the value, on `Err` it returns the error from the function right away. Book 9.2.",
+    "`let x: i32 = a.trim().parse()?;` then the same for `b`.",
+    "Wrap the answer: the function returns a `Result`, so end with `Ok(x + y)`.",
+]
+lesson = """
+`?` is **error propagation** in one character: unwrap the `Ok`, or
+return the `Err` to the caller. The function's own return type must be
+a `Result` with a compatible error, which is why `combined` returns one.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn adds_good_readings() {
+        assert_eq!(combined("12", "30"), Ok(42));
+        assert_eq!(combined(" -5", "5 "), Ok(0));
+    }
+
+    #[test]
+    fn passes_errors_up() {
+        assert!(combined("12", "x").is_err());
+        assert!(combined("", "3").is_err());
+        assert!(combined("1.5", "3").is_err());
+    }
+'''

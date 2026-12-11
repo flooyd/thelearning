@@ -1,0 +1,22 @@
+id = "strings"
+title = "String"
+book = "8.2"
+summary = "An owned, growable UTF-8 text buffer; `&str` borrows text."
+body = """
+`String` owns its text and can grow: `push_str` adds a `&str`, `push` adds one `char`. `String::new()` is empty; `String::from("hi")` and `"hi".to_string()` copy a literal into a new `String`.
+
+`a + &b` takes ownership of `a` and appends `b`, so `a` is gone afterwards. `format!("{a}-{b}")` builds a fresh `String` and only borrows: clearer for anything more than two pieces.
+
+Functions that only read text should take `&str`: a `&String` turns into one automatically.
+"""
+example = """
+fn main() {
+    let mut sign = String::from("East");
+    sign.push_str(" Wing");
+    sign.push('!');
+    let room = String::from("Map Room");
+    let full = format!("{sign} {room}");
+    println!("{full} ({} bytes)", full.len());
+}
+"""
+doc_says = "`format!` borrows, `+` swallows. When in doubt, format."

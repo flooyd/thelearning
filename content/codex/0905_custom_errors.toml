@@ -1,0 +1,33 @@
+id = "custom-errors"
+title = "Your own error types"
+book = "9.2"
+summary = "An enum that names everything that can go wrong."
+body = """
+`Result<T, String>` works, but callers can only read the message. An error **enum** gives every failure a name: `Fault::Blank`, `Fault::TooDeep`.
+
+The caller can `match` and react to each case differently, and the compiler makes sure no case is forgotten.
+
+Convert other errors into yours where they happen: `Err(_) => return Err(Fault::NotANumber)`. A small helper that does it once keeps `?` usable everywhere else.
+"""
+example = """
+#[derive(Debug)]
+enum Fault {
+    Blank,
+    TooDeep,
+}
+
+fn check(depth: u32) -> Result<u32, Fault> {
+    if depth == 0 {
+        return Err(Fault::Blank);
+    }
+    if depth > 1000 {
+        return Err(Fault::TooDeep);
+    }
+    Ok(depth)
+}
+
+fn main() {
+    println!("{:?} {:?} {:?}", check(0), check(5000), check(40));
+}
+"""
+doc_says = "'Something went wrong' helps nobody. 'TooDeep' helps everybody."

@@ -1,0 +1,20 @@
+id = "q05-001-get-or-index"
+floor = 5
+book = "9.1"
+concepts = ["panic"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let v = vec![10, 20, 30];
+    match v.get(3) {
+        Some(x) => println!("found {x}"),
+        None => println!("nothing at 3"),
+    }
+}
+'''
+choices = ["found 30", "nothing at 3", "it panics: index out of bounds"]
+answer = 1
+explanation = """
+Indexes start at 0, so a 3-element vector stops at index 2. `get(3)` returns `None` instead of panicking; `v[3]` would have panicked.
+"""

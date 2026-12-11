@@ -1,0 +1,20 @@
+id = "f04-card-catalogue"
+name = "The Card Catalogue"
+next = "f04-restricted-section"
+map = """
+##^#####<^######^##
+#.....!...........#
+#.a.....b.c.....d.#
+#.................#
+#...#####.#####...#
+#...&........!....#
+#........@.....#%##
+#..............#.$#
+#########D#########
+"""
+
+[terminals]
+a = "f04-013-word-tally"
+b = "f04-014-median-mode"
+c = "f04-015-first-unique"
+d = "f04-016-two-keys"

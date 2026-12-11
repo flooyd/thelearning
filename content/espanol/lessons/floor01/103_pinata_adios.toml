@@ -1,0 +1,29 @@
+id = "es01-103-pinata-adios"
+title = "¡Adiós, Piñata!"
+title_en = "Goodbye, Piñata!"
+floor = 1
+topic = "Boss"
+xp = 50
+words = [
+    { es = "mucho gusto", en = "nice to meet you" },
+    { es = "diez", en = "ten" },
+    { es = "llave", en = "key" },
+    { es = "una", en = "a, an" },
+    { es = "adiós", en = "goodbye" },
+    { es = "hasta luego", en = "see you later" },
+]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Nice to meet you, Piñata.**"
+answers = ["Mucho gusto, Piñata."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are ten keys and a door.**"
+answers = ["Hay diez llaves y una puerta."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Goodbye! See you later.**"
+answers = ["¡Adiós! Hasta luego."]

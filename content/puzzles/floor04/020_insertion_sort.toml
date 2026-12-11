@@ -1,0 +1,85 @@
+id = "f04-020-insertion-sort"
+title = "Sorting the Returns"
+floor = 4
+book = "8.1"
+concepts = ["sorting"]
+difficulty = 3
+xp = 35
+prompt = """
+Returned books pile up unsorted. Sort the pile in place, the way you'd
+sort cards in your hand: **insertion sort**. No `.sort()` here!
+
+Take each book in turn and swap it leftwards until the one before it is
+not bigger.
+"""
+starter = '''
+fn insertion_sort(pile: &mut Vec<i32>) {
+    todo!()
+}
+
+fn main() {
+    let mut pile = vec![5, 2, 9, 1, 5, 6];
+    insertion_sort(&mut pile);
+    println!("{:?}", pile);
+}
+'''
+solution = '''
+fn insertion_sort(pile: &mut Vec<i32>) {
+    for i in 1..pile.len() {
+        let mut j = i;
+        while j > 0 && pile[j - 1] > pile[j] {
+            pile.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+}
+
+fn main() {
+    let mut pile = vec![5, 2, 9, 1, 5, 6];
+    insertion_sort(&mut pile);
+    println!("{:?}", pile);
+}
+'''
+forbid = [".sort"]
+hints = [
+    "Everything left of position `i` is already sorted. Slot `pile[i]` into it.",
+    "Walk `j` down from `i` while the book before is bigger, swapping as you go: `pile.swap(j - 1, j)`.",
+    "`for i in 1..pile.len() { let mut j = i; while j > 0 && pile[j - 1] > pile[j] { ... } }`",
+]
+lesson = """
+Insertion sort is O(n squared) in general, but nearly sorted piles take
+almost O(n), so real sorts (including Rust's own) switch to it for small
+pieces. Watch `j > 0` come first: `&&` stops before `pile[j - 1]` can
+underflow.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn sorts_a_pile() {
+        let mut p = vec![5, 2, 9, 1, 5, 6];
+        insertion_sort(&mut p);
+        assert_eq!(p, vec![1, 2, 5, 5, 6, 9]);
+    }
+
+    #[test]
+    fn already_sorted_and_reversed() {
+        let mut a = vec![1, 2, 3];
+        insertion_sort(&mut a);
+        assert_eq!(a, vec![1, 2, 3]);
+        let mut b = vec![3, 2, 1, 0, -1];
+        insertion_sort(&mut b);
+        assert_eq!(b, vec![-1, 0, 1, 2, 3]);
+    }
+
+    #[test]
+    fn tiny_piles() {
+        let mut e: Vec<i32> = Vec::new();
+        insertion_sort(&mut e);
+        assert!(e.is_empty());
+        let mut one = vec![7];
+        insertion_sort(&mut one);
+        assert_eq!(one, vec![7]);
+    }
+'''

@@ -83,9 +83,16 @@ floor adds palette consts, a `Theme` const and a `Style` arm in
 `draw_floor`/`draw_wall`/`draw_torch`. Keep floors readable as the same
 game: same tile grid, same outline weights, a different material. Ability
 mechanisms (plates, bars, pedestal, relic, seal, chest) live in tiles.rs
-too and take the theme for their stone parts. Themes so far: Cell (floor
-1), Vault (2), Forge (3: riveted plate, rare ember seams; keep seams under
-~6% of tiles or the floor gets busy).
+too and take the theme for their stone parts. Themes so far:
+- Rust: Cell (floor 1), Vault (2), Forge (3: riveted plate, rare ember
+  seams; keep seams under ~6% of tiles or the floor gets busy), Archive
+  (4: walnut boards that run on across tiles, with no grout frame or they
+  read as brick; bookshelf wall faces, candle sconces), Fault (5: slate
+  with crystal veins, strata walls, crystal lamps).
+- Spanish: Hacienda (floor 1), Mercado (2: cobbles, awnings, fruit
+  crates), Cocina (3: checkered tiles, talavera, copper pots). Spanish
+  rooms draw terminals as chalkboards (`draw_chalkboard`, plus its glow in
+  the lights pass).
 
 ## Effects: `fx` and particles
 
@@ -101,6 +108,21 @@ fight) and is drawn through `draw_boss(id, feet, scale, pose)`: add a match
 arm there for a new boss. Build it from `Shape`s and `draw_outlined`.
 Bosses are ~2 tiles tall at scale 1 (1.3x in rooms, 0.9x as the terminal
 mascot at (104, 648)), so check both screenshots.
+
+Bosses so far: `jailer.rs`, `borrow_checker.rs`, `shape_golem.rs`,
+`grand_index.rs`, `unwrapper.rs` (Rust floors 1-5) and `pinata.rs`,
+`bascula.rs`, `olla.rs` (Spanish floors 1-3). Read the nearest one before
+drawing a new boss; two are described below as worked examples.
+
+## The Spanish cast
+
+**Lupita** (`art/lupita.rs`, `LUPITA_*`) is the Spanish hero, drawn where
+Ferris would be; **Tilde** (`art/tilde.rs`) is Doc's counterpart, the
+wave from the ñ, hovering after her. The track's accent colour is
+`ES_GREEN` (+ `_LIGHT`, `_DEEP`, `_DARK`), used where the Rust track uses
+`FERRIS` orange. Portray Mexican culture warmly and specifically
+(embroidery, papel picado, talavera), never as a caricature. See
+`docs/SPANISH.md` "Who's who".
 
 ## The Borrow Checker (floor 2 boss), `src/art/borrow_checker.rs`
 

@@ -1,0 +1,76 @@
+id = "f04-015-first-unique"
+title = "The Lone Rune"
+floor = 4
+book = "8.3"
+concepts = ["hashing"]
+difficulty = 3
+xp = 30
+prompt = """
+In a line of runes, find the **first** one that appears only once:
+`aabcbd` gives `c`. If every rune repeats, `None`.
+
+Two passes: count every char, then find the first with a count of 1.
+"""
+starter = '''
+use std::collections::HashMap;
+
+fn first_unique(runes: &str) -> Option<char> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", first_unique("aabcbd"));
+}
+'''
+solution = '''
+use std::collections::HashMap;
+
+fn first_unique(runes: &str) -> Option<char> {
+    let mut counts = HashMap::new();
+    for c in runes.chars() {
+        *counts.entry(c).or_insert(0) += 1;
+    }
+    for c in runes.chars() {
+        if counts[&c] == 1 {
+            return Some(c);
+        }
+    }
+    None
+}
+
+fn main() {
+    println!("{:?}", first_unique("aabcbd"));
+}
+'''
+hints = [
+    "First loop: `*counts.entry(c).or_insert(0) += 1;` for every char.",
+    "Second loop over `runes.chars()` again, in order: the first char counted once wins.",
+    "`counts[&c]` reads a count you know is there; return `Some(c)`, and `None` after the loop.",
+]
+lesson = """
+Counting with a hash map first turns "is this one unique?" into an
+instant lookup, so two passes are O(n). Checking each rune against all
+the others would be O(n squared).
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn finds_the_first_lone_rune() {
+        assert_eq!(first_unique("aabcbd"), Some('c'));
+        assert_eq!(first_unique("z"), Some('z'));
+    }
+
+    #[test]
+    fn order_matters() {
+        assert_eq!(first_unique("xyzzyq"), Some('x'));
+        assert_eq!(first_unique("yxyzz"), Some('x'));
+    }
+
+    #[test]
+    fn all_repeat_is_none() {
+        assert_eq!(first_unique("abab"), None);
+        assert_eq!(first_unique(""), None);
+    }
+'''

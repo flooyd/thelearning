@@ -1,0 +1,56 @@
+id = "es02-006-comida"
+title = "La comida"
+title_en = "Food"
+floor = 2
+topic = "Food"
+xp = 20
+notes = """
+The breakfast stall: **el pan**, **el queso**, **la tortilla**, **el huevo**, **la leche**, **el café**.
+
+**Con** means *with*: **café con leche**, coffee with milk.
+
+**El agua** is a famous rule-breaker: it's feminine, but takes **el**, so two a sounds don't bump into each other.
+"""
+words = [
+    { es = "el pan", en = "the bread" },
+    { es = "el queso", en = "the cheese" },
+    { es = "la tortilla", en = "the tortilla" },
+    { es = "el huevo", en = "the egg" },
+    { es = "el agua", en = "the water", note = "feminine, but el" },
+    { es = "la leche", en = "the milk" },
+    { es = "el café", en = "the coffee" },
+    { es = "con", en = "with" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**el queso** is..."
+choices = ["the cheese", "the bread", "the egg"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **bread and cheese**"
+answers = ["pan y queso", "el pan y el queso"]
+
+[[exercises]]
+kind = "fill"
+prompt = "a coffee with milk"
+sentence = "un café con ___"
+answers = ["leche"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **There are two eggs.**"
+answers = ["Hay dos huevos."]
+
+[[exercises]]
+kind = "choose"
+prompt = "**el agua** is..."
+choices = ["the water", "the milk", "the coffee"]
+answer = 0
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Coffee with milk, please.**"
+words = ["Café", "con", "leche,", "por", "favor."]

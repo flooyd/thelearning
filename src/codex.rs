@@ -52,7 +52,7 @@ pub fn book_key(book: &str) -> Vec<u32> {
 pub const BOOK_URL: &str = "https://doc.rust-lang.org/book/";
 
 /// Book sections the game uses: (section, page slug, the Book's title).
-const SECTIONS: [(&str, &str, &str); 18] = [
+const SECTIONS: [(&str, &str, &str); 29] = [
     ("1.1", "ch01-01-installation", "Installation"),
     ("1.2", "ch01-02-hello-world", "Hello, World!"),
     ("1.3", "ch01-03-hello-cargo", "Hello, Cargo!"),
@@ -94,6 +94,57 @@ const SECTIONS: [(&str, &str, &str); 18] = [
         "6.3",
         "ch06-03-if-let",
         "Concise Control Flow with if let and let...else",
+    ),
+    ("7.1", "ch07-01-packages-and-crates", "Packages and Crates"),
+    (
+        "7.2",
+        "ch07-02-defining-modules-to-control-scope-and-privacy",
+        "Defining Modules to Control Scope and Privacy",
+    ),
+    (
+        "7.3",
+        "ch07-03-paths-for-referring-to-an-item-in-the-module-tree",
+        "Paths for Referring to an Item in the Module Tree",
+    ),
+    (
+        "7.4",
+        "ch07-04-bringing-paths-into-scope-with-the-use-keyword",
+        "Bringing Paths into Scope with the use Keyword",
+    ),
+    (
+        "7.5",
+        "ch07-05-separating-modules-into-different-files",
+        "Separating Modules into Different Files",
+    ),
+    (
+        "8.1",
+        "ch08-01-vectors",
+        "Storing Lists of Values with Vectors",
+    ),
+    (
+        "8.2",
+        "ch08-02-strings",
+        "Storing UTF-8 Encoded Text with Strings",
+    ),
+    (
+        "8.3",
+        "ch08-03-hash-maps",
+        "Storing Keys with Associated Values in Hash Maps",
+    ),
+    (
+        "9.1",
+        "ch09-01-unrecoverable-errors-with-panic",
+        "Unrecoverable Errors with panic!",
+    ),
+    (
+        "9.2",
+        "ch09-02-recoverable-errors-with-result",
+        "Recoverable Errors with Result",
+    ),
+    (
+        "9.3",
+        "ch09-03-to-panic-or-not-to-panic",
+        "To panic! or Not to panic!",
     ),
 ];
 

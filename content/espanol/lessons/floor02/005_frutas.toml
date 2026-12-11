@@ -1,0 +1,57 @@
+id = "es02-005-frutas"
+title = "Frutas"
+title_en = "Fruit"
+floor = 2
+topic = "Fruit, los and las"
+xp = 20
+notes = """
+Fruit, with its articles: **la manzana**, **el plátano**, **la naranja**, **la fresa**, **el limón**, **el aguacate**.
+
+"The" has plurals too: **los** for masculine, **las** for feminine. **Los plátanos, las fresas.**
+
+Plurals follow the floor 1 rules, with one twist: **limón** becomes **limones**, and the accent drops off. (It's not needed any more.)
+"""
+words = [
+    { es = "los", en = "the", note = "masculine plural" },
+    { es = "las", en = "the", note = "feminine plural" },
+    { es = "la manzana", en = "the apple" },
+    { es = "el plátano", en = "the banana" },
+    { es = "la naranja", en = "the orange" },
+    { es = "la fresa", en = "the strawberry" },
+    { es = "el limón", en = "the lime, the lemon" },
+    { es = "el aguacate", en = "the avocado" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**la naranja** is..."
+choices = ["the orange", "the apple", "the lemon"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **an avocado**"
+answers = ["un aguacate"]
+
+[[exercises]]
+kind = "fill"
+prompt = "the strawberries"
+sentence = "___ fresas"
+answers = ["las"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **The apple is red.**"
+answers = ["La manzana es roja."]
+
+[[exercises]]
+kind = "choose"
+prompt = "Two limes:"
+choices = ["dos limónes", "dos limones", "dos limóns"]
+answer = 1
+explain = "-es after a consonant, and the accent isn't needed any more: **limones**."
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The strawberries are here.**"
+words = ["Las", "fresas", "están", "aquí."]

@@ -1,0 +1,26 @@
+id = "question-mark"
+title = "The ? operator"
+book = "9.2"
+summary = "Unwrap the success, or return the failure."
+body = """
+Put `?` after a `Result`: if it's `Ok(v)` you get `v`; if it's `Err(e)`, the function **returns** `Err(e)` right there. That's error propagation in one character.
+
+The function must itself return a compatible `Result` (or `Option`, for `?` on an `Option`). `main` can too: `fn main() -> Result<(), E>`.
+
+Chains of steps that can each fail become a straight line of code, one `?` per step.
+"""
+example = """
+use std::num::ParseIntError;
+
+fn combined(a: &str, b: &str) -> Result<i32, ParseIntError> {
+    let x: i32 = a.parse()?;
+    let y: i32 = b.parse()?;
+    Ok(x + y)
+}
+
+fn main() {
+    println!("{:?}", combined("12", "30"));
+    println!("{}", combined("12", "x").is_err());
+}
+"""
+doc_says = "One little ? replaces a whole match. My favourite character in Rust!"

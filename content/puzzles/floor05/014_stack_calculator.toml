@@ -1,0 +1,118 @@
+id = "f05-014-stack-calculator"
+title = "The Stack Calculator"
+floor = 5
+book = "9.2"
+concepts = ["parsing", "stacks", "custom-errors"]
+difficulty = 3
+xp = 30
+prompt = """
+The old surveyors wrote sums in postfix: `"3 4 + 2 *"` means (3+4)*2.
+Numbers push onto a stack; `+ - * /` pop two and push the result.
+
+`eval(src)` returns `Ok(value)` (`i64`), or the right `CalcError`. It's
+`Underflow` if an operator finds fewer than 2 numbers, or if the end
+leaves anything but exactly one.
+"""
+starter = '''
+#[derive(Debug, PartialEq)]
+enum CalcError {
+    BadToken(String),
+    Underflow,
+    DivideByZero,
+}
+
+fn eval(src: &str) -> Result<i64, CalcError> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", eval("3 4 + 2 *"));
+    println!("{:?}", eval("1 +"));
+}
+'''
+solution = '''
+#[derive(Debug, PartialEq)]
+enum CalcError {
+    BadToken(String),
+    Underflow,
+    DivideByZero,
+}
+
+fn pop(stack: &mut Vec<i64>) -> Result<i64, CalcError> {
+    match stack.pop() {
+        Some(n) => Ok(n),
+        None => Err(CalcError::Underflow),
+    }
+}
+
+fn eval(src: &str) -> Result<i64, CalcError> {
+    let mut stack: Vec<i64> = Vec::new();
+    for word in src.split_whitespace() {
+        if let Ok(n) = word.parse::<i64>() {
+            stack.push(n);
+            continue;
+        }
+        let b = pop(&mut stack)?;
+        let a = pop(&mut stack)?;
+        let r = match word {
+            "+" => a + b,
+            "-" => a - b,
+            "*" => a * b,
+            "/" => {
+                if b == 0 {
+                    return Err(CalcError::DivideByZero);
+                }
+                a / b
+            }
+            _ => return Err(CalcError::BadToken(word.to_string())),
+        };
+        stack.push(r);
+    }
+    let result = pop(&mut stack)?;
+    if !stack.is_empty() {
+        return Err(CalcError::Underflow);
+    }
+    Ok(result)
+}
+
+fn main() {
+    println!("{:?}", eval("3 4 + 2 *"));
+    println!("{:?}", eval("1 +"));
+}
+'''
+hints = [
+    "Loop over `src.split_whitespace()`. If `word.parse::<i64>()` is `Ok(n)`, push it and `continue`.",
+    "A helper `pop(&mut stack) -> Result<i64, CalcError>` turns an empty stack into `Underflow`, so `let b = pop(&mut stack)?;` just works.",
+    "Pop `b` first, then `a` (order matters for `-` and `/`). At the end, pop the answer and check the stack is now empty.",
+]
+lesson = """
+Postfix needs no parentheses and no precedence: a **stack** does all the
+work. Every way it can go wrong is a `CalcError` variant, and the `pop`
+helper means `?` handles the most common one everywhere at once.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn evaluates() {
+        assert_eq!(eval("3 4 + 2 *"), Ok(14));
+        assert_eq!(eval("10 2 -"), Ok(8));
+        assert_eq!(eval("20 3 /"), Ok(6));
+        assert_eq!(eval("-5"), Ok(-5));
+        assert_eq!(eval("2 3 4 * +"), Ok(14));
+    }
+
+    #[test]
+    fn underflow() {
+        assert_eq!(eval("1 +"), Err(CalcError::Underflow));
+        assert_eq!(eval(""), Err(CalcError::Underflow));
+        assert_eq!(eval("1 2"), Err(CalcError::Underflow));
+    }
+
+    #[test]
+    fn other_errors() {
+        assert_eq!(eval("1 0 /"), Err(CalcError::DivideByZero));
+        assert_eq!(eval("1 2 ^"), Err(CalcError::BadToken(String::from("^"))));
+    }
+'''

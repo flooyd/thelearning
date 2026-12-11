@@ -1,0 +1,25 @@
+# Floor 4's boss. Schema: src/boss.rs; art: src/art/grand_index.rs.
+id = "f04-grand-index"
+name = "The Grand Index"
+floor = 4
+challenge = "Face the Grand Index"
+doc_warning = "That's **the Grand Index**, the book that catalogues every other book. It wants its words split, indexed and searched. **Fast**."
+doc_victory = "It snapped shut! Words, an inverted index and a two-pointer search: that's a tiny search engine you just built!"
+
+[[stages]]
+puzzle = "f04-101-librarian-words"
+taunt = "Every word in its place, little crab. First you must FIND the words."
+
+[[stages]]
+puzzle = "f04-102-librarian-index"
+taunt = "Words are nothing without an index. Tell me where each one lives."
+
+[[stages]]
+puzzle = "f04-103-librarian-search"
+taunt = "Final query: which lines hold BOTH words? And not one page too many."
+
+[lines]
+compile_error = ["Illegible.", "Your syntax is overdue.", "Shh! The compiler is reading.", "That page is torn."]
+wrong = ["Misfiled!", "It runs... into the wrong shelf.", "Your index lies to me."]
+hit = ["A page... torn from me!", "Correctly... catalogued. Hrrk."]
+defeat = "My... spine... Closing... for the night."

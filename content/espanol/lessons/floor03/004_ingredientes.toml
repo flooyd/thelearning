@@ -1,0 +1,53 @@
+id = "es03-004-ingredientes"
+title = "Los ingredientes"
+title_en = "The ingredients"
+floor = 3
+topic = "Ingredients"
+xp = 25
+notes = """
+The heart of a Mexican kitchen: **el arroz** (rice), **los frijoles** (beans) and **la tortilla** you already know.
+
+Then the flavour: **el tomate**, **la cebolla** (onion), **el ajo** (garlic) and, of course, **el chile**.
+
+One **tomate**, two **tomates**; one **frijol**, many **frijoles**: words ending in a consonant add **-es**.
+"""
+words = [
+    { es = "el arroz", en = "rice" },
+    { es = "los frijoles", en = "beans" },
+    { es = "el chile", en = "chili pepper" },
+    { es = "el tomate", en = "tomato" },
+    { es = "la cebolla", en = "onion" },
+    { es = "el ajo", en = "garlic" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La cebolla** means..."
+choices = ["the onion", "the garlic", "the tomato"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **rice and beans**"
+answers = ["arroz y frijoles", "arroz con frijoles"]
+
+[[exercises]]
+kind = "fill"
+prompt = "I need three tomatoes."
+sentence = "Necesito tres ___."
+answers = ["tomates"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Is there garlic?**"
+answers = ["¿Hay ajo?"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I prepare the rice with tomato and onion.**"
+answers = ["Preparo el arroz con tomate y cebolla.", "Yo preparo el arroz con tomate y cebolla."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **The chile is green.**"
+words = ["El", "chile", "es", "verde."]

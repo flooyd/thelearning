@@ -1,0 +1,53 @@
+id = "es03-011-la-familia"
+title = "La familia"
+title_en = "The family"
+floor = 3
+topic = "Family"
+xp = 25
+notes = """
+Everyone ends up in the kitchen: **la abuela** and **el abuelo** (grandma, grandpa), **mamá** and **papá**, **el hermano** and **la hermana** (brother, sister).
+
+**Mi** is my, **tu** is your: **mi abuela**, **tu hermano**. (No accent on **tu**: **tú** with an accent is "you".)
+"""
+words = [
+    { es = "la abuela", en = "the grandmother" },
+    { es = "el abuelo", en = "the grandfather" },
+    { es = "mamá", en = "mom" },
+    { es = "papá", en = "dad" },
+    { es = "el hermano", en = "the brother" },
+    { es = "la hermana", en = "the sister" },
+    { es = "mi", en = "my" },
+    { es = "tu", en = "your", note = "no accent" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**Mi abuela** means..."
+choices = ["my grandmother", "your grandmother", "my mother"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **my brother**"
+answers = ["mi hermano"]
+
+[[exercises]]
+kind = "fill"
+prompt = "Your sister cooks."
+sentence = "___ hermana cocina."
+answers = ["Tu"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **My grandmother makes tortillas.**"
+answers = ["Mi abuela hace tortillas."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Dad drinks coffee and Mom drinks milk.**"
+answers = ["Papá bebe café y mamá bebe leche.", "Mi papá bebe café y mi mamá bebe leche."]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **My grandpa is in the kitchen.**"
+words = ["Mi", "abuelo", "está", "en", "la", "cocina."]

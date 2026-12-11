@@ -47,6 +47,27 @@ fn main() {
                 ("fight", 24, 32),
             ][..],
         ),
+        (
+            Song::Fiesta,
+            "music_fiesta",
+            &[
+                ("intro", 0, 16),
+                ("trumpets", 16, 32),
+                ("violins", 32, 48),
+                ("tutti", 48, 60),
+                ("outro", 60, 64),
+            ][..],
+        ),
+        (
+            Song::Pinata,
+            "music_pinata",
+            &[
+                ("vamp", 0, 8),
+                ("fight", 8, 16),
+                ("turn", 16, 24),
+                ("fight", 24, 32),
+            ][..],
+        ),
     ] {
         analyze(&out, song, file, sections);
     }

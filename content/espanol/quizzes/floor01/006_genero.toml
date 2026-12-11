@@ -1,0 +1,9 @@
+id = "qes01-006-genero"
+floor = 1
+after = "es01-009-el-la"
+
+[exercise]
+kind = "choose"
+prompt = "Which is right?"
+choices = ["la libro", "el libro", "una libro"]
+answer = 1

@@ -1,6 +1,8 @@
 //! The dungeon: rooms loaded from `content/floors/*.toml` as ASCII maps.
 //! Map legend and authoring guide: `.claude/skills/add-room/SKILL.md`.
 
+pub mod graph;
+
 use serde::Deserialize;
 use std::collections::BTreeMap;
 
@@ -31,6 +33,12 @@ pub enum Tile {
     Seal,
     /// Treasure chest `$`: bonus XP, opened once.
     Chest,
+    /// The way back `<`: always open; leads to the room this one is
+    /// reached from (see `graph`).
+    Back,
+    /// A side passage (map letters other than `D` and `B`, see `[exits]`);
+    /// index into `Room::exits`. Always open: side rooms are optional.
+    Exit(usize),
 }
 
 /// Which of a room's barriers are open right now.
@@ -55,7 +63,7 @@ impl Gates {
 impl Tile {
     pub fn solid(self, g: Gates) -> bool {
         match self {
-            Tile::Floor | Tile::Plate => false,
+            Tile::Floor | Tile::Plate | Tile::Back | Tile::Exit(_) => false,
             Tile::Door | Tile::Boss => !g.door,
             Tile::Bars => !g.bars,
             Tile::Seal => !g.seal,
@@ -67,6 +75,14 @@ impl Tile {
 #[derive(Debug, Clone)]
 pub struct Terminal {
     pub puzzle_id: String,
+    pub gx: i32,
+    pub gy: i32,
+}
+
+/// A side passage to an optional room.
+#[derive(Debug, Clone)]
+pub struct Exit {
+    pub to: String,
     pub gx: i32,
     pub gy: i32,
 }
@@ -90,6 +106,9 @@ pub struct Room {
     pub chests: Vec<(i32, i32)>,
     /// Where bugs (`!`) start roaming.
     pub bugs: Vec<(i32, i32)>,
+    /// Side passages (`[exits]`) and the way back (`<`).
+    pub exits: Vec<Exit>,
+    pub back: Option<(i32, i32)>,
 }
 
 #[derive(Debug, Clone)]
@@ -113,10 +132,32 @@ struct RoomFile {
     /// Boss id (`content/bosses/`), placed at the map's `B`.
     #[serde(default)]
     boss: Option<String>,
+    /// Uppercase map letter (not `D` or `B`) → side room id.
+    #[serde(default)]
+    exits: BTreeMap<char, String>,
 }
 
 /// The room a new game starts in.
 pub const FIRST_ROOM: &str = "f01-cell";
+
+/// The Spanish track's floors (docs/SPANISH.md) and Tilde's line.
+pub fn floor_intro_es(floor: u32) -> Option<(&'static str, &'static str)> {
+    Some(match floor {
+        1 => (
+            "La Entrada · The Entrance",
+            "**La Entrada**. Greetings, numbers, things: every chalkboard gives back a handful of words. ¡Vamos, Lupita!",
+        ),
+        2 => (
+            "El Mercado · The Market",
+            "**El Mercado**! Food, prices, what you like. Haggling is a sport here, and somebody here cheats at it...",
+        ),
+        3 => (
+            "La Cocina · The Kitchen",
+            "**La Cocina**! Cooking, eating, telling the time, the whole family. Something in here smells amazing... and something is grumbling.",
+        ),
+        _ => return None,
+    })
+}
 
 /// Each floor's name (docs/CURRICULUM.md) and Doc's line on arriving.
 pub fn floor_intro(floor: u32) -> Option<(&'static str, &'static str)> {
@@ -129,6 +170,14 @@ pub fn floor_intro(floor: u32) -> Option<(&'static str, &'static str)> {
         3 => (
             "The Armory",
             "The **Armory**. Everything here is forged to a shape: **structs** and **enums**. Let's get building!",
+        ),
+        4 => (
+            "The Archives",
+            "The **Archives**: modules, vectors, strings and hash maps. Real data structures at last. Mind the dust!",
+        ),
+        5 => (
+            "The Fault Lines",
+            "The **Fault Lines**. Down here things *fail*: bad input, missing values, cracks everywhere. Time to handle errors instead of crashing!",
         ),
         _ => return None,
     })
@@ -163,6 +212,7 @@ impl Room {
         let mut boss = None;
         let (mut plates, mut pedestal, mut chests) = (Vec::new(), None, Vec::new());
         let mut bugs = Vec::new();
+        let (mut exits, mut back) = (Vec::new(), None);
         let (mut has_bars, mut has_seal) = (false, false);
         for (gy, line) in lines.iter().enumerate() {
             for (gx, ch) in line.chars().enumerate() {
@@ -211,6 +261,24 @@ impl Room {
                         });
                         Tile::Boss
                     }
+                    '<' => {
+                        if back.replace((gx, gy)).is_some() {
+                            return Err("only one '<' way back per room".into());
+                        }
+                        Tile::Back
+                    }
+                    c if c.is_ascii_uppercase() => {
+                        let to = f
+                            .exits
+                            .get(&c)
+                            .ok_or(format!("map letter '{c}' has no entry in [exits]"))?;
+                        exits.push(Exit {
+                            to: to.clone(),
+                            gx,
+                            gy,
+                        });
+                        Tile::Exit(exits.len() - 1)
+                    }
                     '@' => {
                         spawn = Some((gx, gy));
                         Tile::Floor
@@ -238,7 +306,12 @@ impl Room {
         if has_seal && pedestal.is_none() {
             return Err("a seal '%' needs a relic pedestal '&'".into());
         }
+        if exits.len() != f.exits.len() {
+            return Err("every [exits] letter must appear exactly once in the map".into());
+        }
         Ok(Room {
+            exits,
+            back,
             plates,
             pedestal,
             chests,

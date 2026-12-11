@@ -1,0 +1,21 @@
+id = "q04-008-bytes-vs-chars"
+floor = 4
+book = "8.2"
+concepts = ["chars-vs-bytes"]
+kind = "predict"
+question = "What does this print?"
+code = '''
+fn main() {
+    let s = "naïve";
+    let mut n = 0;
+    for _ in s.chars() {
+        n += 1;
+    }
+    println!("{} {}", s.len(), n);
+}
+'''
+choices = ["5 5", "6 5", "5 6"]
+answer = 1
+explanation = """
+`ï` takes two bytes in UTF-8: `len()` is 6 bytes, but there are 5 characters.
+"""

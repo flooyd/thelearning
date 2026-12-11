@@ -1,0 +1,9 @@
+id = "qes01-004-numero"
+floor = 1
+after = "es01-006-seis-a-diez"
+
+[exercise]
+kind = "choose"
+prompt = "The bug has **seis** legs. How many is that?"
+choices = ["6", "7", "4"]
+answer = 0

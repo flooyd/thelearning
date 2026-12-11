@@ -1,0 +1,9 @@
+id = "qes03-008-cena"
+floor = 3
+after = "es03-008-desayuno-y-cena"
+
+[exercise]
+kind = "choose"
+prompt = "**Después de la cena.** means..."
+choices = ["After dinner.", "Before breakfast.", "Dinner now."]
+answer = 0

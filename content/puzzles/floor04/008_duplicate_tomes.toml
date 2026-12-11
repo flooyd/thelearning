@@ -1,0 +1,71 @@
+id = "f04-008-duplicate-tomes"
+title = "The Duplicate Tomes"
+floor = 4
+book = "8.1"
+concepts = ["vectors", "two-pointers"]
+difficulty = 3
+xp = 30
+prompt = """
+The shelf is sorted, but copies sit side by side: `1 1 2 3 3 3`. Keep one
+of each.
+
+`dedupe(sorted)` returns a new `Vec` without repeats: `1 2 3`. One pass.
+"""
+starter = '''
+fn dedupe(sorted: &Vec<i32>) -> Vec<i32> {
+    todo!()
+}
+
+fn main() {
+    println!("{:?}", dedupe(&vec![1, 1, 2, 3, 3, 3]));
+}
+'''
+solution = '''
+fn dedupe(sorted: &Vec<i32>) -> Vec<i32> {
+    let mut out: Vec<i32> = Vec::new();
+    for &x in sorted {
+        if out.last() != Some(&x) {
+            out.push(x);
+        }
+    }
+    out
+}
+
+fn main() {
+    println!("{:?}", dedupe(&vec![1, 1, 2, 3, 3, 3]));
+}
+'''
+hints = [
+    "Because it's sorted, every copy of a value is right next to the others.",
+    "Walk the shelf; push a value only if it differs from the last one you kept.",
+    "`out.last()` gives `Option<&i32>`: compare it with `Some(&x)`.",
+]
+lesson = """
+Sorted data makes duplicates neighbours, so one comparison with the last
+kept value finds them all: O(n). That's the same reader/writer idea as
+the Mirror Hall's two pointers. (`Vec` has a built-in `dedup` too.)
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn removes_neighbouring_copies() {
+        assert_eq!(dedupe(&vec![1, 1, 2, 3, 3, 3]), vec![1, 2, 3]);
+    }
+
+    #[test]
+    fn no_duplicates_is_unchanged() {
+        assert_eq!(dedupe(&vec![-4, 0, 9]), vec![-4, 0, 9]);
+    }
+
+    #[test]
+    fn all_the_same() {
+        assert_eq!(dedupe(&vec![5, 5, 5, 5]), vec![5]);
+    }
+
+    #[test]
+    fn empty_shelf() {
+        assert!(dedupe(&Vec::new()).is_empty());
+    }
+'''

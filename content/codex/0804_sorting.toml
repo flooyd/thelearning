@@ -1,0 +1,25 @@
+id = "sorting"
+title = "Algorithm: insertion sort"
+book = "8.1"
+summary = "Grow a sorted prefix, slotting each new item into place."
+body = """
+Insertion sort works like sorting cards in your hand: everything left of position `i` is sorted, and `v[i]` slides left (`v.swap(j - 1, j)`) until the one before it isn't bigger.
+
+It's **O(n squared)** in the worst case, but almost **O(n)** on nearly sorted data, and it sorts in place with no extra memory. Rust's own `sort` uses it for small pieces.
+
+In real code, call `v.sort()`. Write it yourself once to see why it works.
+"""
+example = """
+fn main() {
+    let mut v = vec![5, 2, 9, 1];
+    for i in 1..v.len() {
+        let mut j = i;
+        while j > 0 && v[j - 1] > v[j] {
+            v.swap(j - 1, j);
+            j -= 1;
+        }
+    }
+    println!("{:?}", v);
+}
+"""
+doc_says = "Small pile, nearly sorted? Insertion sort is quietly excellent."

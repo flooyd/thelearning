@@ -1,0 +1,23 @@
+# Spanish track, floor 3: la cocina. Stations are lessons
+# (content/espanol/lessons/floor03/).
+id = "es03-despensa"
+name = "La Despensa"
+next = "es03-fogon"
+map = """
+###^#####<^######^###
+#...................#
+#..a......@......b..#
+#...................#
+#...##.........##...#
+#...##....!....##...#
+#...................#
+#..c.............d..#
+#...................#
+##########D##########
+"""
+
+[terminals]
+a = "es03-001-la-cocina"
+b = "es03-002-tengo-hambre"
+c = "es03-003-cocino"
+d = "es03-004-ingredientes"

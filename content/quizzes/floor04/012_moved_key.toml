@@ -1,0 +1,22 @@
+id = "q04-012-moved-key"
+floor = 4
+book = "8.3"
+concepts = ["hash-maps"]
+kind = "spot"
+question = "Why won't this compile?"
+code = '''
+use std::collections::HashMap;
+
+fn main() {
+    let key = String::from("atlas");
+    let mut shelf = HashMap::new();
+    shelf.insert(key, 12);
+    println!("{key}: {:?}", shelf.get("atlas"));
+}
+'''
+choices = ["`get` needs a `String`, not `\"atlas\"`", "`insert` moved `key` into the map", "`HashMap::new()` needs types"]
+answer = 1
+error_line = 7
+explanation = """
+Inserting a `String` key moves it into the map, so `key` is gone (E0382). Insert `key.clone()` to keep one.
+"""

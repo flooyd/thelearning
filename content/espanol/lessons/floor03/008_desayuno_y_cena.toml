@@ -1,0 +1,50 @@
+id = "es03-008-desayuno-y-cena"
+title = "Desayuno y cena"
+title_en = "Breakfast and dinner"
+floor = 3
+topic = "Meals"
+xp = 25
+notes = """
+The meals of the day: **el desayuno** (breakfast), **la comida** (the big lunch) and **la cena** (dinner).
+
+**Ahora** is now; **después** is later, or after. **Para** means for: **para el desayuno**, for breakfast.
+"""
+words = [
+    { es = "el desayuno", en = "breakfast" },
+    { es = "la cena", en = "dinner" },
+    { es = "ahora", en = "now" },
+    { es = "después", en = "later, after" },
+    { es = "para", en = "for" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "**La cena** means..."
+choices = ["dinner", "breakfast", "the kitchen"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **Breakfast is now.**"
+answers = ["El desayuno es ahora."]
+
+[[exercises]]
+kind = "fill"
+prompt = "For breakfast I eat bread."
+sentence = "Para el ___ como pan."
+answers = ["desayuno"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **I cook dinner later.**"
+answers = ["Cocino la cena después.", "Después cocino la cena.", "Yo cocino la cena después."]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **What do you eat for breakfast?**"
+answers = ["¿Qué comes para el desayuno?", "¿Qué comes en el desayuno?"]
+
+[[exercises]]
+kind = "order"
+prompt = "Put it in order: **Now I drink coffee and later I eat.**"
+words = ["Ahora", "bebo", "café", "y", "después", "como."]

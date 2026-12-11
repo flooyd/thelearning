@@ -1,0 +1,9 @@
+id = "qes03-001-cuchara"
+floor = 3
+after = "es03-001-la-cocina"
+
+[exercise]
+kind = "choose"
+prompt = "**¿Dónde está la cuchara?** The bug asks about..."
+choices = ["the spoon", "the knife", "the cup"]
+answer = 0

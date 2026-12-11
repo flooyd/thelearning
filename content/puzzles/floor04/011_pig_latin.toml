@@ -1,0 +1,70 @@
+id = "f04-011-pig-latin"
+title = "The Pig Latin Ledger"
+floor = 4
+book = "8.2"
+concepts = ["strings"]
+difficulty = 3
+xp = 30
+prompt = """
+The archive's secret ledger is in Pig Latin (the Book's own exercise).
+A word starting with a vowel gets `-hay`: `apple` is `apple-hay`. Otherwise
+the first letter moves to the end with `ay`: `first` is `irst-fay`.
+
+Words are lowercase ASCII and never empty.
+"""
+starter = '''
+fn pig_latin(word: &str) -> String {
+    todo!()
+}
+
+fn main() {
+    println!("{} {}", pig_latin("first"), pig_latin("apple"));
+}
+'''
+solution = '''
+fn pig_latin(word: &str) -> String {
+    let first = word.as_bytes()[0] as char;
+    if first == 'a' || first == 'e' || first == 'i' || first == 'o' || first == 'u' {
+        format!("{word}-hay")
+    } else {
+        format!("{}-{}ay", &word[1..], first)
+    }
+}
+
+fn main() {
+    println!("{} {}", pig_latin("first"), pig_latin("apple"));
+}
+'''
+hints = [
+    "For ASCII text one byte is one letter: `word.as_bytes()[0] as char` is the first.",
+    "`&word[1..]` is everything after the first letter (safe here: ASCII only).",
+    "`format!(\"{}-{}ay\", &word[1..], first)` for consonants, `format!(\"{word}-hay\")` for vowels.",
+]
+lesson = """
+Slicing a string with `[1..]` works on **byte** positions. It's fine for
+ASCII, but on `é` it would panic, as that letter is two bytes. For any
+text, go through `chars()`. Knowing which one you have is the whole of
+Book 8.2.
+"""
+
+[check]
+kind = "tests"
+code = '''
+    #[test]
+    fn consonant_moves_to_the_end() {
+        assert_eq!(pig_latin("first"), "irst-fay");
+        assert_eq!(pig_latin("rust"), "ust-ray");
+    }
+
+    #[test]
+    fn vowel_gets_hay() {
+        assert_eq!(pig_latin("apple"), "apple-hay");
+        assert_eq!(pig_latin("ore"), "ore-hay");
+    }
+
+    #[test]
+    fn single_letters() {
+        assert_eq!(pig_latin("a"), "a-hay");
+        assert_eq!(pig_latin("b"), "-bay");
+    }
+'''

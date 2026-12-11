@@ -1,0 +1,9 @@
+id = "qes03-003-cocinas"
+floor = 3
+after = "es03-003-cocino"
+
+[exercise]
+kind = "fill"
+prompt = "Do you cook today?"
+sentence = "¿___ hoy?"
+answers = ["Cocinas"]

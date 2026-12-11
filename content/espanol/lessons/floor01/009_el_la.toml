@@ -1,0 +1,56 @@
+id = "es01-009-el-la"
+title = "El y la"
+title_en = "The (two kinds)"
+floor = 1
+topic = "Gender"
+xp = 20
+notes = """
+Every Spanish noun is **masculine** or **feminine**. Not because books are boys: it's just grammar.
+
+Most nouns ending in **-o** are masculine and take **el**: **el libro**. Most ending in **-a** are feminine and take **la**: **la puerta**.
+
+Learn each noun with its article, like a first name and a surname. (Some break the rule: **el día**, **la mano**. Sneaky!)
+"""
+words = [
+    { es = "el", en = "the", note = "masculine" },
+    { es = "la", en = "the", note = "feminine" },
+    { es = "libro", en = "book" },
+    { es = "puerta", en = "door" },
+    { es = "perro", en = "dog" },
+    { es = "casa", en = "house" },
+]
+
+[[exercises]]
+kind = "choose"
+prompt = "Which article? **___ puerta**"
+choices = ["el", "la"]
+answer = 1
+
+[[exercises]]
+kind = "choose"
+prompt = "Which article? **___ libro**"
+choices = ["el", "la"]
+answer = 0
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **the dog**"
+answers = ["el perro"]
+
+[[exercises]]
+kind = "translate"
+prompt = "Type in Spanish: **the house**"
+answers = ["la casa"]
+
+[[exercises]]
+kind = "fill"
+prompt = "The day. (Careful: a rule-breaker!)"
+sentence = "___ día"
+answers = ["el"]
+explain = "**Día** ends in -a but is masculine: **el día**, **buenos días**."
+
+[[exercises]]
+kind = "choose"
+prompt = "**El gato** means..."
+choices = ["the cat", "a cat", "the cats"]
+answer = 0

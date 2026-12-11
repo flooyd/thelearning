@@ -1,0 +1,27 @@
+id = "hashing"
+title = "Algorithm: hashing"
+book = "8.3"
+summary = "Trade memory for time: remember what you've seen for O(1) lookups."
+body = """
+Many slow problems ask "have I seen this before?" for every item. Checking all the others is **O(n squared)**. Keeping what you've seen in a `HashMap` makes each check about one step, so the whole job is **O(n)**.
+
+Two-sum stores each value's index and looks up `target - x`. First-unique counts everything, then checks counts. Anagrams count letters up for one word and down for the other.
+
+The price is memory: one map entry per item.
+"""
+example = """
+use std::collections::HashMap;
+
+fn main() {
+    let keys = [2, 7, 11, 15];
+    let target = 9;
+    let mut seen = HashMap::new();
+    for (j, &w) in keys.iter().enumerate() {
+        if let Some(&i) = seen.get(&(target - w)) {
+            println!("keys {i} and {j}");
+        }
+        seen.insert(w, j);
+    }
+}
+"""
+doc_says = "If you're comparing everything with everything, a HashMap probably wants a word."

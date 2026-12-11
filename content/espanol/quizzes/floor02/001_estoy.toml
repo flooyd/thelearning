@@ -1,0 +1,9 @@
+id = "qes02-001-estoy"
+floor = 2
+after = "es02-001-estar"
+
+[exercise]
+kind = "fill"
+prompt = "\"Where are you?\" buzzes the bug. \"I am here!\""
+sentence = "¡___ aquí!"
+answers = ["Estoy"]
