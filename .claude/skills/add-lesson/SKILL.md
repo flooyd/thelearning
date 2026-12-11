@@ -1,6 +1,6 @@
 ---
 name: add-lesson
-description: Use when creating, editing, reviewing or auditing Spanish-track content for The Learning of Rust (& Spanish), such as lessons (content/espanol/lessons/**), bug quizzes (content/espanol/quizzes/**), Spanish boss rounds and bosses, Spanish rooms, or a new Spanish floor. Covers the lesson/exercise schema, the taught-words rule, tone (Lupita and Tilde), validation and screenshots.
+description: Use when creating, editing, reviewing or auditing Spanish-track content for The Learning of Rust and Spanish, such as lessons (content/espanol/lessons/**), bug quizzes (content/espanol/quizzes/**), Spanish boss rounds and bosses, Spanish rooms, or a new Spanish floor. Covers the lesson/exercise schema, the taught-words rule, tone (Lupita and Tilde), validation and screenshots.
 ---
 
 # Add a Spanish lesson

@@ -1,4 +1,4 @@
-# The Learning of Rust (& Spanish)
+# The Learning of Rust and Spanish
 
 A 2D top-down dungeon crawler (Rust + macroquad 0.4) in which Ferris escapes
 by solving Rust puzzles compiled by the player's real `rustc`. The curriculum

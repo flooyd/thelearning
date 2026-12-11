@@ -10,7 +10,7 @@ use the_learning_of_rust::{audio, view};
 
 fn window_conf() -> Conf {
     Conf {
-        window_title: "The Learning of Rust & Spanish".to_owned(),
+        window_title: "The Learning of Rust and Spanish".to_owned(),
         window_width: 1280,
         window_height: 720,
         high_dpi: true,
@@ -348,7 +348,8 @@ async fn main() {
         }
         s if s.starts_with("terminal") => {
             let mut ex = ExploreScene::resume(&gs);
-            let station = config("station").and_then(|v| v.parse().ok()).unwrap_or(0);
+            let picked: Option<usize> = config("station").and_then(|v| v.parse().ok());
+            let station = picked.unwrap_or(0);
             let (idx, code) = match s {
                 "terminal-error" => (1, Some(false)),
                 "terminal-tests" => (2, Some(false)),
@@ -356,6 +357,8 @@ async fn main() {
                 "terminal-hover" | "terminal-complete" => (station, None),
                 _ => (0, None),
             };
+            // TLOR_STATION, when given, picks the terminal for every scene.
+            let idx = picked.unwrap_or(idx);
             ex.open_terminal(idx, &mut gs);
             if let Some(term) = ex.terminal_mut() {
                 match s {
