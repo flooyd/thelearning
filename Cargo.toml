@@ -2,6 +2,7 @@
 name = "the_learning_of_rust"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 
 [workspace]
 members = ["crates/tlor_compiler", "crates/tlor_server"]

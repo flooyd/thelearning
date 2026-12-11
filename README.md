@@ -9,9 +9,10 @@
 [![Rust 2024](https://img.shields.io/badge/Rust-2024_edition-F74C00?logo=rust&logoColor=white)](https://doc.rust-lang.org/edition-guide/rust-2024/)
 [![macroquad](https://img.shields.io/badge/engine-macroquad_0.4-4FD1C5)](https://github.com/not-fl3/macroquad)
 [![WebAssembly](https://img.shields.io/badge/plays_in-the_browser-654FF0?logo=webassembly&logoColor=white)](docs/WEB.md)
+[![MIT license](https://img.shields.io/badge/license-MIT-F2E8DA)](LICENSE)
 [![Art & audio](https://img.shields.io/badge/art_%26_audio-100%25_procedural-7CE38B)](#how-its-made)
 
-[Play](#play) · [What's inside](#whats-inside) · [The curriculum](#the-curriculum) · [Controls](#controls) · [How it's made](#how-its-made) · [Contributing](#contributing)
+[Play](#play) · [What's inside](#whats-inside) · [The curriculum](#the-curriculum) · [Controls](#controls) · [How it's made](#how-its-made) · [Contributing](#contributing) · [License](#license)
 
 </div>
 
@@ -280,3 +281,8 @@ What's next is always in [docs/ROADMAP.md](docs/ROADMAP.md).
 - Built with [macroquad](https://github.com/not-fl3/macroquad).
 
 Not affiliated with or endorsed by the Rust Foundation or the Rust Project.
+
+## License
+
+The code and content are under the [MIT License](LICENSE). The bundled fonts
+in [`assets/fonts`](assets/fonts) keep their own SIL Open Font License.

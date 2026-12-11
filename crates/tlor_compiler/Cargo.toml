@@ -2,6 +2,7 @@
 name = "tlor_compiler"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 description = "Compile and run untrusted player Rust code with the local rustc (shared by the game and tlor-server)."
 
 [features]

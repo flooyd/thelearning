@@ -2,6 +2,7 @@
 name = "tlor_server"
 version = "0.1.0"
 edition = "2024"
+license = "MIT"
 description = "Compile server for the web build of The Learning of Rust (and static host for it)."
 
 [[bin]]
